@@ -97,22 +97,22 @@ export function SchemesScreen({
   return (
     <div className="space-y-4 max-w-4xl mx-auto pb-12">
       {/* Header */}
-      <div className="bg-linear-to-r from-emerald-800 to-teal-900 text-white p-5 rounded-2xl shadow-sm">
+      <div className="bg-white text-gray-900 p-4 rounded-2xl border border-emerald-900/10 shadow-xs">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-emerald-300">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#1B5E20]">
               <Award className="w-6 h-6" />
             </div>
             <div>
               <h2 className="text-lg font-bold">Government Schemes & Crop Insurance</h2>
-              <p className="text-xs text-emerald-200">Central & State Agricultural Support Programs</p>
+              <p className="text-xs text-gray-500">Central & State Agricultural Support Programs</p>
             </div>
           </div>
           <DataBadge status="STATIC REFERENCE" detail="Verified Portals" />
         </div>
 
         {/* Disclaimer */}
-        <div className="bg-emerald-950/60 border border-emerald-700/50 rounded-lg p-2.5 mt-3 text-xs flex items-start gap-2 text-emerald-100">
+        <div className="bg-[#F7FAF5] border border-emerald-900/10 rounded-xl p-3 mt-3 text-xs flex items-start gap-2 text-gray-700">
           <Info className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
           <p>
             Eligibility indicators below denote <strong>Potentially Eligible</strong> based on your profile ({farmSize} acres • {primaryCrop}). Official approval is granted solely by the respective government authority upon physical document verification.

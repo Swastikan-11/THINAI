@@ -225,16 +225,16 @@ export function CommunityScreen({
   return (
     <div className="space-y-4 max-w-xl mx-auto pb-20 select-none">
       {/* Header Banner */}
-      <div className="bg-linear-to-r from-emerald-800 to-teal-900 text-white p-5 rounded-2xl shadow-sm">
+      <div className="bg-white text-gray-900 p-4 rounded-2xl border border-emerald-900/10 shadow-xs">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-emerald-300">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#1B5E20]">
             <Users className="w-6 h-6" />
           </div>
           <div>
             <h2 className="text-lg font-bold">
               {language === "Tamil" ? "உழவர் சமூகம் & ஆலோசனைகள்" : "FARMER COMMUNITY"}
             </h2>
-            <p className="text-xs text-emerald-200">
+            <p className="text-xs text-gray-500">
               {language === "Tamil"
                 ? "தமிழ்நாடு உழவர்களுடன் கள அனுபவங்களையும் பூச்சி எச்சரிக்கைகளையும் பகிருங்கள்"
                 : "Real-time updates, pest alerts & mandi experiences from Tamil Nadu farmers"}

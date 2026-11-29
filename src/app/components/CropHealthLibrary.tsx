@@ -470,33 +470,33 @@ export function CropHealthLibrary({ language = "English", onBack }: CropHealthLi
   return (
     <div className="space-y-4 max-w-4xl mx-auto pb-12">
       {/* Header */}
-      <div className="bg-linear-to-r from-emerald-800 to-teal-900 text-white p-5 rounded-2xl shadow-sm">
+      <div className="bg-white text-gray-900 p-4 rounded-2xl border border-emerald-900/10 shadow-xs">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-emerald-300">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#1B5E20]">
               <BookOpen className="w-6 h-6" />
             </div>
             <div>
               <h2 className="text-lg font-bold">
                 {isTa ? "பயிர் நலன் & நோய் களஞ்சியம்" : "Crop Health & Diagnostic Library"}
               </h2>
-              <p className="text-xs text-emerald-200">
+              <p className="text-xs text-gray-500">
                 {isTa ? "அங்கீகரிக்கப்பட்ட ICAR & TNAU அறிவியல் தகவல் களஞ்சியம்" : "Verified ICAR & TNAU Scientific Agronomic Compendium"}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             {/* Language Switcher */}
-            <div className="bg-white/15 p-1 rounded-lg flex items-center gap-1 text-[11px] font-bold">
+            <div className="bg-[#F7FAF5] border border-emerald-900/10 p-1 rounded-xl flex items-center gap-1 text-[11px] font-bold">
               <button
                 onClick={() => setActiveLang("en")}
-                className={`px-2 py-0.5 rounded transition-colors ${!isTa ? "bg-white text-emerald-900 shadow-xs" : "text-white/80 hover:text-white"}`}
+                className={`px-2 py-0.5 rounded-lg transition-colors ${!isTa ? "bg-[#1B5E20] text-white shadow-xs" : "text-gray-600 hover:text-gray-900"}`}
               >
                 EN
               </button>
               <button
                 onClick={() => setActiveLang("ta")}
-                className={`px-2 py-0.5 rounded transition-colors ${isTa ? "bg-white text-emerald-900 shadow-xs" : "text-white/80 hover:text-white"}`}
+                className={`px-2 py-0.5 rounded-lg transition-colors ${isTa ? "bg-[#1B5E20] text-white shadow-xs" : "text-gray-600 hover:text-gray-900"}`}
               >
                 தமிழ்
               </button>

@@ -95,20 +95,20 @@ export function FertilizerCalculatorScreen({
   return (
     <div className="space-y-4 max-w-4xl mx-auto pb-12">
       {/* Header */}
-      <div className="bg-linear-to-r from-emerald-800 to-teal-900 text-white p-5 rounded-2xl shadow-sm">
+      <div className="bg-white text-gray-900 p-4 rounded-2xl border border-emerald-900/10 shadow-xs">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-emerald-300">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#1B5E20]">
               <Calculator className="w-6 h-6" />
             </div>
             <div>
               <h2 className="text-lg font-bold">Fertilizer Requirement Calculator</h2>
-              <p className="text-xs text-emerald-200">Transparent Nutrient Dosage & Split Application Protocol</p>
+              <p className="text-xs text-gray-500">Transparent Nutrient Dosage & Split Application Protocol</p>
             </div>
           </div>
           <DataBadge status="MODEL GENERATED" detail="TNAU / ICAR Formulas" />
         </div>
-        <p className="text-xs text-emerald-100/90 bg-emerald-950/50 p-2.5 rounded-lg border border-emerald-800/40 mt-2">
+        <p className="text-xs text-gray-600 bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 mt-3">
           Scientific precision calculation translating crop nutritional removal into subsidized bag quantities without over-fertilization or fertilizer leaching waste.
         </p>
       </div>

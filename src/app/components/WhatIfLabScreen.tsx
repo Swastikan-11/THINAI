@@ -161,7 +161,7 @@ export function WhatIfLabScreen({
     <div className="flex flex-col h-full bg-[#F4F7F4] select-none text-gray-800">
       
       {/* Header */}
-      <div className="px-4 py-3.5 bg-gradient-to-r from-emerald-800 to-emerald-700 text-white flex items-center justify-between shadow-md">
+      <div className="px-4 py-4 bg-gradient-to-br from-[#1B5E20] to-[#2E7D32] text-white rounded-b-3xl flex items-center justify-between shadow-md">
         <div className="flex items-center gap-2.5">
           <button
             onClick={onBack}

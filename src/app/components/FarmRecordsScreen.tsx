@@ -267,7 +267,7 @@ export function FarmRecordsScreen({
   return (
     <div className="flex flex-col h-full select-none bg-slate-50">
       {/* Top Banner */}
-      <div className="bg-gradient-to-r from-emerald-800 to-teal-900 text-white p-4 rounded-b-2xl shadow-sm shrink-0">
+      <div className="bg-gradient-to-br from-[#1B5E20] to-[#2E7D32] text-white p-4 rounded-b-3xl shadow-sm shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-emerald-300">

@@ -576,26 +576,26 @@ export function CropDoctorScreen({
       />
 
       {/* ─── 1. CROP DOCTOR HEADER ─── */}
-      <div className="bg-linear-to-r from-emerald-800 via-teal-800 to-emerald-950 text-white p-5 rounded-2xl shadow-sm">
+      <div className="bg-white text-gray-900 p-4 rounded-2xl border border-emerald-900/10 shadow-xs">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-emerald-300">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#1B5E20]">
               <CameraIcon className="w-6 h-6" />
             </div>
             <div>
               <h2 className="text-lg font-bold">CROP DOCTOR</h2>
-              <p className="text-xs text-emerald-200">Identify crop diseases using your camera or an existing image.</p>
+              <p className="text-xs text-gray-500">Identify crop diseases using your camera or an existing image.</p>
             </div>
           </div>
           <DataBadge status={dataStatus} detail="Pathology Vision" />
         </div>
 
         {/* Quick Utility Navigation */}
-        <div className="flex items-center gap-2 mt-3 pt-3 border-t border-emerald-700/50 text-xs">
+        <div className="flex items-center gap-2 mt-3 pt-3 border-t border-emerald-900/10 text-xs">
           {onOpenLibrary && (
             <button
               onClick={onOpenLibrary}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-100 font-medium transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50 text-[#1B5E20] border border-emerald-900/10 font-semibold transition-colors"
             >
               <BookOpen className="w-3.5 h-3.5" /> Pest & Disease Library
             </button>
@@ -603,7 +603,7 @@ export function CropDoctorScreen({
           {onOpenCalculator && (
             <button
               onClick={onOpenCalculator}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-100 font-medium transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50 text-[#1B5E20] border border-emerald-900/10 font-semibold transition-colors"
             >
               <Sparkles className="w-3.5 h-3.5" /> Fertilizer Calculator
             </button>

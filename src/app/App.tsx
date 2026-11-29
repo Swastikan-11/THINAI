@@ -696,7 +696,7 @@ function HomeScreen({
         <div className="mt-3 grid grid-cols-4 gap-1.5 text-center">
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
             <p className="text-[9px] text-white/70">{lang === "Tamil" ? "பயிர்" : "Crop"}</p>
-            <p className="font-bold text-[11px] text-white mt-0.5 truncate">{user.primaryCrop}</p>
+            <p className="font-bold text-[11px] text-gray-900 mt-0.5 truncate">{user.primaryCrop}</p>
           </div>
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
             <p className="text-[9px] text-white/70">{lang === "Tamil" ? "பருவம்" : "Stage"}</p>
@@ -704,11 +704,11 @@ function HomeScreen({
           </div>
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
             <p className="text-[9px] text-white/70">{lang === "Tamil" ? "மண் வகை" : "Soil"}</p>
-            <p className="font-bold text-[11px] text-white mt-0.5 truncate">{user.soilType}</p>
+            <p className="font-bold text-[11px] text-gray-900 mt-0.5 truncate">{user.soilType}</p>
           </div>
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
             <p className="text-[9px] text-white/70">{lang === "Tamil" ? "பரப்பளவு" : "Area"}</p>
-            <p className="font-bold text-[11px] text-white mt-0.5">{user.farmSize} Ac</p>
+            <p className="font-bold text-[11px] text-gray-900 mt-0.5">{user.farmSize} Ac</p>
           </div>
         </div>
       </div>
@@ -716,13 +716,7 @@ function HomeScreen({
       {/* Main Dashboard Scrollable Container */}
       <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3.5" style={{ scrollbarWidth: "none" }}>
         {/* ─── 1. WEATHER + SPRAY ADVISORY BANNER (PLANTIX + UZHAVAN PATTERN) ─── */}
-        <div className={`rounded-2xl p-3.5 border transition-all shadow-xs ${
-          sprayAdvisory.badgeColor === "emerald" 
-            ? "bg-emerald-50/90 border-emerald-300 text-emerald-950" 
-            : sprayAdvisory.badgeColor === "amber" 
-              ? "bg-amber-50/90 border-amber-300 text-amber-950" 
-              : "bg-rose-50/90 border-rose-300 text-rose-950"
-        }`}>
+        <div className="rounded-2xl p-4 bg-white border border-emerald-900/10 text-gray-900 transition-all shadow-xs">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <div className={`p-1.5 rounded-xl ${
@@ -786,60 +780,60 @@ function HomeScreen({
         </div>
 
         {/* ─── 2. 3-STEP PLANT DOCTOR CARD WITH ONE BIG CAMERA BUTTON (PLANTIX PATTERN) ─── */}
-        <div className="rounded-2xl p-4 bg-linear-to-br from-emerald-900 via-teal-900 to-emerald-950 text-white shadow-md border border-emerald-700/50 space-y-3">
+        <div className="rounded-2xl p-4 bg-white text-gray-900 shadow-xs border border-emerald-900/10 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-emerald-300">
+              <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#1B5E20]">
                 <Sparkles size={18} />
               </div>
               <div>
-                <h3 className="font-black text-sm text-white tracking-wide">
+                <h3 className="font-bold text-sm text-gray-900 tracking-tight">
                   {lang === "Tamil" ? "3 எளிய படிகளில் பயிர் மருத்துவர்" : "Plant Doctor in 3 Steps"}
                 </h3>
-                <p className="text-[11px] text-emerald-200/80">
+                <p className="text-[11px] text-gray-500">
                   {lang === "Tamil" ? "மொபைல் நெட் AI மூலம் நேரடி நோயறிதல்" : "On-Device MobileNetV2 Agronomic Diagnosis"}
                 </p>
               </div>
             </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#1B5E20] border border-emerald-200">
               LiteRT WASM
             </span>
           </div>
 
           {/* 3 Step Sequence */}
           <div className="grid grid-cols-3 gap-2 py-1 text-center">
-            <div className="bg-white/10 rounded-xl p-2 border border-white/10">
-              <div className="w-6 h-6 mx-auto rounded-full bg-emerald-400/20 text-emerald-300 flex items-center justify-center font-black text-xs mb-1">
+            <div className="bg-[#F7FAF5] rounded-xl p-2.5 border border-emerald-900/10">
+              <div className="w-6 h-6 mx-auto rounded-full bg-[#1B5E20] text-white flex items-center justify-center font-black text-xs mb-1">
                 1
               </div>
-              <div className="font-bold text-[11px] text-white">
+              <div className="font-bold text-[11px] text-gray-900">
                 {lang === "Tamil" ? "படம் எடு" : "Take Photo"}
               </div>
-              <div className="text-[9px] text-emerald-200/70 mt-0.5">
+              <div className="text-[10px] text-gray-500 mt-0.5">
                 {lang === "Tamil" ? "இலையை படம் பிடி" : "Single leaf"}
               </div>
             </div>
 
-            <div className="bg-white/10 rounded-xl p-2 border border-white/10">
-              <div className="w-6 h-6 mx-auto rounded-full bg-teal-400/20 text-teal-300 flex items-center justify-center font-black text-xs mb-1">
+            <div className="bg-[#F7FAF5] rounded-xl p-2.5 border border-emerald-900/10">
+              <div className="w-6 h-6 mx-auto rounded-full bg-[#1B5E20] text-white flex items-center justify-center font-black text-xs mb-1">
                 2
               </div>
-              <div className="font-bold text-[11px] text-white">
+              <div className="font-bold text-[11px] text-gray-900">
                 {lang === "Tamil" ? "நோயைக் காண்" : "See Diagnosis"}
               </div>
-              <div className="text-[9px] text-teal-200/70 mt-0.5">
+              <div className="text-[10px] text-gray-500 mt-0.5">
                 {lang === "Tamil" ? "துல்லிய சதவீதம்" : "Instant score"}
               </div>
             </div>
 
-            <div className="bg-white/10 rounded-xl p-2 border border-white/10">
-              <div className="w-6 h-6 mx-auto rounded-full bg-amber-400/20 text-amber-300 flex items-center justify-center font-black text-xs mb-1">
+            <div className="bg-[#F7FAF5] rounded-xl p-2.5 border border-emerald-900/10">
+              <div className="w-6 h-6 mx-auto rounded-full bg-[#1B5E20] text-white flex items-center justify-center font-black text-xs mb-1">
                 3
               </div>
-              <div className="font-bold text-[11px] text-white">
+              <div className="font-bold text-[11px] text-gray-900">
                 {lang === "Tamil" ? "தீர்வு பெறு" : "Get Remedy"}
               </div>
-              <div className="text-[9px] text-amber-200/70 mt-0.5">
+              <div className="text-[10px] text-gray-500 mt-0.5">
                 {lang === "Tamil" ? "இயற்கை / ரசாயனம்" : "Organic / Chemical"}
               </div>
             </div>
@@ -848,10 +842,10 @@ function HomeScreen({
           {/* ONE BIG CAMERA BUTTON (>= 48px touch target) */}
           <button
             onClick={() => navigate("doctor")}
-            className="w-full min-h-[52px] rounded-xl bg-linear-to-r from-emerald-400 via-green-400 to-emerald-500 hover:from-emerald-300 hover:to-green-400 text-emerald-950 font-black text-xs sm:text-sm tracking-wider uppercase flex items-center justify-center gap-2.5 shadow-lg active:scale-[0.98] transition-all border border-emerald-200 cursor-pointer"
+            className="w-full min-h-[52px] rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white font-bold text-xs sm:text-sm tracking-wide uppercase flex items-center justify-center gap-2.5 shadow-sm active:scale-[0.98] transition-all cursor-pointer"
           >
-            <div className="w-8 h-8 rounded-full bg-emerald-950/15 flex items-center justify-center">
-              <Camera size={18} className="text-emerald-950" />
+            <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
+              <Camera size={18} className="text-white" />
             </div>
             <span>
               {lang === "Tamil" ? "பயிர் படம் எடுக்கவும் (CROP DOCTOR)" : "TAKE CROP PHOTO (CROP DOCTOR)"}
@@ -1494,7 +1488,7 @@ function DiseaseScreen({
   return (
     <div className="flex flex-col h-full select-none" style={{ background: BG }}>
       {/* Header */}
-      <div style={{ background: "linear-gradient(160deg, #880E4F, #C2185B)", borderRadius: "0 0 24px 24px" }}>
+      <div style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 24px 24px" }}>
         <SBar light />
         <BkHdr title={t("scanTitle", lang)} navigate={navigate} light />
       </div>
@@ -2310,7 +2304,7 @@ function MarketScreen({ navigate, user }: { navigate: (s: Screen) => void; user:
 
   return (
     <div className="flex flex-col h-full select-none" style={{ background: BG }}>
-      <div style={{ background: "linear-gradient(160deg, #0D47A1, #1976D2)", borderRadius: "0 0 24px 24px" }}>
+      <div style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 24px 24px" }}>
         <SBar light />
         <BkHdr title={t("marketIntelligence", lang)} navigate={navigate} light />
       </div>
@@ -3003,7 +2997,7 @@ export default function App() {
 
         {screen === "mycrop" && (
           <div className="flex flex-col h-full select-none" style={{ background: BG }}>
-            <div style={{ background: `linear-gradient(160deg, #1B5E20, #2E7D32)`, borderRadius: "0 0 24px 24px" }}>
+            <div style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 24px 24px" }}>
               <SBar light />
               <BkHdr title={t("navCrop", user.language)} navigate={setScreen} light />
             </div>
@@ -3020,7 +3014,7 @@ export default function App() {
 
         {(screen === "doctor" || screen === "disease") && (
           <div className="flex flex-col h-full select-none" style={{ background: BG }}>
-            <div style={{ background: "linear-gradient(160deg, #880E4F, #C2185B)", borderRadius: "0 0 24px 24px" }}>
+            <div style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 24px 24px" }}>
               <SBar light />
               <BkHdr title={t("navDoctor", user.language)} navigate={setScreen} light />
             </div>
@@ -3040,7 +3034,7 @@ export default function App() {
 
         {screen === "fieldAccuracy" && (
           <div className="flex flex-col h-full select-none" style={{ background: BG }}>
-            <div style={{ background: "linear-gradient(160deg, #0f172a, #1e293b)", borderRadius: "0 0 24px 24px" }}>
+            <div style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 24px 24px" }}>
               <SBar light />
               <BkHdr title={user.language === "Tamil" ? "கள துல்லியம் & கலிப்ரேஷன் பலகை" : "Field Accuracy & Drift Monitor"} navigate={setScreen} light />
             </div>
@@ -3085,7 +3079,7 @@ export default function App() {
 
         {screen === "library" && (
           <div className="flex flex-col h-full select-none" style={{ background: BG }}>
-            <div style={{ background: "linear-gradient(160deg, #004D40, #00796B)", borderRadius: "0 0 24px 24px" }}>
+            <div style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 24px 24px" }}>
               <SBar light />
               <BkHdr title={user.language === "Tamil" ? "பயிர் நலன் & நோய் களஞ்சியம்" : "Crop Health Library"} navigate={setScreen} light />
             </div>
@@ -3097,7 +3091,7 @@ export default function App() {
 
         {screen === "calculator" && (
           <div className="flex flex-col h-full select-none" style={{ background: BG }}>
-            <div style={{ background: "linear-gradient(160deg, #E65100, #F57C00)", borderRadius: "0 0 24px 24px" }}>
+            <div style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 24px 24px" }}>
               <SBar light />
               <BkHdr title="Fertilizer Calculator" navigate={setScreen} light />
             </div>
@@ -3112,7 +3106,7 @@ export default function App() {
 
         {screen === "schemes" && (
           <div className="flex flex-col h-full select-none" style={{ background: BG }}>
-            <div style={{ background: "linear-gradient(160deg, #0D47A1, #1565C0)", borderRadius: "0 0 24px 24px" }}>
+            <div style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 24px 24px" }}>
               <SBar light />
               <BkHdr title={t("navSchemes", user.language)} navigate={setScreen} light />
             </div>
@@ -3127,7 +3121,7 @@ export default function App() {
 
         {screen === "services" && (
           <div className="flex flex-col h-full select-none" style={{ background: BG }}>
-            <div style={{ background: "linear-gradient(160deg, #004D40, #00695C)", borderRadius: "0 0 24px 24px" }}>
+            <div style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 24px 24px" }}>
               <SBar light />
               <BkHdr title={t("navServices", user.language)} navigate={setScreen} light />
             </div>

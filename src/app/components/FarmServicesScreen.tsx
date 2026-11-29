@@ -130,20 +130,20 @@ export function FarmServicesScreen({
   return (
     <div className="space-y-4 max-w-4xl mx-auto pb-12">
       {/* Header */}
-      <div className="bg-linear-to-r from-teal-800 via-emerald-800 to-emerald-950 text-white p-5 rounded-2xl shadow-sm">
+      <div className="bg-white text-gray-900 p-4 rounded-2xl border border-emerald-900/10 shadow-xs">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-teal-300">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#1B5E20]">
               <Wrench className="w-6 h-6" />
             </div>
             <div>
               <h2 className="text-lg font-bold">Uzhavan-Class Farm Utility Services</h2>
-              <p className="text-xs text-teal-200">Reservoirs • Custom Machinery • Cooperative Stocks • Extension Officers</p>
+              <p className="text-xs text-gray-500">Reservoirs • Custom Machinery • Cooperative Stocks • Extension Officers</p>
             </div>
           </div>
           <DataBadge status="STATIC REFERENCE" detail="State Registry" />
         </div>
-        <p className="text-xs text-teal-100/80 bg-teal-950/40 p-2.5 rounded-lg border border-teal-800/40 mt-2">
+        <p className="text-xs text-gray-600 bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 mt-3">
           Direct field utility infrastructure tailored for regional farmers. All contact numbers and reservoir storage levels are verified against official Department of Water Resources and Agronomic Extension registries.
         </p>
       </div>
@@ -164,10 +164,10 @@ export function FarmServicesScreen({
           {/* 1. Weather Advisory */}
           <button
             onClick={() => onNavigateToScreen?.("home")}
-            className="min-h-[64px] p-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 flex flex-col items-center justify-center gap-1 active:scale-95 transition-all"
+            className="min-h-[64px] p-2 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50 border border-emerald-900/10 flex flex-col items-center justify-center gap-1 active:scale-95 transition-all"
           >
-            <CloudSun className="w-5 h-5 text-blue-700" />
-            <span className="text-[10px] font-extrabold text-blue-950 leading-tight">
+            <CloudSun className="w-5 h-5 text-[#1B5E20]" />
+            <span className="text-[10px] font-extrabold text-gray-900 leading-tight">
               {language === "Tamil" ? "வானிலை" : "Weather"}
             </span>
           </button>
@@ -175,10 +175,10 @@ export function FarmServicesScreen({
           {/* 2. Mandi Price */}
           <button
             onClick={() => onNavigateToScreen?.("market")}
-            className="min-h-[64px] p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 flex flex-col items-center justify-center gap-1 active:scale-95 transition-all"
+            className="min-h-[64px] p-2 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50 border border-emerald-900/10 flex flex-col items-center justify-center gap-1 active:scale-95 transition-all"
           >
-            <TrendingUp className="w-5 h-5 text-emerald-700" />
-            <span className="text-[10px] font-extrabold text-emerald-950 leading-tight">
+            <TrendingUp className="w-5 h-5 text-[#1B5E20]" />
+            <span className="text-[10px] font-extrabold text-gray-900 leading-tight">
               {language === "Tamil" ? "சந்தை விலை" : "Mandi"}
             </span>
           </button>
@@ -186,10 +186,10 @@ export function FarmServicesScreen({
           {/* 3. Fertilizer Calculator */}
           <button
             onClick={() => onNavigateToScreen?.("calculator")}
-            className="min-h-[64px] p-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 flex flex-col items-center justify-center gap-1 active:scale-95 transition-all"
+            className="min-h-[64px] p-2 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50 border border-emerald-900/10 flex flex-col items-center justify-center gap-1 active:scale-95 transition-all"
           >
-            <Calculator className="w-5 h-5 text-amber-700" />
-            <span className="text-[10px] font-extrabold text-amber-950 leading-tight">
+            <Calculator className="w-5 h-5 text-[#1B5E20]" />
+            <span className="text-[10px] font-extrabold text-gray-900 leading-tight">
               {language === "Tamil" ? "உரக் கணக்கீடு" : "Fertilizer"}
             </span>
           </button>
@@ -199,11 +199,11 @@ export function FarmServicesScreen({
             onClick={() => setActiveTab("machinery")}
             className={`min-h-[64px] p-2 rounded-xl border flex flex-col items-center justify-center gap-1 active:scale-95 transition-all ${
               activeTab === "machinery"
-                ? "bg-teal-700 text-white border-teal-800 shadow-sm"
-                : "bg-teal-50 hover:bg-teal-100 text-teal-950 border-teal-200"
+                ? "bg-[#1B5E20] text-white border-[#1B5E20] shadow-sm"
+                : "bg-[#F7FAF5] hover:bg-emerald-50 text-gray-900 border-emerald-900/10"
             }`}
           >
-            <Wrench className={`w-5 h-5 ${activeTab === "machinery" ? "text-white" : "text-teal-700"}`} />
+            <Wrench className={`w-5 h-5 ${activeTab === "machinery" ? "text-white" : "text-[#1B5E20]"}`} />
             <span className="text-[10px] font-extrabold leading-tight">
               {language === "Tamil" ? "உபகரணங்கள்" : "Equipment"}
             </span>
@@ -214,11 +214,11 @@ export function FarmServicesScreen({
             onClick={() => setActiveTab("water")}
             className={`min-h-[64px] p-2 rounded-xl border flex flex-col items-center justify-center gap-1 active:scale-95 transition-all ${
               activeTab === "water"
-                ? "bg-blue-700 text-white border-blue-800 shadow-sm"
-                : "bg-cyan-50 hover:bg-cyan-100 text-cyan-950 border-cyan-200"
+                ? "bg-[#1B5E20] text-white border-[#1B5E20] shadow-sm"
+                : "bg-[#F7FAF5] hover:bg-emerald-50 text-gray-900 border-emerald-900/10"
             }`}
           >
-            <Droplets className={`w-5 h-5 ${activeTab === "water" ? "text-white" : "text-cyan-700"}`} />
+            <Droplets className={`w-5 h-5 ${activeTab === "water" ? "text-white" : "text-[#1B5E20]"}`} />
             <span className="text-[10px] font-extrabold leading-tight">
               {language === "Tamil" ? "நீர்த்தேக்கம்" : "Reservoirs"}
             </span>
@@ -229,11 +229,11 @@ export function FarmServicesScreen({
             onClick={() => setActiveTab("officers")}
             className={`min-h-[64px] p-2 rounded-xl border flex flex-col items-center justify-center gap-1 active:scale-95 transition-all ${
               activeTab === "officers"
-                ? "bg-indigo-700 text-white border-indigo-800 shadow-sm"
-                : "bg-indigo-50 hover:bg-indigo-100 text-indigo-950 border-indigo-200"
+                ? "bg-[#1B5E20] text-white border-[#1B5E20] shadow-sm"
+                : "bg-[#F7FAF5] hover:bg-emerald-50 text-gray-900 border-emerald-900/10"
             }`}
           >
-            <UserCheck className={`w-5 h-5 ${activeTab === "officers" ? "text-white" : "text-indigo-700"}`} />
+            <UserCheck className={`w-5 h-5 ${activeTab === "officers" ? "text-white" : "text-[#1B5E20]"}`} />
             <span className="text-[10px] font-extrabold leading-tight">
               {language === "Tamil" ? "அலுவலர்கள்" : "Officers/KVK"}
             </span>
@@ -244,11 +244,11 @@ export function FarmServicesScreen({
             onClick={() => setActiveTab("insurance")}
             className={`min-h-[64px] p-2 rounded-xl border flex flex-col items-center justify-center gap-1 active:scale-95 transition-all ${
               activeTab === "insurance"
-                ? "bg-purple-700 text-white border-purple-800 shadow-sm"
-                : "bg-purple-50 hover:bg-purple-100 text-purple-950 border-purple-200"
+                ? "bg-[#1B5E20] text-white border-[#1B5E20] shadow-sm"
+                : "bg-[#F7FAF5] hover:bg-emerald-50 text-gray-900 border-emerald-900/10"
             }`}
           >
-            <ShieldCheck className={`w-5 h-5 ${activeTab === "insurance" ? "text-white" : "text-purple-700"}`} />
+            <ShieldCheck className={`w-5 h-5 ${activeTab === "insurance" ? "text-white" : "text-[#1B5E20]"}`} />
             <span className="text-[10px] font-extrabold leading-tight">
               {language === "Tamil" ? "காப்பீடு" : "Insurance"}
             </span>
@@ -257,10 +257,10 @@ export function FarmServicesScreen({
           {/* 8. Farmer Feedback */}
           <button
             onClick={() => onOpenFeedbackModal ? onOpenFeedbackModal() : setActiveTab("news")}
-            className="min-h-[64px] p-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 flex flex-col items-center justify-center gap-1 active:scale-95 transition-all"
+            className="min-h-[64px] p-2 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50 border border-emerald-900/10 flex flex-col items-center justify-center gap-1 active:scale-95 transition-all"
           >
-            <MessageSquareHeart className="w-5 h-5 text-rose-700" />
-            <span className="text-[10px] font-extrabold text-rose-950 leading-tight">
+            <MessageSquareHeart className="w-5 h-5 text-[#1B5E20]" />
+            <span className="text-[10px] font-extrabold text-gray-900 leading-tight">
               {language === "Tamil" ? "கருத்துகள்" : "Feedback"}
             </span>
           </button>
@@ -276,7 +276,7 @@ export function FarmServicesScreen({
           </div>
           <button
             onClick={() => onNavigateToScreen?.("fieldAccuracy")}
-            className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-black text-white text-[10px] font-bold flex items-center gap-1 transition-colors"
+            className="px-3 py-1.5 rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white text-[11px] font-semibold flex items-center gap-1 transition-colors"
           >
             <span>{language === "Tamil" ? "பலகை காண்க" : "View Monitor"}</span>
             <ArrowRight className="w-3 h-3" />
@@ -293,7 +293,7 @@ export function FarmServicesScreen({
           </div>
           <button
             onClick={() => onNavigateToScreen?.("officerDashboard")}
-            className="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[10px] font-bold flex items-center gap-1 transition-colors"
+            className="px-3 py-1.5 rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white text-[11px] font-semibold flex items-center gap-1 transition-colors"
           >
             <span>{language === "Tamil" ? "கட்டுப்பாட்டகம் காண்க" : "Open Dashboard"}</span>
             <ArrowRight className="w-3 h-3" />

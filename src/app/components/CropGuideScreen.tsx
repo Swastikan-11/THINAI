@@ -189,22 +189,22 @@ export function CropGuideScreen({
   return (
     <div className="space-y-4 max-w-4xl mx-auto pb-12">
       {/* Header */}
-      <div className="bg-linear-to-r from-emerald-800 via-teal-800 to-emerald-950 text-white p-5 rounded-2xl shadow-sm">
+      <div className="bg-white text-gray-900 p-4 rounded-2xl border border-emerald-900/10 shadow-xs">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-emerald-300">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#1B5E20]">
               <Sprout className="w-6 h-6" />
             </div>
             <div>
               <h2 className="text-lg font-bold">My Crop Guide (End-to-End Lifecycle)</h2>
-              <p className="text-xs text-emerald-200">{cropName} ({cropVariety}) • Dynamic Agronomic Pipeline</p>
+              <p className="text-xs text-gray-500">{cropName} ({cropVariety}) • Dynamic Agronomic Pipeline</p>
             </div>
           </div>
           <DataBadge status="STATIC REFERENCE" detail="ICAR / TNAU Package of Practices" />
         </div>
 
         {/* Current Active Stage Alert */}
-        <div className="bg-emerald-950/60 border border-emerald-700/50 rounded-lg p-2.5 mt-3 text-xs flex items-center justify-between text-emerald-100">
+        <div className="bg-[#F7FAF5] border border-emerald-900/10 rounded-xl p-2.5 mt-3 text-xs flex items-center justify-between text-gray-800">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
             <span>Active Field Stage: <strong>Stage 4 — Vegetative & Active Tillering</strong></span>
