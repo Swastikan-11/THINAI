@@ -654,41 +654,53 @@ function HomeScreen({
           />
         </div>
 
-        {/* ─── HORIZONTAL CROP CHIPS (PHASE 4 SPECIFICATION) ─── */}
+        {/* ─── CROP SELECTOR DROPDOWN MENU ─── */}
         <div className="mt-3">
           <div className="flex items-center justify-between mb-1.5 px-0.5">
-            <span className="text-[10px] font-black uppercase tracking-wider text-white/90">
+            <label htmlFor="home-crop-select" className="text-[10px] font-black uppercase tracking-wider text-white/90">
               {lang === "Tamil" ? "பயிர் தேர்வு (CROP SELECT)" : "SELECT CROP"}
-            </span>
+            </label>
             <span className="text-[9px] text-emerald-200 font-mono">
-              {lang === "Tamil" ? "1-தட்டல் மாற்றம்" : "1-Tap Switch"}
+              {lang === "Tamil" ? "விரைவு மாற்றம்" : "Quick Switch"}
             </span>
           </div>
-          <div className="flex items-center gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
-            {[
-              { id: "Paddy (Rice)", label: "🌾 Paddy", labelTa: "🌾 நெல்" },
-              { id: "Tomato", label: "🍅 Tomato", labelTa: "🍅 தக்காளி" },
-              { id: "Maize (Corn)", label: "🌽 Maize", labelTa: "🌽 மக்காச்சோளம்" },
-              { id: "Cotton", label: "🌱 Cotton", labelTa: "🌱 பருத்தி" },
-              { id: "Potato", label: "🥔 Potato", labelTa: "🥔 உருளை" },
-              { id: "Chilli", label: "🌶️ Chilli", labelTa: "🌶️ மிளகாய்" },
-              { id: "Banana", label: "🍌 Banana", labelTa: "🍌 வாழை" }
-            ].map((c) => {
-              const active = (activeField?.currentCrop || user.primaryCrop).toLowerCase().includes(c.id.toLowerCase().split(" ")[0]);
-              return (
-                <button
-                  key={c.id}
-                  onClick={() => onSelectCrop?.(c.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all active:scale-95 flex items-center gap-1 cursor-pointer min-h-[36px] ${
-                    active
-                      ? "bg-amber-400 text-emerald-950 shadow-md ring-2 ring-white font-black"
-                      : "bg-white/15 text-white hover:bg-white/25 border border-white/20"
-                  }`}
-                >
-                  <span>{lang === "Tamil" ? c.labelTa : c.label}</span>
-                </button>
-              );
-            })}
+          <div className="relative">
+            <select
+              id="home-crop-select"
+              aria-label={lang === "Tamil" ? "பயிர் தேர்வு" : "Select Crop"}
+              value={
+                [
+                  "Paddy (Rice)",
+                  "Tomato",
+                  "Maize (Corn)",
+                  "Cotton",
+                  "Potato",
+                  "Chilli",
+                  "Banana"
+                ].find((id) =>
+                  (activeField?.currentCrop || user.primaryCrop)
+                    .toLowerCase()
+                    .includes(id.toLowerCase().split(" ")[0])
+                ) || "Paddy (Rice)"
+              }
+              onChange={(e) => onSelectCrop?.(e.target.value)}
+              className="w-full min-h-[44px] appearance-none rounded-xl bg-white/15 hover:bg-white/20 text-white font-bold text-xs px-3.5 pr-9 border border-white/20 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer transition-colors"
+            >
+              {[
+                { id: "Paddy (Rice)", label: "🌾 Paddy (Rice)", labelTa: "🌾 நெல் (Paddy)" },
+                { id: "Tomato", label: "🍅 Tomato", labelTa: "🍅 தக்காளி (Tomato)" },
+                { id: "Maize (Corn)", label: "🌽 Maize (Corn)", labelTa: "🌽 மக்காச்சோளம் (Maize)" },
+                { id: "Cotton", label: "🌱 Cotton", labelTa: "🌱 பருத்தி (Cotton)" },
+                { id: "Potato", label: "🥔 Potato", labelTa: "🥔 உருளைக்கிழங்கு (Potato)" },
+                { id: "Chilli", label: "🌶️ Chilli (Pepper)", labelTa: "🌶️ மிளகாய் (Chilli)" },
+                { id: "Banana", label: "🍌 Banana", labelTa: "🍌 வாழை (Banana)" }
+              ].map((c) => (
+                <option key={c.id} value={c.id} className="text-gray-900 bg-white font-semibold">
+                  {lang === "Tamil" ? c.labelTa : c.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/80 pointer-events-none" />
           </div>
         </div>
 
@@ -696,7 +708,7 @@ function HomeScreen({
         <div className="mt-3 grid grid-cols-4 gap-1.5 text-center">
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
             <p className="text-[9px] text-white/70">{lang === "Tamil" ? "பயிர்" : "Crop"}</p>
-            <p className="font-bold text-[11px] text-gray-900 mt-0.5 truncate">{user.primaryCrop}</p>
+            <p className="font-bold text-[11px] text-white mt-0.5 truncate">{user.primaryCrop}</p>
           </div>
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
             <p className="text-[9px] text-white/70">{lang === "Tamil" ? "பருவம்" : "Stage"}</p>
@@ -704,11 +716,11 @@ function HomeScreen({
           </div>
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
             <p className="text-[9px] text-white/70">{lang === "Tamil" ? "மண் வகை" : "Soil"}</p>
-            <p className="font-bold text-[11px] text-gray-900 mt-0.5 truncate">{user.soilType}</p>
+            <p className="font-bold text-[11px] text-white mt-0.5 truncate">{user.soilType}</p>
           </div>
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
             <p className="text-[9px] text-white/70">{lang === "Tamil" ? "பரப்பளவு" : "Area"}</p>
-            <p className="font-bold text-[11px] text-gray-900 mt-0.5">{user.farmSize} Ac</p>
+            <p className="font-bold text-[11px] text-white mt-0.5">{user.farmSize} Ac</p>
           </div>
         </div>
       </div>
