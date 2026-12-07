@@ -209,3 +209,74 @@ THINAI IS NOT READY - failing gates: G1, G2, G3, G4, G5, G6, G7, G8, G9, G10.
 - **NOT DONE**: Real multi-season field calibration/validation (`NOT DONE: no field trial dataset available; ML & conformal metrics are SIMULATED`).
 - **NOT DONE**: Agronomist sign-off on AWD 15 cm threshold (`UNVERIFIED`).
 - **NOT DONE (Phase 4)**: Optional extras (waiting for user approval).
+
+---
+
+# Agri Twin Rework — Phase 4 Report (Optional Extras)
+
+- **Branch**: `rework/agri-twin`
+- **Phase 4 Implementation Commit**: `69b51e0`
+- **Ideas & Feasibility Note**: [`docs/agri_twin/IDEAS.md`](IDEAS.md) (`novelty NOT VERIFIED`)
+
+## 1. Phase 4 Deliverables Summary (`novelty NOT VERIFIED`)
+1. **"Why this plan?" Template Explainer (English & Tamil)** (`src/services/agriTwinTemplates.ts`, `src/app/components/AgriTwinScreen.tsx`):
+   - `buildWhyThisPlanExplainer` builds plain-language bullets strictly from computed optimizer outputs (no LLM).
+2. **Offline Local Irrigation Reminders** (`src/services/agriTwinReminders.ts`, `src/app/components/AgriTwinScreen.tsx`):
+   - `scheduleIrrigationReminder` schedules `"Irrigate tomorrow morning"` via Capacitor `LocalNotifications` on native builds or offline `localStorage` fallback on web.
+3. **"Where should I measure next?" (Value of Information)** (`src/services/agriTwinService.ts`, `src/app/components/AgriTwinScreen.tsx`):
+   - `computeValueOfInformationZone` ranks zones by conformal prediction interval width and proximity to `theta_crit`.
+4. **Canal / Tank Release Scenario Preset** (`src/app/components/AgriTwinScreen.tsx`):
+   - Added `"Canal / Tank Release"` preset (`delayDays: 1`, `waterBudget: 75 mm`, `irrigMm: 38 mm`).
+5. **Consented Extension Officer Sharing** (`src/services/agriTwinReminders.ts`, `src/app/components/AgriTwinScreen.tsx`):
+   - `shareScenarioWithOfficer` enforces an explicit consent checkbox before queueing a share payload in Dexie `syncQueue`.
+6. **Satellite Vegetation Layer Feasibility Note** (`docs/agri_twin/IDEAS.md`):
+   - Documented Sentinel-2 L2A (10 m, 5-day revisit, monsoon cloud cover) vs. Google Earth Engine (non-commercial) vs. MODIS (250 m, too coarse for smallholder 4×4 zones).
+
+## 2. Verification Commands & Real Outputs (Commit `69b51e0`)
+
+### TypeScript & Vitest
+```powershell
+npx tsc --noEmit; npx vitest run
+```
+Output:
+```text
+ Test Files  37 passed (37)
+      Tests  237 passed (237)
+   Start at  13:58:43
+   Duration  13.91s
+```
+
+### Backend Pytest
+```powershell
+python -m pytest app/tests/test_agri_twin.py -v
+```
+Output:
+```text
+5 passed, 20 warnings in 18.41s
+```
+
+### Production Build
+```powershell
+npm run build
+```
+Output:
+```text
+✓ 3313 modules transformed.
+dist/assets/agriTwinMcWorker-_ytL7pld.js             5.10 kB
+dist/assets/AgriTwinScreen-KqOaP_Jd.js           1,349.08 kB │ gzip: 364.68 kB
+dist/assets/index-DlThy27t.js                    2,254.92 kB │ gzip: 574.90 kB
+✓ built in 8.66s
+```
+
+### `scripts/verify_gates.mjs` Output (Unchanged)
+```powershell
+node scripts/verify_gates.mjs
+```
+```text
+THINAI IS NOT READY - failing gates: G1, G2, G3, G4, G5, G6, G7, G8, G9, G10.
+```
+
+## 3. Not Done / Not Tested in Phase 4
+- **NOT TESTED**: Capacitor local notifications on Android emulator (`NOT TESTED: adb not in PATH / no emulator running`).
+- **NOT DONE**: Satellite vegetation live integration (feasibility note only in `docs/agri_twin/IDEAS.md`).
+- **NOT DONE**: Lighthouse mobile audit (`NOT DONE: lighthouse CLI not installed`).
