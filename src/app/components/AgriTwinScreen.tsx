@@ -134,7 +134,7 @@ export function AgriTwinScreen({
 
   // Results
   const [predictions, setPredictions] = useState<PredictResponse | null>(null);
-  const [, setSimResult] = useState<SimulateResponse | null>(null);
+  const [simResult, setSimResult] = useState<SimulateResponse | null>(null);
   const [fallbackRisk, setFallbackRisk] = useState<RiskResponse | null>(null);
   const [optResult, setOptResult] = useState<OptimizeResponse | null>(null);
   const [selectedStrategyName, setSelectedStrategyName] = useState<string | null>(null);
@@ -831,6 +831,12 @@ export function AgriTwinScreen({
                 heatmapMode={heatmapMode}
                 showSoilCrossSection={showCrossSection}
                 cropOverride={cropOverride}
+                onChangeCrop={setCropOverride}
+                onRunSimulation={() => runAnalysis(farm.zones)}
+                runningSim={runningSim}
+                simZones={simResult?.zones}
+                horizonDays={horizonDays}
+                rainMult={rainMult}
               />
 
               {/* Selected Zone Inspector (Farmer vs Expert labels) */}
