@@ -100,7 +100,6 @@ import { CropGuideScreen } from "./components/CropGuideScreen";
 import { CropHealthLibrary } from "./components/CropHealthLibrary";
 import { FertilizerCalculatorScreen } from "./components/FertilizerCalculatorScreen";
 import { CropDoctorScreen } from "./components/CropDoctorScreen";
-import { CommunityScreen } from "./components/CommunityScreen";
 import { FieldAccuracyScreen } from "./components/FieldAccuracyScreen";
 import { OfficerDashboardScreen } from "./components/OfficerDashboardScreen";
 import { FarmRecordsScreen } from "./components/FarmRecordsScreen";
@@ -110,7 +109,7 @@ import { TranslationErrorReportModal } from "./components/TranslationErrorReport
 // ─── Types ────────────────────────────────────────────────────────────────────
 export type Screen =
   | "splash" | "onboarding" | "login" | "register"
-  | "home" | "community" | "mycrop" | "doctor" | "disease"
+  | "home" | "mycrop" | "doctor" | "disease"
   | "market" | "schemes" | "services" | "library" | "calculator" | "fieldAccuracy" | "officerDashboard"
   | "ai" | "profile" | "editprofile" | "whatif" | "records";
 
@@ -226,7 +225,6 @@ function BNav({
   const getTab = (s: Screen) => {
     if (["home", "mycrop", "doctor", "disease"].includes(s)) return "home";
     if (s === "whatif") return "digitalTwin";
-    if (s === "community") return "community";
     if (["services", "schemes", "calculator", "library", "market", "weather", "records"].includes(s)) return "services";
     return "profile";
   };
@@ -235,7 +233,6 @@ function BNav({
   const items = [
     { id: "home", icon: Home, label: t("navHome", lang), dest: "home" as Screen },
     { id: "digitalTwin", icon: Layers, label: lang === "Tamil" ? "டிஜிட்டல் பண்ணை" : "Digital Twin", dest: "whatif" as Screen },
-    { id: "community", icon: MessageCircle, label: t("navCommunity", lang), dest: "community" as Screen },
     { id: "services", icon: Wrench, label: t("navServices", lang), dest: "services" as Screen },
     { id: "profile", icon: User, label: t("navProfile", lang), dest: "profile" as Screen },
   ];
@@ -3108,23 +3105,6 @@ export default function App() {
           </div>
         )}
 
-        {screen === "community" && (
-          <div className="flex flex-col h-full select-none" style={{ background: BG }}>
-            <div style={{ background: "linear-gradient(160deg, #1B5E20, #2E7D32)", borderRadius: "0 0 24px 24px" }}>
-              <SBar light />
-              <BkHdr title={user.language === "Tamil" ? "விவசாயிகள் சமூகம்" : "Farmers Community"} navigate={setScreen} light />
-            </div>
-            <div className="flex-1 overflow-y-auto p-4" style={{ scrollbarWidth: "none" }}>
-              <CommunityScreen
-                district={user.district}
-                primaryCrop={selectedField?.currentCrop || user.primaryCrop}
-                language={user.language}
-                showToast={showToast}
-              />
-            </div>
-          </div>
-        )}
-
         {screen === "ai" && (
           <AIScreen
             navigate={setScreen}
@@ -3168,7 +3148,7 @@ export default function App() {
       </main>
 
       {/* Persistent Bottom Navigation */}
-      {["home", "community", "mycrop", "doctor", "disease", "library", "calculator", "schemes", "services", "ai", "market", "profile", "records"].includes(screen) && (
+      {["home", "mycrop", "doctor", "disease", "library", "calculator", "schemes", "services", "ai", "market", "profile", "records"].includes(screen) && (
         <BNav screen={screen} navigate={setScreen} lang={user.language} />
       )}
 
