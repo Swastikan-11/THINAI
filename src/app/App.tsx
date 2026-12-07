@@ -962,73 +962,59 @@ function HomeScreen({
         })()}
 
         {/* ─── QUICK AGRICULTURAL SERVICES NAVIGATION RAIL ─── */}
-        <div className="bg-white rounded-2xl p-3 border border-emerald-100 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-950 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-              Agricultural Utilities
+        <section
+          aria-label="Agricultural Utilities"
+          className="bg-white rounded-2xl p-4 border border-emerald-900/10 shadow-xs space-y-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-lg bg-[#E8F5E9] text-[#1B5E20] flex items-center justify-center">
+                <Sparkles className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-900">
+                  Agricultural Utilities
+                </h3>
+              </div>
+            </div>
+            <span className="text-[11px] font-semibold text-[#1B5E20] bg-[#F7FAF5] px-2.5 py-0.5 rounded-full border border-emerald-900/10">
+              Decision & Field Tools
             </span>
-            <span className="text-[10px] text-zinc-500 font-mono">Decision & Field Tools</span>
           </div>
 
-          <div className="grid grid-cols-4 sm:grid-cols-7 gap-2 text-center text-xs">
-            <button
-              onClick={() => navigate("records")}
-              className="p-2 rounded-xl bg-emerald-50/70 hover:bg-emerald-100/80 border border-emerald-200 transition-all flex flex-col items-center gap-1 active:scale-95"
-            >
-              <FileSpreadsheet className="w-5 h-5 text-emerald-700" />
-              <span className="font-bold text-[11px] text-emerald-950">Records</span>
-            </button>
-
-            <button
-              onClick={() => navigate("mycrop")}
-              className="p-2 rounded-xl bg-teal-50/70 hover:bg-teal-100/80 border border-teal-200 transition-all flex flex-col items-center gap-1 active:scale-95"
-            >
-              <Sprout className="w-5 h-5 text-teal-700" />
-              <span className="font-bold text-[11px] text-teal-950">My Crop</span>
-            </button>
-
-            <button
-              onClick={() => navigate("doctor")}
-              className="p-2 rounded-xl bg-rose-50/70 hover:bg-rose-100/80 border border-rose-200 transition-all flex flex-col items-center gap-1 active:scale-95"
-            >
-              <Camera className="w-5 h-5 text-rose-700" />
-              <span className="font-bold text-[11px] text-rose-950">Crop Doctor</span>
-            </button>
-
-            <button
-              onClick={() => navigate("schemes")}
-              className="p-2 rounded-xl bg-blue-50/70 hover:bg-blue-100/80 border border-blue-200 transition-all flex flex-col items-center gap-1 active:scale-95"
-            >
-              <Award className="w-5 h-5 text-blue-700" />
-              <span className="font-bold text-[11px] text-blue-950">Schemes</span>
-            </button>
-
-            <button
-              onClick={() => navigate("services")}
-              className="p-2 rounded-xl bg-teal-50/70 hover:bg-teal-100/80 border border-teal-200 transition-all flex flex-col items-center gap-1 active:scale-95"
-            >
-              <Wrench className="w-5 h-5 text-teal-700" />
-              <span className="font-bold text-[11px] text-teal-950">Services</span>
-            </button>
-
-            <button
-              onClick={() => navigate("calculator")}
-              className="p-2 rounded-xl bg-amber-50/70 hover:bg-amber-100/80 border border-amber-200 transition-all flex flex-col items-center gap-1 active:scale-95"
-            >
-              <Layers className="w-5 h-5 text-amber-700" />
-              <span className="font-bold text-[11px] text-amber-950">Fertilizer</span>
-            </button>
-
-            <button
-              onClick={() => navigate("whatif")}
-              className="p-2 rounded-xl bg-purple-50/70 hover:bg-purple-100/80 border border-purple-200 transition-all flex flex-col items-center gap-1 active:scale-95"
-            >
-              <Sliders className="w-5 h-5 text-purple-700" />
-              <span className="font-bold text-[11px] text-purple-950">What-If</span>
-            </button>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            {([
+              { id: "records", label: "Records", sub: "Farm diary", icon: FileSpreadsheet, bg: "bg-emerald-50 text-[#1B5E20]" },
+              { id: "mycrop", label: "My Crop", sub: "Growth & stage", icon: Sprout, bg: "bg-teal-50 text-teal-800" },
+              { id: "doctor", label: "Crop Doctor", sub: "Leaf scanner", icon: Camera, bg: "bg-rose-50 text-rose-700" },
+              { id: "schemes", label: "Schemes", sub: "Govt support", icon: Award, bg: "bg-sky-50 text-sky-700" },
+              { id: "services", label: "Services", sub: "Field tools", icon: Wrench, bg: "bg-emerald-50 text-emerald-800" },
+              { id: "calculator", label: "Fertilizer", sub: "NPK dosage", icon: Layers, bg: "bg-amber-50 text-amber-800" },
+              { id: "whatif", label: "Digital Twin", sub: "3D & What-If", icon: Sliders, bg: "bg-violet-50 text-violet-700" },
+              { id: "market", label: "Mandi Market", sub: "Live prices", icon: Activity, bg: "bg-[#E8F5E9] text-[#1B5E20]" },
+            ] as const).map((item) => {
+              const IconComp = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigate(item.id)}
+                  className="group min-h-[58px] p-2.5 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50/90 border border-emerald-900/10 hover:border-[#1B5E20]/30 transition-all flex items-center gap-2.5 text-left active:scale-[0.98] cursor-pointer"
+                >
+                  <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${item.bg}`}>
+                    <IconComp className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-bold text-xs text-gray-900 truncate group-hover:text-[#1B5E20]">
+                      {item.label}
+                    </div>
+                    <div className="text-[10px] text-gray-500 truncate">{item.sub}</div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
-        </div>
+        </section>
 
         {/* ─── 2. CURRENT CONDITIONS (PRIORITY 8: STEP 2) ─── */}
         <Card>
