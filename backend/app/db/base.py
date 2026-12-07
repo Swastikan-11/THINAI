@@ -6,6 +6,10 @@ from app.models import (
     DiseaseScan, FarmActivity, ActionFeedback, Notification,
     Scheme, FarmEconomics
 )
+from app.models.agri_twin import (
+    AgriZone, AgriObservation, AgriWeather,
+    AgriScenario, AgriSimulationRun, AgriRecommendation
+)
 
 def init_db():
     from app.db.session import engine

@@ -4,6 +4,7 @@
 
 import { Recommendation } from "./decisionEngine";
 import { AppLanguage } from "./i18n";
+import type { ScenarioInput, InterventionCandidate } from "./agriTwinService";
 
 export interface FarmerContext {
   name: string;
@@ -30,6 +31,80 @@ export interface AssistantMessage {
   timestamp: string;
   suggestions?: string[];
   citation?: string;
+  twinScenarioResult?: {
+    scenario: Partial<ScenarioInput>;
+    candidates: InterventionCandidate[];
+    bestName: string;
+    explanation: string;
+  };
+}
+
+/**
+ * Parses natural-language what-if agricultural queries into a structured Agri Twin scenario.
+ * Returns null if the query is a standard agronomic Q&A rather than a counterfactual simulation.
+ */
+export function parseWhatIfChatIntent(query: string): Partial<ScenarioInput> | null {
+  const q = query.toLowerCase();
+  const isWhatIf =
+    /what\s+if|what\s+happens\s+if|simulate|delay\s+irrigation|postpone\s+irrigation|lower\s+rain|less\s+rain|digital\s+twin|counterfactual|cvar|பாசனம்.*தள்ளி|ஒத்திவை/.test(
+      q
+    );
+  if (!isWhatIf) return null;
+
+  const wordToNum: Record<string, number> = {
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+    seven: 7,
+  };
+
+  let delayDays = 0;
+  const digitDelay = q.match(/(?:delay|postpone|skip|wait).*?(\d+)\s*day/);
+  if (digitDelay) {
+    delayDays = Math.min(7, Math.max(0, parseInt(digitDelay[1], 10)));
+  } else {
+    for (const [w, n] of Object.entries(wordToNum)) {
+      if (new RegExp(`(?:delay|postpone|skip|wait).*?${w}\\s*day`).test(q)) {
+        delayDays = n;
+        break;
+      }
+    }
+    if (delayDays === 0 && /delay|postpone|தள்ளி/.test(q)) {
+      delayDays = 2;
+    }
+  }
+
+  let rainfallMultiplier = 1.0;
+  if (/lower\s+rain|less\s+rain|drought|dry\s+spell|deficit\s+rain/.test(q)) {
+    rainfallMultiplier = 0.6;
+  } else if (/heavy\s+rain|more\s+rain|excess\s+rain/.test(q)) {
+    rainfallMultiplier = 1.4;
+  }
+
+  let fertilizerN = 0;
+  if (/fertilizer|urea|nitrogen/.test(q)) {
+    fertilizerN = 40;
+  }
+
+  let cropOverride: string | undefined;
+  if (/tomato/.test(q)) cropOverride = "Tomato";
+  else if (/maize|corn/.test(q)) cropOverride = "Maize (Corn)";
+  else if (/cotton/.test(q)) cropOverride = "Cotton";
+  else if (/paddy|rice/.test(q)) cropOverride = "Paddy (Rice)";
+
+  return {
+    name: delayDays > 0 ? `Delay Irrigation ${delayDays} Days` : "Chat Counterfactual Scenario",
+    horizon_days: 7,
+    irrigation_delay_days: delayDays,
+    irrigation_mm_per_event: 28,
+    irrigation_interval_days: 3,
+    rainfall_multiplier: rainfallMultiplier,
+    fertilizer_n_kg_ha: fertilizerN,
+    crop_override: cropOverride,
+  };
 }
 
 export interface CuratedKnowledgeEntry {

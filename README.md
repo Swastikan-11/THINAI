@@ -193,3 +193,44 @@ THINAI integrates open-source dependencies under **MIT**, **Apache-2.0**, or **S
 ## 8. Dead Code & Pruned Routes Policy
 
 All features, routes, and synthetic data generators permanently removed from production builds are logged with grep evidence in [`REMOVED.md`](file:///c:/Users/cswas/Documents/THINAI/REMOVED.md).
+
+---
+
+## 9. Risk-Aware Spatial Digital Twin ("Agri Twin")
+
+THINAI includes an interactive 3D precision-agriculture Digital Twin for counterfactual simulation, conformal uncertainty quantification, and CVaR-aware irrigation optimization.
+
+### Architecture
+```mermaid
+flowchart LR
+    Chat["THINAI Chat (NL What-If Parser)"] -->|Scenario JSON| API["FastAPI /api/v1/agri/*"]
+    UI3D["3D Agri Twin (React Three Fiber)"] <-->|Offline Fallback / REST| API
+    API --> WB["Daily Water Balance Physics + Open-Meteo"]
+    WB --> ML["GradientBoosting Residual + MAPIE Conformal PI"]
+    ML --> MC["Monte Carlo Weather Perturbations + CVaR_alpha"]
+    MC --> OPT["SciPy SLSQP Multi-Objective Optimizer + Sensitivity Drivers"]
+```
+
+### Environment Variables
+- `VITE_API_BASE_URL` (optional, e.g. `http://localhost:8000` — if unset or offline, the client automatically uses its local TypeScript water-balance & CVaR fallback).
+- `DATABASE_URL` (backend, defaults to `sqlite:///./thinai.db`; supports PostgreSQL).
+- `ENVIRONMENT` (`development` | `test` | `production`).
+
+### Running the Demo & Evaluation Benchmark
+```bash
+# 1. Start the FastAPI backend
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+
+# 2. Run backend unit & API tests + IEEE evaluation benchmark
+set ENVIRONMENT=test
+pytest app/tests/test_agri_twin.py -v
+python -m app.ml.evaluate_agri_twin
+
+# 3. Start the frontend (in repo root)
+npm install
+npm run dev
+```
+- Open **Digital Twin** from the bottom navigation bar, or ask in **AI Advisor** chat:  
+  *"What happens if I delay irrigation by two days?"* and click **"View in 3D Twin"**.

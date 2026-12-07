@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from app.api.v1.endpoints import (
     auth, farms, fields, recommendations, what_if,
     weather, market, schemes, economics, disease,
-    activities, feedback, sync
+    activities, feedback, sync, agri
 )
 
 api_router = APIRouter()
@@ -20,3 +20,4 @@ api_router.include_router(disease.router, prefix="/disease", tags=["Disease Diag
 api_router.include_router(activities.router, prefix="/activities", tags=["Farm Activities & Diary"])
 api_router.include_router(feedback.router, prefix="/feedback", tags=["Action Feedback"])
 api_router.include_router(sync.router, prefix="/sync", tags=["Offline Sync Engine"])
+api_router.include_router(agri.router, prefix="/agri", tags=["Risk-Aware Spatial Agri Twin"])

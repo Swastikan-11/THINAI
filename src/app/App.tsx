@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Home, Camera, MessageCircle, FileText, User, Cloud, Sun, Droplets, Wind,
@@ -39,7 +39,7 @@ import {
 import {
   generateContextualResponse,
   formatNextBestActionResponse,
-  SUGGESTED_QUESTIONS_BY_LANG,
+  SUGGESTED_QUESTIONS_BY_LANG, parseWhatIfChatIntent,
   FarmerContext,
   AssistantMessage
 } from "../services/aiAssistantService";
@@ -90,6 +90,8 @@ import { LoginScreen, RegisterScreen, OnboardingScreen } from "./components/Auth
 import { FieldSelector } from "./components/FieldSelector";
 import { ARFIDrawer, ARFIData } from "./components/ARFIDrawer";
 import { WhatIfLabScreen } from "./components/WhatIfLabScreen";
+import { agriTwinClient, ScenarioInput } from "../services/agriTwinService";
+const AgriTwinScreen = lazy(() => import("./components/AgriTwinScreen").then((m) => ({ default: m.AgriTwinScreen })));
 import { DataBadge, DataStatus } from "./components/DataBadge";
 import { CoreEngineCard } from "./components/CoreEngineCard";
 import { SchemesScreen } from "./components/SchemesScreen";
@@ -1736,13 +1738,15 @@ function AIScreen({
   user,
   weather,
   decisionResult,
-  isOffline
+  isOffline,
+  onOpenTwinWithScenario
 }: {
   navigate: (s: Screen) => void;
   user: UserState;
   weather: WeatherData;
   decisionResult: DecisionEngineResult;
   isOffline?: boolean;
+  onOpenTwinWithScenario?: (scenario: Partial<ScenarioInput>) => void;
 }) {
   const lang = user.language;
   const [messages, setMessages] = useState<AssistantMessage[]>([
@@ -1791,6 +1795,66 @@ function AIScreen({
 
     setMessages(prev => [...prev, userMsg]);
     setInput("");
+
+    // Check if query is a counterfactual Digital Twin "what-if" request
+    const parsedScenario = parseWhatIfChatIntent(q);
+    if (parsedScenario) {
+      (async () => {
+        try {
+          const farm = await agriTwinClient.getFarm();
+          const fullScenario: ScenarioInput = {
+            name: parsedScenario.name || "Chat Scenario",
+            horizon_days: parsedScenario.horizon_days || 7,
+            irrigation_delay_days: parsedScenario.irrigation_delay_days || 0,
+            irrigation_mm_per_event: parsedScenario.irrigation_mm_per_event || 28,
+            irrigation_interval_days: parsedScenario.irrigation_interval_days || 3,
+            rainfall_multiplier: parsedScenario.rainfall_multiplier ?? 1.0,
+            fertilizer_n_kg_ha: parsedScenario.fertilizer_n_kg_ha || 0,
+            crop_override: parsedScenario.crop_override,
+          };
+          const [sim, opt] = await Promise.all([
+            agriTwinClient.simulate(farm.zones, fullScenario),
+            agriTwinClient.optimize(farm.zones, {
+              horizon_days: fullScenario.horizon_days,
+              water_budget_mm: 60,
+              lambda_cvar: 0.5,
+              mu_water: 15,
+              alpha: 0.9,
+              rainfall_multiplier: fullScenario.rainfall_multiplier,
+              baseline_scenario: fullScenario,
+            }),
+          ]);
+          const summaryText =
+            `🧪 **Digital Twin Simulation (${fullScenario.name})**\n` +
+            `• Mean Final Moisture: **${(sim.mean_final_moisture * 100).toFixed(1)}%** | Mean Stress: **${(sim.mean_stress * 100).toFixed(0)}%**\n` +
+            `• Scenario Expected Loss: **₹${sim.expected_loss_inr_ha.toLocaleString()}/ha** (${sim.total_water_mm} mm water)\n\n` +
+            `✅ **Recommended:** ${opt.explanation}`;
+
+          const aiMsg: AssistantMessage = {
+            id: `ai-twin-${Date.now()}`,
+            from: "ai",
+            text: summaryText,
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            twinScenarioResult: {
+              scenario: fullScenario,
+              candidates: opt.candidates.slice(0, 4),
+              bestName: opt.best_intervention.name,
+              explanation: opt.explanation,
+            },
+          };
+          setMessages((prev) => [...prev, aiMsg]);
+        } catch {
+          const fallbackMsg: AssistantMessage = {
+            id: `ai-${Date.now()}`,
+            from: "ai",
+            text: "Simulated scenario locally. Open the 3D Digital Twin tab to inspect zone-level risk and CVaR.",
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          };
+          setMessages((prev) => [...prev, fallbackMsg]);
+        }
+      })();
+      return;
+    }
 
     // Generate AI Agronomic response
     setTimeout(() => {
@@ -1904,7 +1968,7 @@ function AIScreen({
 
       {/* Suggested chips */}
       <div className="px-4 py-2 flex gap-1.5 overflow-x-auto border-b border-gray-200 bg-white" style={{ scrollbarWidth: "none" }}>
-        {suggestedQuestions.slice(0, 4).map((sq, i) => (
+        {["What happens if I delay irrigation by two days?", ...suggestedQuestions.slice(0, 3)].map((sq, i) => (
           <button
             key={i}
             onClick={() => handleSend(sq)}
@@ -1925,6 +1989,40 @@ function AIScreen({
                   : "bg-white text-gray-800 border border-gray-200 rounded-tl-xs shadow-xs"
               }`}>
               <div className="whitespace-pre-wrap font-medium">{m.text}</div>
+              {m.twinScenarioResult && (
+                <div className="mt-2.5 space-y-2 border-t border-emerald-900/10 pt-2">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-[10px] border-collapse">
+                      <thead>
+                        <tr className="text-gray-500 border-b border-gray-200">
+                          <th className="py-1 pr-1">Plan</th>
+                          <th className="py-1 px-1">E[Loss]</th>
+                          <th className="py-1 px-1">CVaR</th>
+                          <th className="py-1 pl-1">Water</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {m.twinScenarioResult.candidates.map((c, idx) => (
+                          <tr key={c.name} className={idx === 0 ? "bg-emerald-50 font-bold text-[#1B5E20]" : "text-gray-700"}>
+                            <td className="py-1 pr-1">{c.name}</td>
+                            <td className="py-1 px-1">₹{Math.round(c.expected_loss_inr_ha).toLocaleString()}</td>
+                            <td className="py-1 px-1">₹{Math.round(c.cvar_loss_inr_ha).toLocaleString()}</td>
+                            <td className="py-1 pl-1">{c.water_used_mm}mm</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenTwinWithScenario?.(m.twinScenarioResult!.scenario)}
+                    className="w-full py-2 px-3 rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white font-bold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Layers size={13} />
+                    <span>View in 3D Twin</span>
+                  </button>
+                </div>
+              )}
               <div className="flex justify-between items-center mt-2 pt-1 border-t border-black/10 text-[9px] opacity-70">
                 <span>{m.timestamp}</span>
                 {m.from === "ai" && (
@@ -2551,6 +2649,7 @@ export default function App() {
   const queryParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
   const urlScreen = queryParams?.get("screen") as Screen | null;
   const [screen, setScreen] = useState<Screen>(urlScreen || "splash");
+  const [activeTwinScenario, setActiveTwinScenario] = useState<Partial<ScenarioInput> | null>(null);
   const [user, setUser] = useState<UserState>(() => {
     const persistedLang = getPersistedLanguage();
     try {
@@ -3056,12 +3155,14 @@ export default function App() {
         )}
 
         {screen === "whatif" && (
-          <WhatIfLabScreen
-            onBack={() => setScreen("home")}
-            activeField={selectedField}
-            farmerCrop={user.primaryCrop}
-            farmerArea={parseFloat(user.farmSize) || 2.0}
-          />
+          <Suspense fallback={<div className="p-8 text-center text-sm text-gray-500">Loading 3D Agri Twin...</div>}>
+            <AgriTwinScreen
+              onBack={() => setScreen("home")}
+              language={user.language}
+              initialScenario={activeTwinScenario}
+              showToast={showToast}
+            />
+          </Suspense>
         )}
 
         {screen === "mycrop" && (
@@ -3236,6 +3337,10 @@ export default function App() {
             weather={weather}
             decisionResult={decisionResult}
             isOffline={isOffline}
+            onOpenTwinWithScenario={(scen) => {
+              setActiveTwinScenario(scen);
+              setScreen("whatif");
+            }}
           />
         )}
 
