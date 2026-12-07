@@ -259,9 +259,11 @@ export function AgriTwin3DCanvas({
           </button>
           <button
             type="button"
-            disabled={reducedMotion}
-            onClick={() => setViewMode("3d")}
-            className={`min-h-[44px] px-3 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50 ${
+            onClick={() => {
+              setViewMode("3d");
+              setIs3DInteractive(true);
+            }}
+            className={`min-h-[44px] px-3 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
               viewMode === "3d" ? "bg-[#1B5E20] text-white" : "text-gray-700 hover:bg-emerald-50"
             }`}
           >
