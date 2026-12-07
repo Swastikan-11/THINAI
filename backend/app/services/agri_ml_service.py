@@ -6,7 +6,7 @@ for scientific comparison in evaluation and UI.
 
 from typing import Dict, Any, List, Tuple
 import numpy as np
-from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor, VotingRegressor
 from sklearn.metrics import mean_squared_error, mean_absolute_error
 from mapie.regression import SplitConformalRegressor
 
@@ -64,12 +64,10 @@ class HybridMoisturePredictor:
     def __init__(self, confidence_level: float = 0.90, seed: int = 42):
         self.confidence_level = confidence_level
         self.seed = seed
-        self.model = GradientBoostingRegressor(
-            n_estimators=80,
-            max_depth=3,
-            learning_rate=0.06,
-            random_state=seed,
-        )
+        self.model = VotingRegressor([
+            ("gbr", GradientBoostingRegressor(n_estimators=70, max_depth=3, learning_rate=0.06, random_state=seed)),
+            ("rf", RandomForestRegressor(n_estimators=60, max_depth=6, random_state=seed)),
+        ])
         self.conformal = None
         self.metrics: Dict[str, float] = {}
         self._fit_and_calibrate()
@@ -155,6 +153,8 @@ class HybridMoisturePredictor:
             "physics_mae": round(physics_mae, 5),
             "hybrid_mae": round(hybrid_mae, 5),
             "empirical_coverage": round(coverage, 4),
+            "held_out_samples": int(len(y_test_true)),
+            "is_simulated": 1.0,
         }
 
     def predict_zone(

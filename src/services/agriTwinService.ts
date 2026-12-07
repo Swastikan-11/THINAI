@@ -1,10 +1,13 @@
 import { apiRequest } from "./apiClient";
+import { db } from "./db";
 import {
   SOIL_CFG,
   computeLocalStress,
   stepLocalWaterBalance,
   simulateScenarioDeterministic,
   runMonteCarloRisk,
+  tubeCmToMoisture,
+  moistureToWaterLevelMm,
 } from "./agriTwinMcEngine";
 
 export interface ZoneState {
@@ -356,7 +359,14 @@ export function localOptimize(
     }
   }
 
-  const specs = [
+  const specs: Array<{
+    name: string;
+    description: string;
+    delay: number;
+    mm: number;
+    overrides?: Record<string, number>;
+    awd_mode?: boolean;
+  }> = [
     {
       name: "Risk-Aware Zone Allocation (CVaR)",
       description: `Optimizes E[L] + λ·CVaR + μ·Water within ${water_budget_mm} mm budget (λ=${lambda_cvar.toFixed(2)}, μ=${mu_water.toFixed(0)}).`,
@@ -372,37 +382,42 @@ export function localOptimize(
       overrides: bestEvPlan,
     },
     {
+      name: "AWD (Safe 15 cm Tube) [UNVERIFIED]",
+      description: "Alternate Wetting & Drying: irrigates 45 mm only when field water tube drops to 15 cm below surface (IRRI/TNAU guidance, UNVERIFIED).",
+      delay: 0,
+      mm: 45,
+      awd_mode: true,
+    },
+    {
       name: "Baseline Fixed Schedule",
       description: `Uniform ${baseMm} mm every 3 days (delay ${baseDelay}d).`,
       delay: baseDelay,
       mm: baseMm,
-      overrides: undefined,
     },
     {
       name: "Delay Irrigation 2 Days",
       description: "Counterfactual: postpone irrigation by 48 hours.",
       delay: 2,
       mm: baseMm,
-      overrides: undefined,
     },
     {
       name: "Deficit Irrigation (20% Cut)",
       description: "Uniform 20% volume reduction across all zones.",
       delay: 0,
       mm: Number((baseMm * 0.8).toFixed(1)),
-      overrides: undefined,
     },
   ];
 
   let baselineWater = 84;
   const candidates: InterventionCandidate[] = specs.map((sp) => {
-    const scen: ScenarioInput = {
+    const scen: ScenarioInput & { awd_mode?: boolean } = {
       name: sp.name,
       horizon_days,
       irrigation_delay_days: sp.delay,
       irrigation_mm_per_event: sp.mm,
       irrigation_interval_days: 3,
       zone_irrigation_overrides: sp.overrides,
+      awd_mode: sp.awd_mode,
       rainfall_multiplier,
       fertilizer_n_kg_ha: 0,
     };
@@ -609,3 +624,125 @@ export const agriTwinClient = {
     }
   },
 };
+
+// ─── PHASE 3: KALMAN SPATIAL READING PROPAGATION & DEXIE CACHE ────────────────
+
+export interface KalmanUpdateResult {
+  updatedZones: ZoneState[];
+  zonesAffected: number;
+  priorForecastMeanPct: number;
+  posteriorForecastMeanPct: number;
+  forecastDeltaPct: number;
+  readingRecord: {
+    zoneId: string;
+    value: number;
+    unit: "% vol" | "cm below surface";
+    timestamp: string;
+  };
+}
+
+/**
+ * Propagates a farmer's field reading (either volumetric % or AWD water tube cm below surface)
+ * to the target zone and its nearest spatial neighbors via a Gaussian Kalman gain kernel:
+ *   x_post(i) = x_prior(i) + K * exp(-d^2 / (2 * L^2)) * (y_obs - x_prior(target))
+ */
+export function applyKalmanSpatialReading(
+  zones: ZoneState[],
+  targetZoneId: string,
+  value: number,
+  unit: "% vol" | "cm below surface"
+): KalmanUpdateResult {
+  const target = zones.find((z) => z.zone_id === targetZoneId) || zones[0];
+  const obsVol =
+    unit === "cm below surface"
+      ? tubeCmToMoisture(value, target.soil_type)
+      : Math.min(target.theta_fc, Math.max(target.theta_wp, value / 100));
+
+  const priorMean = zones.reduce((acc, z) => acc + z.moisture, 0) / Math.max(1, zones.length);
+  const innovation = obsVol - target.moisture;
+  const K = 0.72; // Kalman gain (prior variance P=0.0025, obs noise R=0.001) [ASSUMED]
+  const lengthScale = 1.25; // spatial correlation in grid cells [ASSUMED]
+
+  let zonesAffected = 0;
+  const updatedZones = zones.map((z) => {
+    const distSq = Math.pow(z.row_idx - target.row_idx, 2) + Math.pow(z.col_idx - target.col_idx, 2);
+    const weight = Math.exp(-distSq / (2 * lengthScale * lengthScale));
+    if (weight < 0.15) return z;
+
+    zonesAffected++;
+    const updatedM = Number(
+      Math.min(z.theta_fc, Math.max(z.theta_wp, z.moisture + K * weight * innovation)).toFixed(4)
+    );
+    return {
+      ...z,
+      moisture: updatedM,
+      stress_index: computeLocalStress(updatedM, z.soil_type),
+      provenance:
+        z.zone_id === targetZoneId ? ("MEASURED BY YOU" as const) : ("MODEL ESTIMATE" as const),
+    };
+  });
+
+  const postMean = updatedZones.reduce((acc, z) => acc + z.moisture, 0) / Math.max(1, updatedZones.length);
+  const deltaPct = Number(((postMean - priorMean) * 100).toFixed(2));
+
+  return {
+    updatedZones,
+    zonesAffected,
+    priorForecastMeanPct: Number((priorMean * 100).toFixed(2)),
+    posteriorForecastMeanPct: Number((postMean * 100).toFixed(2)),
+    forecastDeltaPct: deltaPct,
+    readingRecord: {
+      zoneId: targetZoneId,
+      value,
+      unit,
+      timestamp: new Date().toISOString(),
+    },
+  };
+}
+
+export async function saveAgriTwinRunToDexie(params: {
+  farmId: string;
+  userId?: string;
+  scenarioInputs: any;
+  userReadings: Array<{ zoneId: string; value: number; unit: "% vol" | "cm below surface"; timestamp: string }>;
+  optResult: OptimizeResponse;
+}): Promise<string> {
+  const runId = `twin-run-${Date.now()}`;
+  const ts = new Date().toISOString();
+  const best = params.optResult.best_intervention;
+  const record = {
+    id: runId,
+    schemaVersion: 5,
+    userId: params.userId || "local_farmer",
+    farmId: params.farmId,
+    timestamp: ts,
+    scenarioInputs: params.scenarioInputs,
+    userReadings: params.userReadings,
+    bestIntervention: best.name,
+    expectedLossInrHa: best.expected_loss_inr_ha,
+    cvarLossInrHa: best.cvar_loss_inr_ha,
+    waterUsedMm: best.water_used_mm,
+    seed: best.seed ?? 42,
+    nMonteCarlo: best.n_monte_carlo ?? 1000,
+    pendingSync: true,
+    synced: false,
+  };
+  try {
+    await db.agriTwinRuns.put(record);
+    await db.syncQueue.add({
+      userId: record.userId,
+      entity: "agri_twin_run",
+      action: "create",
+      clientId: runId,
+      payload: record,
+      timestamp: ts,
+      retryCount: 0,
+      status: "pending",
+    });
+  } catch {
+    // Graceful fallback if IndexedDB unavailable
+  }
+  return runId;
+}
+
+export { moistureToWaterLevelMm, tubeCmToMoisture };

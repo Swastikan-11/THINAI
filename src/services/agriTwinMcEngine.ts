@@ -23,6 +23,7 @@ export interface McScenarioInput {
   irrigation_mm_per_event: number;
   irrigation_interval_days: number;
   zone_irrigation_overrides?: Record<string, number>;
+  awd_mode?: boolean;
   rainfall_multiplier: number;
   fertilizer_n_kg_ha: number;
   crop_override?: string;
@@ -44,12 +45,88 @@ export interface McRiskOutput {
   loss_distribution: number[];
 }
 
-export const SOIL_CFG: Record<string, { wp: number; fc: number; drain: number; runoffThresh: number }> = {
-  "Clay Loam": { wp: 0.18, fc: 0.36, drain: 0.25, runoffThresh: 25 },
-  "Sandy Loam": { wp: 0.10, fc: 0.22, drain: 0.45, runoffThresh: 35 },
-  Alluvial: { wp: 0.14, fc: 0.30, drain: 0.32, runoffThresh: 30 },
-  "Black Cotton": { wp: 0.22, fc: 0.42, drain: 0.18, runoffThresh: 20 },
+export const SOIL_CFG: Record<
+  string,
+  { wp: number; fc: number; drain: number; runoffThresh: number; puddledPercMm: number }
+> = {
+  "Clay Loam": { wp: 0.18, fc: 0.36, drain: 0.25, runoffThresh: 25, puddledPercMm: 2.5 },
+  "Sandy Loam": { wp: 0.10, fc: 0.22, drain: 0.45, runoffThresh: 35, puddledPercMm: 8.5 },
+  Alluvial: { wp: 0.14, fc: 0.30, drain: 0.32, runoffThresh: 30, puddledPercMm: 4.5 },
+  "Black Cotton": { wp: 0.22, fc: 0.42, drain: 0.18, runoffThresh: 20, puddledPercMm: 1.8 },
 };
+
+export const PADDY_PONDING = {
+  maxBundHeightMm: 100,
+  awdSafeThresholdMm: -150, // 15 cm below surface (IRRI / TNAU Safe AWD) [UNVERIFIED]
+  awdRefillMm: 45,
+  minDepthMm: -250,
+};
+
+export function tubeCmToMoisture(tubeCmBelowSurface: number, soilType: string): number {
+  const s = SOIL_CFG[soilType] || SOIL_CFG["Clay Loam"];
+  const hMm = -tubeCmBelowSurface * 10;
+  if (hMm >= 0) return s.fc;
+  if (hMm >= PADDY_PONDING.awdSafeThresholdMm) {
+    const frac = Math.abs(hMm) / Math.abs(PADDY_PONDING.awdSafeThresholdMm);
+    return Number((s.fc - 0.35 * (s.fc - s.wp) * frac).toFixed(4));
+  }
+  const overFrac = Math.min(
+    1,
+    (Math.abs(hMm) - Math.abs(PADDY_PONDING.awdSafeThresholdMm)) /
+      (Math.abs(PADDY_PONDING.minDepthMm) - Math.abs(PADDY_PONDING.awdSafeThresholdMm))
+  );
+  return Number((s.fc - (0.35 + 0.65 * overFrac) * (s.fc - s.wp)).toFixed(4));
+}
+
+export function moistureToWaterLevelMm(theta: number, soilType: string): number {
+  const s = SOIL_CFG[soilType] || SOIL_CFG["Clay Loam"];
+  if (theta >= s.fc - 1e-4) return 20;
+  const defFrac = Math.max(0, Math.min(1, (s.fc - theta) / Math.max(1e-6, s.fc - s.wp)));
+  if (defFrac <= 0.35) {
+    return -(defFrac / 0.35) * Math.abs(PADDY_PONDING.awdSafeThresholdMm);
+  }
+  return -(
+    Math.abs(PADDY_PONDING.awdSafeThresholdMm) +
+    ((defFrac - 0.35) / 0.65) * (Math.abs(PADDY_PONDING.minDepthMm) - Math.abs(PADDY_PONDING.awdSafeThresholdMm))
+  );
+}
+
+export function stepPaddyPondedBalance(
+  waterLevelMm: number,
+  precipMm: number,
+  irrigMm: number,
+  et0Mm: number,
+  soilType: string
+): { hNext: number; thetaNext: number; etC: number; stress: number } {
+  const s = SOIL_CFG[soilType] || SOIL_CFG["Clay Loam"];
+  const kc = 1.15;
+  const etC = kc * Math.max(0, et0Mm);
+  const percScale =
+    waterLevelMm > 0 ? 1 : Math.max(0, 1 + waterLevelMm / Math.abs(PADDY_PONDING.awdSafeThresholdMm));
+  const perc = s.puddledPercMm * percScale;
+
+  const hTentative = waterLevelMm + precipMm + irrigMm - etC - perc;
+  const overflow = Math.max(0, hTentative - PADDY_PONDING.maxBundHeightMm);
+  const hNext = Math.min(PADDY_PONDING.maxBundHeightMm, Math.max(PADDY_PONDING.minDepthMm, hTentative - overflow));
+
+  let thetaNext = s.fc;
+  let stress = 0;
+  if (hNext < 0 && hNext >= PADDY_PONDING.awdSafeThresholdMm) {
+    const frac = Math.abs(hNext) / Math.abs(PADDY_PONDING.awdSafeThresholdMm);
+    thetaNext = s.fc - 0.35 * (s.fc - s.wp) * frac;
+    stress = Number((0.12 * frac).toFixed(4));
+  } else if (hNext < PADDY_PONDING.awdSafeThresholdMm) {
+    const overFrac = Math.min(
+      1,
+      (Math.abs(hNext) - Math.abs(PADDY_PONDING.awdSafeThresholdMm)) /
+        (Math.abs(PADDY_PONDING.minDepthMm) - Math.abs(PADDY_PONDING.awdSafeThresholdMm))
+    );
+    thetaNext = s.fc - (0.35 + 0.65 * overFrac) * (s.fc - s.wp);
+    stress = Number(Math.min(1, 0.12 + 0.88 * overFrac).toFixed(4));
+  }
+
+  return { hNext, thetaNext, etC, stress };
+}
 
 /**
  * Seeded 32-bit PRNG (Mulberry32) for reproducible Monte Carlo rollouts.
@@ -82,8 +159,16 @@ export function stepLocalWaterBalance(
   precipMm: number,
   irrigMm: number,
   et0Mm: number,
-  soilType: string
-): { thetaNext: number; etC: number; stress: number } {
+  soilType: string,
+  crop = "Paddy (Rice)"
+): { thetaNext: number; etC: number; stress: number; waterLevelMm?: number } {
+  const cLower = crop.toLowerCase();
+  if (cLower.includes("paddy") || cLower.includes("rice")) {
+    const hT = moistureToWaterLevelMm(thetaT, soilType);
+    const { hNext, thetaNext, etC, stress } = stepPaddyPondedBalance(hT, precipMm, irrigMm, et0Mm, soilType);
+    return { thetaNext, etC, stress, waterLevelMm: hNext };
+  }
+
   const s = SOIL_CFG[soilType] || SOIL_CFG["Clay Loam"];
   const kc = 1.15;
   const zr = 250;
@@ -119,7 +204,13 @@ export function simulateScenarioDeterministic(
 
     for (let d = 0; d < horizon; d++) {
       let irrig = 0;
-      if (override !== undefined) {
+      const activeCrop = scenario.crop_override || z.crop;
+      if (scenario.awd_mode) {
+        const hCurr = moistureToWaterLevelMm(theta, z.soil_type);
+        if (hCurr <= PADDY_PONDING.awdSafeThresholdMm) {
+          irrig = PADDY_PONDING.awdRefillMm;
+        }
+      } else if (override !== undefined) {
         if (d === Math.min(horizon - 1, scenario.irrigation_delay_days)) irrig = override * 0.55;
         else if (d === Math.min(horizon - 1, scenario.irrigation_delay_days + 3)) irrig = override * 0.45;
       } else if (
@@ -128,7 +219,7 @@ export function simulateScenarioDeterministic(
       ) {
         irrig = scenario.irrigation_mm_per_event;
       }
-      const { thetaNext, etC, stress } = stepLocalWaterBalance(theta, wx[d].precip, irrig, wx[d].et0, z.soil_type);
+      const { thetaNext, etC, stress } = stepLocalWaterBalance(theta, wx[d].precip, irrig, wx[d].et0, z.soil_type, activeCrop);
       const fertRelief = Math.min(0.04, 0.0005 * (scenario.fertilizer_n_kg_ha || 0));
       const adjStress = Number(Math.max(0, stress - fertRelief).toFixed(4));
       theta = thetaNext;

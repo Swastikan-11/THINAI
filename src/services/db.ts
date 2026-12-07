@@ -213,10 +213,33 @@ export interface LocalFarmExpense {
   synced: boolean;
 }
 
+export interface AgriTwinRunRecord {
+  id: string;
+  schemaVersion: number;
+  userId: string;
+  farmId: string;
+  timestamp: string;
+  scenarioInputs: any;
+  userReadings: Array<{
+    zoneId: string;
+    value: number;
+    unit: "% vol" | "cm below surface";
+    timestamp: string;
+  }>;
+  bestIntervention: string;
+  expectedLossInrHa: number;
+  cvarLossInrHa: number;
+  waterUsedMm: number;
+  seed: number;
+  nMonteCarlo: number;
+  pendingSync: boolean;
+  synced: boolean;
+}
+
 export interface SyncQueueItem {
   id?: number;
   userId: string;
-  entity: "profile" | "farm" | "field" | "soil" | "feedback" | "scan" | "recommendation" | "post" | "verdict" | "plot" | "spray_log" | "expense";
+  entity: "profile" | "farm" | "field" | "soil" | "feedback" | "scan" | "recommendation" | "post" | "verdict" | "plot" | "spray_log" | "expense" | "agri_twin_run";
   action: "create" | "update" | "delete";
   clientId: string;
   payload: any;
@@ -242,6 +265,7 @@ export class ThinaiDatabase extends Dexie {
   cachedARFI!: Table<CachedARFIAssessment, string>;
   cachedSchemes!: Table<CachedSchemeRecord, string>;
   syncQueue!: Table<SyncQueueItem, number>;
+  agriTwinRuns!: Table<AgriTwinRunRecord, string>;
 
   constructor() {
     super("thinai_offline_db");
@@ -264,6 +288,9 @@ export class ThinaiDatabase extends Dexie {
       plots: "id, userId, farmId, currentCrop, sowingDate, updatedAt",
       sprayLogs: "id, userId, plotId, date, sprayType, createdAt",
       farmExpenses: "id, userId, plotId, date, category, createdAt"
+    });
+    this.version(5).stores({
+      agriTwinRuns: "id, schemaVersion, userId, timestamp, synced"
     });
   }
 }

@@ -8,11 +8,12 @@ from typing import Dict, Any
 
 SOIL_PARAMETERS: Dict[str, Dict[str, float]] = {
     "Clay Loam": {
-        "theta_wp": 0.18,       # volumetric wilting point (m3/m3)
-        "theta_fc": 0.36,       # volumetric field capacity (m3/m3)
-        "theta_sat": 0.46,      # saturation (m3/m3)
-        "drainage_coeff": 0.25, # fraction of excess above FC draining per day
+        "theta_wp": 0.18,       # volumetric wilting point (m3/m3) [ASSUMED]
+        "theta_fc": 0.36,       # volumetric field capacity (m3/m3) [ASSUMED]
+        "theta_sat": 0.46,      # saturation (m3/m3) [ASSUMED]
+        "drainage_coeff": 0.25, # fraction of excess above FC draining per day [ASSUMED]
         "runoff_threshold_mm": 25.0,
+        "puddled_percolation_mm_day": 2.5, # deep percolation under puddled paddy [ASSUMED]
     },
     "Sandy Loam": {
         "theta_wp": 0.10,
@@ -20,6 +21,7 @@ SOIL_PARAMETERS: Dict[str, Dict[str, float]] = {
         "theta_sat": 0.41,
         "drainage_coeff": 0.45,
         "runoff_threshold_mm": 35.0,
+        "puddled_percolation_mm_day": 8.5, # [ASSUMED]
     },
     "Alluvial": {
         "theta_wp": 0.14,
@@ -27,6 +29,7 @@ SOIL_PARAMETERS: Dict[str, Dict[str, float]] = {
         "theta_sat": 0.44,
         "drainage_coeff": 0.32,
         "runoff_threshold_mm": 30.0,
+        "puddled_percolation_mm_day": 4.5, # [ASSUMED]
     },
     "Black Cotton": {
         "theta_wp": 0.22,
@@ -34,7 +37,15 @@ SOIL_PARAMETERS: Dict[str, Dict[str, float]] = {
         "theta_sat": 0.50,
         "drainage_coeff": 0.18,
         "runoff_threshold_mm": 20.0,
+        "puddled_percolation_mm_day": 1.8, # [ASSUMED]
     },
+}
+
+PADDY_PONDING_DEFAULTS: Dict[str, float] = {
+    "max_bund_height_mm": 100.0,       # 10 cm field bund overflow height [ASSUMED]
+    "awd_safe_threshold_mm": -150.0,   # 15 cm below surface (Safe AWD, IRRI/TNAU) [UNVERIFIED]
+    "awd_refill_mm": 45.0,             # refill to ~5 cm ponded when triggered [ASSUMED]
+    "root_zone_depletion_max_mm": -250.0,
 }
 
 CROP_PARAMETERS: Dict[str, Dict[str, Any]] = {

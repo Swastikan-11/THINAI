@@ -33,6 +33,8 @@ import {
   OptimizeResponse,
   ScenarioInput,
   InterventionCandidate,
+  applyKalmanSpatialReading,
+  saveAgriTwinRunToDexie,
 } from "../../services/agriTwinService";
 import { buildAnswerCard, formatInrEnIn, formatNumEnIn } from "../../services/agriTwinTemplates";
 import { getLanguageOption, AppLanguage } from "../../services/i18n";
@@ -123,6 +125,11 @@ export function AgriTwinScreen({
   const [runningSim, setRunningSim] = useState<boolean>(false);
   const [weatherProvenance, setWeatherProvenance] = useState<string>("DEFAULT/SAMPLE (Cached)");
   const [sensorMoistureInput, setSensorMoistureInput] = useState<string>("");
+  const [readingUnit, setReadingUnit] = useState<"% vol" | "cm below surface">("% vol");
+  const [readingLog, setReadingLog] = useState<
+    Array<{ zoneId: string; value: number; unit: "% vol" | "cm below surface"; timestamp: string }>
+  >([]);
+  const [forecastDeltaBanner, setForecastDeltaBanner] = useState<string | null>(null);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasInitialized = useRef(false);
 
@@ -150,7 +157,8 @@ export function AgriTwinScreen({
       lambdaCvar: number;
       muWater: number;
       alpha: number;
-    }>
+    }>,
+    overrideReadings?: Array<{ zoneId: string; value: number; unit: "% vol" | "cm below surface"; timestamp: string }>
   ) => {
     const dDays = overrideParams?.delayDays ?? delayDays;
     const iMm = overrideParams?.irrigMm ?? irrigMm;
@@ -196,6 +204,25 @@ export function AgriTwinScreen({
       setSimResult(sim);
       setOptResult(opt);
       setSelectedStrategyName(opt.best_intervention.name);
+
+      try {
+        await saveAgriTwinRunToDexie({
+          farmId: farm?.farm_id || "farm-thinai-twin-01",
+          scenarioInputs: {
+            ...scenario,
+            water_budget_mm: wBudget,
+            lambda_cvar: lam,
+            mu_water: mu,
+            alpha: alp,
+            n_monte_carlo: nMonteCarlo,
+            seed: mcSeed,
+          },
+          userReadings: overrideReadings ?? readingLog,
+          optResult: opt,
+        });
+      } catch {
+        // Non-fatal if IndexedDB is unavailable in constrained environments
+      }
 
       if (!opt.best_intervention.loss_distribution) {
         const r = await agriTwinClient.evaluateRisk(zones, scenario, alp, nMonteCarlo, mcSeed);
@@ -257,21 +284,33 @@ export function AgriTwinScreen({
 
   const handleUpdateZoneMoisture = async () => {
     const val = parseFloat(sensorMoistureInput);
-    if (!farm || isNaN(val) || val < 5 || val > 60) {
+    if (!farm || isNaN(val)) {
+      showToast?.("Enter a valid numeric reading", "warning");
+      return;
+    }
+    if (readingUnit === "% vol" && (val < 5 || val > 60)) {
       showToast?.("Enter volumetric moisture between 5% and 60%", "warning");
       return;
     }
-    const vol = Number((val / 100).toFixed(4));
-    await agriTwinClient.submitSensorReading(selectedZoneId, vol);
-    const updatedZones = farm.zones.map((z) =>
-      z.zone_id === selectedZoneId
-        ? { ...z, moisture: vol, provenance: "MEASURED BY YOU" as const }
-        : z
-    );
-    setFarm({ ...farm, zones: updatedZones });
+    if (readingUnit === "cm below surface" && (val < -5 || val > 25)) {
+      showToast?.("Enter AWD pipe water level between -5 and 25 cm below surface", "warning");
+      return;
+    }
+    const res = applyKalmanSpatialReading(farm.zones, selectedZoneId, val, readingUnit);
+    const targetUpdated = res.updatedZones.find((z) => z.zone_id === selectedZoneId);
+    await agriTwinClient.submitSensorReading(selectedZoneId, targetUpdated ? targetUpdated.moisture : 0.32);
+    const nextLog = [...readingLog, res.readingRecord];
+    setReadingLog(nextLog);
+    setFarm({ ...farm, zones: res.updatedZones });
     setSensorMoistureInput("");
-    await runAnalysis(updatedZones);
-    showToast?.(`Updated ${selectedZoneId} moisture to ${val}% (MEASURED BY YOU)`, "success");
+    setForecastDeltaBanner(
+      `Your reading changed the forecast by ${res.forecastDeltaPct >= 0 ? "+" : ""}${res.forecastDeltaPct}% (${res.zonesAffected} zones updated)`
+    );
+    await runAnalysis(res.updatedZones, undefined, nextLog);
+    showToast?.(
+      `Updated ${selectedZoneId} (${val} ${readingUnit}) — forecast delta ${res.forecastDeltaPct >= 0 ? "+" : ""}${res.forecastDeltaPct}%`,
+      "success"
+    );
   };
 
   const selectedZone = useMemo(
@@ -799,25 +838,50 @@ export function AgriTwinScreen({
                     </div>
                   </div>
 
-                  {/* Manual / Sensor Moisture Override (16px input, 44px button) */}
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <input
-                      type="number"
-                      min={5}
-                      max={60}
-                      step={0.5}
-                      value={sensorMoistureInput}
-                      onChange={(e) => setSensorMoistureInput(e.target.value)}
-                      placeholder="Moisture % (5–60)"
-                      className="flex-1 min-w-[160px] min-h-[44px] text-base bg-white border border-emerald-900/15 rounded-xl px-3 py-2"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleUpdateZoneMoisture}
-                      className="min-h-[44px] px-4 py-2 rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white text-sm font-semibold cursor-pointer"
-                    >
-                      Update Reading
-                    </button>
+                  {/* Manual / Sensor Moisture or AWD Tube Override (16px input, 44px button) */}
+                  <div className="space-y-2 pt-1">
+                    {readingUnit === "cm below surface" && (
+                      <div className="text-xs font-semibold text-[#1B5E20]">
+                        Water level in your pipe: __ cm below the surface (IRRI/TNAU Safe AWD threshold: 15 cm)
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        aria-label="Reading unit"
+                        value={readingUnit}
+                        onChange={(e) => setReadingUnit(e.target.value as "% vol" | "cm below surface")}
+                        className="min-h-[44px] text-sm bg-white border border-emerald-900/15 rounded-xl px-3 py-2 font-semibold text-gray-800"
+                      >
+                        <option value="% vol">Moisture (% vol)</option>
+                        <option value="cm below surface">AWD Pipe (cm below surface)</option>
+                      </select>
+                      <input
+                        type="number"
+                        min={readingUnit === "% vol" ? 5 : -5}
+                        max={readingUnit === "% vol" ? 60 : 25}
+                        step={0.5}
+                        value={sensorMoistureInput}
+                        onChange={(e) => setSensorMoistureInput(e.target.value)}
+                        placeholder={
+                          readingUnit === "% vol"
+                            ? "Moisture % (5–60)"
+                            : "cm below surface (-5 to 25)"
+                        }
+                        className="flex-1 min-w-[160px] min-h-[44px] text-base bg-white border border-emerald-900/15 rounded-xl px-3 py-2"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleUpdateZoneMoisture}
+                        className="min-h-[44px] px-4 py-2 rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white text-sm font-semibold cursor-pointer"
+                      >
+                        Update Reading
+                      </button>
+                    </div>
+                    {forecastDeltaBanner && (
+                      <div className="text-xs font-semibold text-[#1B5E20] bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+                        {forecastDeltaBanner}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

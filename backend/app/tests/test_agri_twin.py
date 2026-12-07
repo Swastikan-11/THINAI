@@ -29,10 +29,10 @@ def test_water_balance_clamping_and_stress():
     assert abs(theta_dry - soil["theta_wp"]) < 1e-6
     assert info_dry["stress_index"] == 1.0
 
-    # Heavy irrigation: should clamp at field capacity and produce stress = 0.0
+    # Heavy rainfall + irrigation exceeding 100mm bund height: should clamp at field capacity and produce bund overflow
     theta_wet, info_wet = step_water_balance(
         theta_t=soil["theta_fc"] - 0.01,
-        precip_mm=40.0,
+        precip_mm=100.0,
         irrigation_mm=50.0,
         et0_mm=2.0,
         soil_type="Clay Loam",

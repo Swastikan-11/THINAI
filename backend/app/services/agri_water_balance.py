@@ -9,7 +9,12 @@ from typing import Dict, Any, List, Optional, Tuple
 import httpx
 from sqlalchemy.orm import Session
 
-from app.core.agri_params import get_soil_params, get_crop_stage_params, compute_theta_crit
+from app.core.agri_params import (
+    get_soil_params,
+    get_crop_stage_params,
+    compute_theta_crit,
+    PADDY_PONDING_DEFAULTS,
+)
 from app.core.logging import logger
 from app.models import Farm
 from app.models.agri_twin import AgriZone, AgriObservation, AgriWeather
@@ -36,6 +41,65 @@ def compute_stress_index(
     return round(float(min(1.0, max(0.0, raw))), 4)
 
 
+def step_paddy_ponded_balance(
+    water_level_mm: float,
+    precip_mm: float,
+    irrigation_mm: float,
+    et0_mm: float,
+    soil_type: str,
+    crop: str,
+    stage: str,
+) -> Tuple[float, float, Dict[str, float]]:
+    """
+    Ponded water balance for Paddy (Rice):
+      h[t+1] = h[t] + P + I - ETc - Percolation - BundOverflow
+    where h > 0 is standing ponded depth (mm), and h <= 0 is depth below surface (mm).
+    Maps h[t+1] to equivalent volumetric moisture theta for compatibility.
+    """
+    soil = get_soil_params(soil_type)
+    crop_cfg = get_crop_stage_params(crop, stage)
+    theta_wp = soil["theta_wp"]
+    theta_fc = soil["theta_fc"]
+    perc_rate = float(soil.get("puddled_percolation_mm_day", 3.0))
+    max_bund = PADDY_PONDING_DEFAULTS["max_bund_height_mm"]
+    min_depth = PADDY_PONDING_DEFAULTS["root_zone_depletion_max_mm"]
+    awd_thresh = PADDY_PONDING_DEFAULTS["awd_safe_threshold_mm"]
+
+    kc = float(crop_cfg["kc"])
+    et_c = kc * max(0.0, et0_mm)
+
+    # Percolation is full when ponded (h > 0), tapering to 0 as water table drops below -150mm
+    perc_scale = 1.0 if water_level_mm > 0 else max(0.0, 1.0 + water_level_mm / abs(awd_thresh))
+    percolation = perc_rate * perc_scale
+
+    h_tentative = water_level_mm + precip_mm + irrigation_mm - et_c - percolation
+    overflow = max(0.0, h_tentative - max_bund)
+    h_next = float(min(max_bund, max(min_depth, h_tentative - overflow)))
+
+    # Map water level (mm) -> volumetric theta in [theta_wp, theta_fc]
+    if h_next >= 0.0:
+        theta_next = theta_fc
+        stress = 0.0
+    elif h_next >= awd_thresh:
+        # Within Safe AWD window (0 to -15 cm): gentle stress up to 0.12
+        frac = abs(h_next) / abs(awd_thresh)
+        theta_next = theta_fc - 0.35 * (theta_fc - theta_wp) * frac
+        stress = round(0.12 * frac, 4)
+    else:
+        # Below -15 cm threshold: rapid stress escalation toward 1.0 at -25 cm
+        over_frac = min(1.0, (abs(h_next) - abs(awd_thresh)) / max(1.0, abs(min_depth) - abs(awd_thresh)))
+        theta_next = theta_fc - (0.35 + 0.65 * over_frac) * (theta_fc - theta_wp)
+        stress = round(min(1.0, 0.12 + 0.88 * over_frac), 4)
+
+    return round(h_next, 2), round(float(theta_next), 4), {
+        "et_c_mm": round(et_c, 3),
+        "runoff_mm": round(overflow, 3),
+        "deep_percolation_mm": round(percolation, 3),
+        "water_level_mm": round(h_next, 2),
+        "stress_index": stress,
+    }
+
+
 def step_water_balance(
     theta_t: float,
     precip_mm: float,
@@ -47,10 +111,27 @@ def step_water_balance(
 ) -> Tuple[float, Dict[str, float]]:
     """
     Daily soil water balance per zone:
-      theta[t+1] = theta[t] + (P + I - ETc - D - R) / Zr
-    where ETc = Kc * ET0, D = deep percolation, R = surface runoff.
-    Clamped to [wilting_point, field_capacity].
+    - Uses ponded water balance for Paddy (Rice).
+    - Uses root-zone volumetric water balance for upland crops.
     """
+    if "paddy" in crop.lower() or "rice" in crop.lower():
+        soil = get_soil_params(soil_type)
+        theta_wp = soil["theta_wp"]
+        theta_fc = soil["theta_fc"]
+        awd_thresh = PADDY_PONDING_DEFAULTS["awd_safe_threshold_mm"]
+        min_depth = PADDY_PONDING_DEFAULTS["root_zone_depletion_max_mm"]
+        # Invert theta_t -> approximate water_level_mm
+        if theta_t >= theta_fc - 1e-4:
+            h_t = 20.0
+        else:
+            def_frac = max(0.0, min(1.0, (theta_fc - theta_t) / max(1e-6, theta_fc - theta_wp)))
+            if def_frac <= 0.35:
+                h_t = -(def_frac / 0.35) * abs(awd_thresh)
+            else:
+                h_t = -(abs(awd_thresh) + ((def_frac - 0.35) / 0.65) * (abs(min_depth) - abs(awd_thresh)))
+        _, theta_next, info = step_paddy_ponded_balance(h_t, precip_mm, irrigation_mm, et0_mm, soil_type, crop, stage)
+        return theta_next, info
+
     soil = get_soil_params(soil_type)
     crop_cfg = get_crop_stage_params(crop, stage)
 

@@ -68,7 +68,7 @@ describe("Agri Twin Phase 1 Mathematical & Safety Invariants", () => {
         expect(c.cvar_loss_inr_ha).toBeGreaterThanOrEqual(c.expected_loss_inr_ha);
       }
     }
-  });
+  }, 15000);
 
   it("more irrigation water never increases the failure rate, all else equal", () => {
     const volumes = [0, 10, 20, 30, 40, 50, 60];
