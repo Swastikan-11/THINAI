@@ -1,4 +1,11 @@
 import { apiRequest } from "./apiClient";
+import {
+  SOIL_CFG,
+  computeLocalStress,
+  stepLocalWaterBalance,
+  simulateScenarioDeterministic,
+  runMonteCarloRisk,
+} from "./agriTwinMcEngine";
 
 export interface ZoneState {
   zone_id: string;
@@ -21,6 +28,7 @@ export interface ZoneState {
   theta_wp: number;
   theta_fc: number;
   theta_crit: number;
+  provenance?: "DEFAULT/SAMPLE" | "MEASURED BY YOU" | "MODEL ESTIMATE";
 }
 
 export interface FarmGridResponse {
@@ -32,6 +40,7 @@ export interface FarmGridResponse {
   grid_cols: number;
   zones: ZoneState[];
   last_updated: string;
+  is_sample_farm?: boolean;
 }
 
 export interface ZonePrediction {
@@ -50,6 +59,7 @@ export interface PredictResponse {
   farm_id: string;
   horizon_days: number;
   coverage_target: number;
+  is_simulated?: boolean;
   model_metrics: Record<string, number>;
   predictions: ZonePrediction[];
 }
@@ -102,9 +112,12 @@ export interface SimulateResponse {
 export interface RiskResponse {
   scenario_name: string;
   n_monte_carlo: number;
+  seed?: number;
   alpha: number;
   expected_loss_inr_ha: number;
+  expected_loss_se?: number;
   cvar_loss_inr_ha: number;
+  cvar_se?: number;
   var_loss_inr_ha: number;
   crop_failure_prob: number;
   loss_distribution: number[];
@@ -117,12 +130,18 @@ export interface InterventionCandidate {
   irrigation_mm_per_event: number;
   zone_irrigation_plan: Record<string, number>;
   expected_loss_inr_ha: number;
+  expected_loss_se?: number;
   cvar_loss_inr_ha: number;
+  cvar_se?: number;
   interval_90_lower: number;
   interval_90_upper: number;
   crop_failure_prob: number;
   water_used_mm: number;
   objective_score: number;
+  over_budget?: boolean;
+  seed?: number;
+  n_monte_carlo?: number;
+  loss_distribution?: number[];
 }
 
 export interface DriverAttribution {
@@ -142,41 +161,56 @@ export interface OptimizeResponse {
   explanation: string;
 }
 
-// ─── LOCAL OFFLINE FALLBACK ENGINE (Capacitor / Offline-First Guarantee) ───────
+// ─── WEB WORKER RUNNER WITH SYNCHRONOUS FALLBACK ─────────────────────────────
 
-const SOIL_CFG: Record<string, { wp: number; fc: number; drain: number; runoffThresh: number }> = {
-  "Clay Loam": { wp: 0.18, fc: 0.36, drain: 0.25, runoffThresh: 25 },
-  "Sandy Loam": { wp: 0.10, fc: 0.22, drain: 0.45, runoffThresh: 35 },
-  Alluvial: { wp: 0.14, fc: 0.30, drain: 0.32, runoffThresh: 30 },
-  "Black Cotton": { wp: 0.22, fc: 0.42, drain: 0.18, runoffThresh: 20 },
-};
+let _workerInstance: Worker | null = null;
+let _reqCounter = 0;
 
-function computeLocalStress(theta: number, soilType: string): number {
-  const s = SOIL_CFG[soilType] || SOIL_CFG["Clay Loam"];
-  const crit = s.fc - 0.3 * (s.fc - s.wp);
-  const raw = (crit - theta) / Math.max(1e-6, crit - s.wp);
-  return Number(Math.min(1, Math.max(0, raw)).toFixed(4));
-}
-
-function stepLocalWaterBalance(
-  thetaT: number,
-  precipMm: number,
-  irrigMm: number,
-  et0Mm: number,
-  soilType: string
-): { thetaNext: number; etC: number; stress: number } {
-  const s = SOIL_CFG[soilType] || SOIL_CFG["Clay Loam"];
-  const kc = 1.15;
-  const zr = 250;
-  const etC = kc * Math.max(0, et0Mm);
-  const runoff = Math.max(0, precipMm - s.runoffThresh) * 0.45;
-  let tentative = thetaT + (precipMm + irrigMm - etC - runoff) / zr;
-  if (tentative > s.fc) {
-    tentative -= ((tentative - s.fc) * zr * s.drain) / zr;
+function getMcWorker(): Worker | null {
+  if (typeof Worker === "undefined") return null;
+  if (!_workerInstance) {
+    try {
+      _workerInstance = new Worker(
+        new URL("../workers/agriTwinMcWorker.ts", import.meta.url),
+        { type: "module" }
+      );
+    } catch {
+      return null;
+    }
   }
-  const thetaNext = Math.min(s.fc, Math.max(s.wp, tentative));
-  return { thetaNext, etC, stress: computeLocalStress(thetaNext, soilType) };
+  return _workerInstance;
 }
+
+export function runMonteCarloAsync(
+  zones: ZoneState[],
+  scenario: ScenarioInput,
+  nMc = 1000,
+  alpha = 0.9,
+  seed = 42
+): Promise<ReturnType<typeof runMonteCarloRisk>> {
+  const worker = getMcWorker();
+  if (!worker) {
+    return Promise.resolve(runMonteCarloRisk(zones, scenario, nMc, alpha, seed));
+  }
+  const id = ++_reqCounter;
+  return new Promise((resolve) => {
+    const onMsg = (e: MessageEvent<{ id: number; result: ReturnType<typeof runMonteCarloRisk> }>) => {
+      if (e.data?.id === id) {
+        worker.removeEventListener("message", onMsg);
+        resolve(e.data.result);
+      }
+    };
+    const onErr = () => {
+      worker.removeEventListener("message", onMsg);
+      resolve(runMonteCarloRisk(zones, scenario, nMc, alpha, seed));
+    };
+    worker.addEventListener("message", onMsg);
+    worker.addEventListener("error", onErr, { once: true });
+    worker.postMessage({ id, zones, scenario, nMc, alpha, seed });
+  });
+}
+
+// ─── LOCAL SEEDED FARM & OFFLINE FALLBACK ENGINE ──────────────────────────────
 
 export function buildLocalSeededFarm(): FarmGridResponse {
   const soils = ["Clay Loam", "Clay Loam", "Alluvial", "Sandy Loam"];
@@ -209,6 +243,7 @@ export function buildLocalSeededFarm(): FarmGridResponse {
         theta_wp: s.wp,
         theta_fc: s.fc,
         theta_crit: crit,
+        provenance: "DEFAULT/SAMPLE",
       });
     }
   }
@@ -221,114 +256,40 @@ export function buildLocalSeededFarm(): FarmGridResponse {
     grid_cols: 4,
     zones,
     last_updated: new Date().toISOString(),
+    is_sample_farm: true,
   };
 }
 
 function localSimulate(zones: ZoneState[], scenario: ScenarioInput): SimulateResponse {
-  const horizon = scenario.horizon_days || 7;
-  const wx = Array.from({ length: horizon }, (_, d) => ({
-    precip: d === 3 ? 8.0 * scenario.rainfall_multiplier : 0.0,
-    et0: 4.8 + 0.4 * Math.sin(d),
-  }));
-
-  const zoneSummaries: ZoneSimulationSummary[] = zones.map((z) => {
-    let theta = z.moisture;
-    const trajectory: ZoneTrajectoryPoint[] = [];
-    let sumStress = 0;
-    let maxStress = 0;
-    let totalIrrig = 0;
-    const override = scenario.zone_irrigation_overrides?.[z.zone_id];
-
-    for (let d = 0; d < horizon; d++) {
-      let irrig = 0;
-      if (override !== undefined) {
-        if (d === Math.min(horizon - 1, scenario.irrigation_delay_days)) irrig = override * 0.55;
-        else if (d === Math.min(horizon - 1, scenario.irrigation_delay_days + 3)) irrig = override * 0.45;
-      } else if (d >= scenario.irrigation_delay_days && (d - scenario.irrigation_delay_days) % Math.max(1, scenario.irrigation_interval_days) === 0) {
-        irrig = scenario.irrigation_mm_per_event;
-      }
-      const { thetaNext, etC, stress } = stepLocalWaterBalance(theta, wx[d].precip, irrig, wx[d].et0, z.soil_type);
-      const fertRelief = Math.min(0.04, 0.0005 * (scenario.fertilizer_n_kg_ha || 0));
-      const adjStress = Number(Math.max(0, stress - fertRelief).toFixed(4));
-      theta = thetaNext;
-      sumStress += adjStress;
-      maxStress = Math.max(maxStress, adjStress);
-      totalIrrig += irrig;
-      trajectory.push({
-        day: d + 1,
-        moisture: Number(theta.toFixed(4)),
-        stress_index: adjStress,
-        et_c_mm: Number(etC.toFixed(2)),
-        irrigation_mm: Number(irrig.toFixed(1)),
-        precipitation_mm: Number(wx[d].precip.toFixed(1)),
-      });
-    }
-
-    const meanStress = sumStress / horizon;
-    const loss = 95000 * Math.min(1, 0.85 * (0.65 * meanStress + 0.35 * Math.pow(maxStress, 1.3))) + 18 * totalIrrig;
-    return {
-      zone_id: z.zone_id,
-      zone_name: z.name,
-      initial_moisture: z.moisture,
-      final_moisture: Number(theta.toFixed(4)),
-      mean_stress: Number(meanStress.toFixed(4)),
-      max_stress: Number(maxStress.toFixed(4)),
-      total_irrigation_mm: Number(totalIrrig.toFixed(1)),
-      estimated_loss_inr_ha: Number(loss.toFixed(2)),
-      trajectory,
-    };
-  });
-
-  const meanFinal = zoneSummaries.reduce((a, b) => a + b.final_moisture, 0) / zoneSummaries.length;
-  const meanStress = zoneSummaries.reduce((a, b) => a + b.mean_stress, 0) / zoneSummaries.length;
-  const meanWater = zoneSummaries.reduce((a, b) => a + b.total_irrigation_mm, 0) / zoneSummaries.length;
-  const meanLoss = zoneSummaries.reduce((a, b) => a + b.estimated_loss_inr_ha, 0) / zoneSummaries.length;
-
+  const sim = simulateScenarioDeterministic(zones, scenario, 1.0, 1.0);
   return {
     scenario_id: `local-scen-${Date.now()}`,
     scenario_name: scenario.name,
-    horizon_days: horizon,
-    mean_final_moisture: Number(meanFinal.toFixed(4)),
-    mean_stress: Number(meanStress.toFixed(4)),
-    total_water_mm: Number(meanWater.toFixed(1)),
-    expected_loss_inr_ha: Number(meanLoss.toFixed(2)),
-    zones: zoneSummaries,
+    horizon_days: scenario.horizon_days || 7,
+    ...sim,
   };
 }
 
-function localRisk(zones: ZoneState[], scenario: ScenarioInput, nMc = 120, alpha = 0.9): RiskResponse {
-  const losses: number[] = [];
-  let failures = 0;
-  for (let i = 0; i < nMc; i++) {
-    const pseudoRand = Math.sin(i * 12.9898) * 43758.5453;
-    const u = pseudoRand - Math.floor(pseudoRand);
-    const rainMult = scenario.rainfall_multiplier * (0.4 + 1.1 * u);
-    const sim = localSimulate(zones, { ...scenario, rainfall_multiplier: rainMult });
-    const etNoise = 1.0 + (u - 0.5) * 0.25;
-    const loss = Number((sim.expected_loss_inr_ha * etNoise).toFixed(2));
-    losses.push(loss);
-    if (sim.zones.some((z) => z.max_stress >= 0.65)) failures++;
-  }
-  const sorted = [...losses].sort((a, b) => a - b);
-  const expL = losses.reduce((a, b) => a + b, 0) / losses.length;
-  const varIdx = Math.min(sorted.length - 1, Math.floor(alpha * sorted.length));
-  const varVal = sorted[varIdx];
-  const tail = sorted.slice(varIdx);
-  const cvarVal = tail.reduce((a, b) => a + b, 0) / Math.max(1, tail.length);
-
-  return {
-    scenario_name: scenario.name,
-    n_monte_carlo: nMc,
-    alpha,
-    expected_loss_inr_ha: Number(expL.toFixed(2)),
-    cvar_loss_inr_ha: Number(cvarVal.toFixed(2)),
-    var_loss_inr_ha: Number(varVal.toFixed(2)),
-    crop_failure_prob: Number((failures / nMc).toFixed(4)),
-    loss_distribution: losses,
-  };
+function buildAllocationPlan(
+  zones: ZoneState[],
+  totalAvgMm: number,
+  deficitPower: number,
+  maxZoneMm = 80
+): Record<string, number> {
+  const deficits = zones.map((z) => {
+    const d = Math.max(0.01, z.theta_crit - z.moisture + 0.04);
+    return Math.pow(d, deficitPower);
+  });
+  const meanWeight = deficits.reduce((a, b) => a + b, 0) / Math.max(1, deficits.length);
+  const plan: Record<string, number> = {};
+  zones.forEach((z, idx) => {
+    const val = (deficits[idx] / Math.max(1e-6, meanWeight)) * totalAvgMm;
+    plan[z.zone_id] = Number(Math.min(maxZoneMm, Math.max(0, val)).toFixed(1));
+  });
+  return plan;
 }
 
-function localOptimize(
+export function localOptimize(
   zones: ZoneState[],
   params: {
     horizon_days: number;
@@ -339,37 +300,76 @@ function localOptimize(
     rainfall_multiplier: number;
     baseline_delay_days?: number;
     baseline_mm?: number;
+    n_monte_carlo?: number;
+    seed?: number;
   }
 ): OptimizeResponse {
-  const { horizon_days, water_budget_mm, lambda_cvar, mu_water, alpha, rainfall_multiplier } = params;
+  const {
+    horizon_days,
+    water_budget_mm,
+    lambda_cvar,
+    mu_water,
+    alpha,
+    rainfall_multiplier,
+  } = params;
   const baseDelay = params.baseline_delay_days ?? 0;
   const baseMm = params.baseline_mm ?? 28;
+  const nMc = params.n_monte_carlo ?? 1000;
+  const seed = params.seed ?? 42;
 
-  // Risk-aware deficit-targeted allocation
-  const deficits = zones.map((z) => Math.max(0.01, z.theta_crit - z.moisture + 0.03));
-  const meanDef = deficits.reduce((a, b) => a + b, 0) / deficits.length;
-  const riskPlan: Record<string, number> = {};
-  const evPlan: Record<string, number> = {};
-  zones.forEach((z, idx) => {
-    const raw = (deficits[idx] / meanDef) * Math.min(water_budget_mm, 52);
-    riskPlan[z.zone_id] = Number(Math.min(80, Math.max(0, raw)).toFixed(1));
-    evPlan[z.zone_id] = Number(Math.min(80, water_budget_mm).toFixed(1));
-  });
+  // Search over feasible budget fractions & spatial deficit powers for Risk-Aware vs EV-only
+  const budgetFracs = [0.65, 0.78, 0.9, 1.0];
+  const deficitPowers = [0.0, 0.6, 1.2, 1.8];
+
+  let bestRiskPlan: Record<string, number> = buildAllocationPlan(zones, water_budget_mm, 1.0);
+  let bestRiskScore = Infinity;
+
+  let bestEvPlan: Record<string, number> = buildAllocationPlan(zones, water_budget_mm, 0.0);
+  let bestEvLoss = Infinity;
+
+  // Use a fast 160-rollout search grid, then evaluate final candidates at full nMc (1000)
+  for (const frac of budgetFracs) {
+    const targetMm = water_budget_mm * frac;
+    for (const pwr of deficitPowers) {
+      const plan = buildAllocationPlan(zones, targetMm, pwr);
+      const scen: ScenarioInput = {
+        name: "search",
+        horizon_days,
+        irrigation_delay_days: 0,
+        irrigation_mm_per_event: 0,
+        irrigation_interval_days: 3,
+        zone_irrigation_overrides: plan,
+        rainfall_multiplier,
+        fertilizer_n_kg_ha: 0,
+      };
+      const sim = localSimulate(zones, scen);
+      const r = runMonteCarloRisk(zones, scen, 160, alpha, seed);
+      const riskObj = r.expected_loss_inr_ha + lambda_cvar * r.cvar_loss_inr_ha + mu_water * sim.total_water_mm;
+      if (sim.total_water_mm <= water_budget_mm + 0.5 && riskObj < bestRiskScore) {
+        bestRiskScore = riskObj;
+        bestRiskPlan = plan;
+      }
+      if (sim.total_water_mm <= water_budget_mm + 0.5 && r.expected_loss_inr_ha < bestEvLoss) {
+        bestEvLoss = r.expected_loss_inr_ha;
+        bestEvPlan = plan;
+      }
+    }
+  }
 
   const specs = [
     {
       name: "Risk-Aware Zone Allocation (CVaR)",
-      description: `Targets driest zones within ${water_budget_mm} mm budget (λ=${lambda_cvar.toFixed(2)}, μ=${mu_water.toFixed(0)}).`,
+      description: `Optimizes E[L] + λ·CVaR + μ·Water within ${water_budget_mm} mm budget (λ=${lambda_cvar.toFixed(2)}, μ=${mu_water.toFixed(0)}).`,
       delay: 0,
       mm: 0,
-      overrides: riskPlan,
+      overrides: bestRiskPlan,
     },
     {
       name: "Expected-Value Only Allocation",
-      description: "Ignores tail CVaR & water penalty (λ=0, μ=0); uses full water budget.",
+      description: `Minimizes expected loss E[L] only (λ=0, μ=0) within ${water_budget_mm} mm budget.`,
       delay: 0,
       mm: 0,
-      overrides: evPlan,
+      overrides: bestEvPlan,
     },
     {
       name: "Baseline Fixed Schedule",
@@ -407,32 +407,39 @@ function localOptimize(
       fertilizer_n_kg_ha: 0,
     };
     const sim = localSimulate(zones, scen);
-    const r = localRisk(zones, scen, 80, alpha);
-    const sorted = [...r.loss_distribution].sort((a, b) => a - b);
-    const p05 = sorted[Math.floor(0.05 * sorted.length)] || r.expected_loss_inr_ha * 0.8;
-    const p95 = sorted[Math.min(sorted.length - 1, Math.floor(0.95 * sorted.length))] || r.cvar_loss_inr_ha;
+    const r = runMonteCarloRisk(zones, scen, nMc, alpha, seed);
     if (sp.name === "Baseline Fixed Schedule") baselineWater = sim.total_water_mm;
 
-    const score = Number((r.expected_loss_inr_ha + lambda_cvar * r.cvar_loss_inr_ha + mu_water * sim.total_water_mm).toFixed(2));
+    const overBudget = sim.total_water_mm > water_budget_mm + 0.5;
+    const score = Number(
+      (r.expected_loss_inr_ha + lambda_cvar * r.cvar_loss_inr_ha + mu_water * sim.total_water_mm).toFixed(2)
+    );
     return {
       name: sp.name,
       description: sp.description,
       irrigation_delay_days: sp.delay,
       irrigation_mm_per_event: sp.mm,
-      zone_irrigation_plan: sp.overrides || Object.fromEntries(zones.map((z) => [z.zone_id, sim.total_water_mm])),
+      zone_irrigation_plan:
+        sp.overrides || Object.fromEntries(zones.map((z) => [z.zone_id, sim.total_water_mm])),
       expected_loss_inr_ha: r.expected_loss_inr_ha,
+      expected_loss_se: r.expected_loss_se,
       cvar_loss_inr_ha: r.cvar_loss_inr_ha,
-      interval_90_lower: Number(p05.toFixed(0)),
-      interval_90_upper: Number(p95.toFixed(0)),
+      cvar_se: r.cvar_se,
+      interval_90_lower: r.interval_90_lower,
+      interval_90_upper: r.interval_90_upper,
       crop_failure_prob: r.crop_failure_prob,
       water_used_mm: sim.total_water_mm,
       objective_score: score,
+      over_budget: overBudget,
+      seed,
+      n_monte_carlo: nMc,
+      loss_distribution: r.loss_distribution,
     };
   });
 
   candidates.sort((a, b) => {
-    const aViol = a.water_used_mm > water_budget_mm + 0.5 ? 1 : 0;
-    const bViol = b.water_used_mm > water_budget_mm + 0.5 ? 1 : 0;
+    const aViol = a.over_budget ? 1 : 0;
+    const bViol = b.over_budget ? 1 : 0;
     if (aViol !== bViol) return aViol - bViol;
     return a.objective_score - b.objective_score;
   });
@@ -465,7 +472,7 @@ function localOptimize(
         detail: "4×4 grid varies across Clay Loam & Sandy Loam; optimizer prioritizes high-stress cells.",
       },
     ],
-    explanation: `Recommended '${best.name}': expected loss ₹${best.expected_loss_inr_ha.toLocaleString()}/ha (90% interval ₹${best.interval_90_lower.toLocaleString()}–₹${best.interval_90_upper.toLocaleString()}/ha) and CVaR@${Math.round(alpha * 100)}% ₹${best.cvar_loss_inr_ha.toLocaleString()}/ha using ${best.water_used_mm.toFixed(1)} mm water (saving ${waterSaved.toFixed(1)} mm vs. fixed baseline).`,
+    explanation: `Recommended '${best.name}': expected loss ₹${best.expected_loss_inr_ha.toLocaleString()} ± ₹${(best.expected_loss_se ?? 0).toLocaleString()}/ha (90% interval ₹${best.interval_90_lower.toLocaleString()}–₹${best.interval_90_upper.toLocaleString()}/ha) and CVaR@${Math.round(alpha * 100)}% ₹${best.cvar_loss_inr_ha.toLocaleString()} ± ₹${(best.cvar_se ?? 0).toLocaleString()}/ha using ${best.water_used_mm.toFixed(1)} mm water (saving ${waterSaved.toFixed(1)} mm vs. fixed baseline, N=${nMc}, seed=${seed}).`,
   };
 }
 
@@ -474,34 +481,43 @@ function localOptimize(
 export const agriTwinClient = {
   async getFarm(): Promise<FarmGridResponse> {
     try {
-      return await apiRequest<FarmGridResponse>("/api/v1/agri/farm");
+      const res = await apiRequest<FarmGridResponse>("/api/v1/agri/farm");
+      return {
+        ...res,
+        is_sample_farm: true,
+        zones: res.zones.map((z) => ({ ...z, provenance: z.provenance || "DEFAULT/SAMPLE" })),
+      };
     } catch {
       return buildLocalSeededFarm();
     }
   },
 
-  async ingestWeather(lat = 11.0168, lon = 76.9558): Promise<{ cached: boolean; records_stored: number }> {
+  async ingestWeather(lat = 11.0168, lon = 76.9558): Promise<{ cached: boolean; records_stored: number; fetched_at: string }> {
+    const nowIso = new Date().toISOString();
     try {
-      return await apiRequest("/api/v1/agri/ingest/weather", {
+      const res = await apiRequest<{ cached: boolean; records_stored: number }>("/api/v1/agri/ingest/weather", {
         method: "POST",
         body: JSON.stringify({ latitude: lat, longitude: lon, past_days: 7, forecast_days: 7 }),
       });
+      return { ...res, fetched_at: nowIso };
     } catch {
-      return { cached: true, records_stored: 14 };
+      return { cached: true, records_stored: 14, fetched_at: nowIso };
     }
   },
 
   async predict(zones: ZoneState[], horizonDays = 3): Promise<PredictResponse> {
     try {
-      return await apiRequest<PredictResponse>("/api/v1/agri/predict", {
+      const res = await apiRequest<PredictResponse>("/api/v1/agri/predict", {
         method: "POST",
         body: JSON.stringify({ horizon_days: horizonDays, alpha: 0.1 }),
       });
+      return { ...res, is_simulated: true };
     } catch {
       return {
         farm_id: "farm-thinai-twin-01",
         horizon_days: horizonDays,
         coverage_target: 0.9,
+        is_simulated: true,
         model_metrics: { physics_rmse: 0.0112, hybrid_rmse: 0.0064, empirical_coverage: 0.91 },
         predictions: zones.map((z) => {
           const { thetaNext, stress } = stepLocalWaterBalance(z.moisture, 0, 0, 4.6, z.soil_type);
@@ -533,14 +549,15 @@ export const agriTwinClient = {
     }
   },
 
-  async evaluateRisk(zones: ZoneState[], scenario: ScenarioInput, alpha = 0.9): Promise<RiskResponse> {
+  async evaluateRisk(zones: ZoneState[], scenario: ScenarioInput, alpha = 0.9, nMc = 1000, seed = 42): Promise<RiskResponse> {
     try {
-      return await apiRequest<RiskResponse>("/api/v1/agri/risk", {
+      const res = await apiRequest<RiskResponse>("/api/v1/agri/risk", {
         method: "POST",
-        body: JSON.stringify({ scenario, n_monte_carlo: 120, alpha, seed: 42 }),
+        body: JSON.stringify({ scenario, n_monte_carlo: nMc, alpha, seed }),
       });
+      return { ...res, seed };
     } catch {
-      return localRisk(zones, scenario, 120, alpha);
+      return await runMonteCarloAsync(zones, scenario, nMc, alpha, seed);
     }
   },
 
@@ -554,6 +571,8 @@ export const agriTwinClient = {
       alpha: number;
       rainfall_multiplier: number;
       baseline_scenario?: ScenarioInput;
+      n_monte_carlo?: number;
+      seed?: number;
     }
   ): Promise<OptimizeResponse> {
     try {
@@ -566,7 +585,7 @@ export const agriTwinClient = {
           mu_water: params.mu_water,
           alpha: params.alpha,
           rainfall_multiplier: params.rainfall_multiplier,
-          n_monte_carlo: 100,
+          n_monte_carlo: params.n_monte_carlo ?? 1000,
           baseline_scenario: params.baseline_scenario,
         }),
       });
