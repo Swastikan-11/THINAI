@@ -126,3 +126,86 @@ THINAI IS NOT READY - failing gates: G1, G2, G3, G4, G5, G6, G7, G8, G9, G10.
 - **NOT TESTED**: Android emulator 3D profiling (`NOT TESTED: no emulator running in adb devices`) and real phone performance (`NOT TESTED`).
 - **NOT DONE (Phase 3)**: Ponded paddy water balance, AWD field water tube strategy, reference model cross-check, Kalman reading propagation, Dexie/Firestore sync.
 
+
+---
+
+# Agri Twin Rework — Phase 3 Report (Paddy-Specific Model & Offline Persistence)
+
+- **Branch**: `rework/agri-twin`
+- **Phase 3 Implementation Commit**: `b42f364`
+- **Model Documentation**: [`docs/agri_twin/MODEL.md`](MODEL.md)
+
+## 1. Phase 3 Deliverables Summary
+1. **Paddy Ponded Water Balance** (`backend/app/core/agri_params.py`, `backend/app/services/agri_water_balance.py`, `src/services/agriTwinMcEngine.ts`):
+   - Models standing surface water (`h > 0`) and perched water-table depletion (`h <= 0`) with FAO-56 $ET_c = K_c \cdot ET_0$, soil-specific puddled percolation (`ASSUMED`), and `100 mm` bund overflow (`ASSUMED`).
+2. **AWD (Safe 15 cm Tube) Strategy `[UNVERIFIED]`** (`src/services/agriTwinService.ts`, `src/app/components/AgriTwinScreen.tsx`):
+   - Added `"AWD (Safe 15 cm Tube) [UNVERIFIED]"` to `localOptimize`, plus `"Water level in your pipe: __ cm below the surface"` input in the Zone Inspector.
+3. **Open-Source Crop Model Cross-Check (`pyfao56` / `AquaCrop-OSPy`)**:
+   - `pyfao56` (`1.4.3`, Public Domain, USDA-ARS) and `aquacrop` (Apache-2.0) evaluated; offline `pyfao56` 7-day cross-check (`scripts/crosscheck_pyfao56.py`) matched FAO-56 single-$K_c$ `ETc` (`39.79 mm` vs `39.79 mm`).
+4. **Ensemble Hybrid ML & Conformal Intervals `[SIMULATED]`** (`backend/app/services/agri_ml_service.py`):
+   - `VotingRegressor` (`GradientBoostingRegressor` + `RandomForestRegressor`) + MAPIE `SplitConformalRegressor` (`is_simulated: 1.0`, `held_out_samples: 100`, `empirical_coverage: 0.87`, `hybrid_rmse: 0.0052`, `physics_rmse: 0.00562`).
+5. **Spatial Kalman Reading Propagation & Dexie v5 Cache** (`src/services/agriTwinService.ts`, `src/services/db.ts`, `src/app/components/AgriTwinScreen.tsx`):
+   - `applyKalmanSpatialReading` updates target + neighbor zones (`K=0.72`, `lengthScale=1.25`), records unit & timestamp, and displays `"Your reading changed the forecast by X%"`.
+   - `saveAgriTwinRunToDexie` persists every run to `db.agriTwinRuns` (Dexie schema v5) and queues `syncQueue` (`entity: "agri_twin_run"`).
+
+## 2. Verification Commands & Real Outputs (Commit `b42f364`)
+
+### TypeScript & Vitest
+```powershell
+npx tsc --noEmit; npx vitest run
+```
+Output:
+```text
+ Test Files  36 passed (36)
+      Tests  233 passed (233)
+   Start at  13:46:08
+   Duration  13.62s
+```
+
+### Backend Pytest
+```powershell
+python -m pytest app/tests/test_agri_twin.py -v
+```
+Output:
+```text
+5 passed, 20 warnings in 19.07s
+```
+
+### Offline `pyfao56` Cross-Check
+```powershell
+python scripts/crosscheck_pyfao56.py
+```
+Output:
+```text
+=== pyfao56 (v1.4.3) Offline Cross-Check ===
+7-day total ET0: 34.60 mm, total Rain: 17.50 mm
+pyfao56 7-day ETcm (single-Kc) sum: 39.79 mm
+THINAI Paddy 7-day ETc sum: 39.79 mm
+THINAI Paddy Day-7 theta: 0.3263 m3/m3
+```
+
+### Production Build
+```powershell
+npm run build
+```
+Output:
+```text
+✓ 3312 modules transformed.
+dist/assets/agriTwinMcWorker-_ytL7pld.js             5.10 kB
+dist/assets/AgriTwinScreen-cGQdB2PT.js           1,340.98 kB │ gzip: 362.19 kB
+dist/assets/index-D3HnXLFx.js                    2,254.22 kB │ gzip: 574.61 kB
+✓ built in 9.04s
+```
+
+### `scripts/verify_gates.mjs` Output (Unchanged)
+```powershell
+node scripts/verify_gates.mjs
+```
+```text
+THINAI IS NOT READY - failing gates: G1, G2, G3, G4, G5, G6, G7, G8, G9, G10.
+```
+
+## 3. Not Done / Not Tested in Phase 3
+- **NOT DONE**: Real multi-season field calibration/validation (`NOT DONE: no field trial dataset available; ML & conformal metrics are SIMULATED`).
+- **NOT DONE**: Agronomist sign-off on AWD 15 cm threshold (`UNVERIFIED`).
+- **NOT DONE (Phase 4)**: Optional extras (waiting for user approval).
