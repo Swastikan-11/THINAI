@@ -12,6 +12,9 @@ import {
   ChevronUp,
   HelpCircle,
   Play,
+  Bell,
+  Share2,
+  Compass,
 } from "lucide-react";
 import {
   BarChart,
@@ -35,8 +38,18 @@ import {
   InterventionCandidate,
   applyKalmanSpatialReading,
   saveAgriTwinRunToDexie,
+  computeValueOfInformationZone,
 } from "../../services/agriTwinService";
-import { buildAnswerCard, formatInrEnIn, formatNumEnIn } from "../../services/agriTwinTemplates";
+import {
+  buildAnswerCard,
+  buildWhyThisPlanExplainer,
+  formatInrEnIn,
+  formatNumEnIn,
+} from "../../services/agriTwinTemplates";
+import {
+  scheduleIrrigationReminder,
+  shareScenarioWithOfficer,
+} from "../../services/agriTwinReminders";
 import { getLanguageOption, AppLanguage } from "../../services/i18n";
 import { AgriTwin3DCanvas, HeatmapMode } from "./AgriTwin3DCanvas";
 
@@ -76,6 +89,7 @@ const SCENARIO_PRESETS: ScenarioPreset[] = [
   { id: "release-delayed", label: "Water release delayed", labelTa: "நீர் திறப்பு தாமதம்", delayDays: 3, rainMult: 1.0, waterBudget: 50, irrigMm: 28 },
   { id: "late-2d", label: "Irrigate 2 days late", labelTa: "2 நாள் தாமதப் பாசனம்", delayDays: 2, rainMult: 1.0, waterBudget: 60, irrigMm: 28 },
   { id: "water-limited", label: "Water limited", labelTa: "குறைந்த நீர் இருப்பு", delayDays: 0, rainMult: 1.0, waterBudget: 35, irrigMm: 20 },
+  { id: "canal-release", label: "Canal / Tank Release", labelTa: "கால்வாய் / ஏரி நீர் திறப்பு", delayDays: 1, rainMult: 1.0, waterBudget: 75, irrigMm: 38 },
 ];
 
 export function AgriTwinScreen({
@@ -97,6 +111,9 @@ export function AgriTwinScreen({
   const [advancedOpen, setAdvancedOpen] = useState<boolean>(false);
   const [compareOpen, setCompareOpen] = useState<boolean>(false);
   const [formulaTooltipOpen, setFormulaTooltipOpen] = useState<boolean>(false);
+  const [reminderStatus, setReminderStatus] = useState<string | null>(null);
+  const [officerConsent, setOfficerConsent] = useState<boolean>(false);
+  const [shareStatus, setShareStatus] = useState<string | null>(null);
 
   // Scenario Controls
   const [activePresetId, setActivePresetId] = useState<string>("normal");
@@ -333,6 +350,16 @@ export function AgriTwinScreen({
     return buildAnswerCard(optResult, farm.zones, rainMult, delayDays, language);
   }, [optResult, farm, rainMult, delayDays, language]);
 
+  const whyPlanExplainer = useMemo(() => {
+    if (!optResult || !farm || !activeStrategy) return null;
+    return buildWhyThisPlanExplainer(activeStrategy, optResult, farm.zones, waterBudget, language);
+  }, [activeStrategy, optResult, farm, waterBudget, language]);
+
+  const voiZone = useMemo(() => {
+    if (!farm) return null;
+    return computeValueOfInformationZone(farm.zones, predictions);
+  }, [farm, predictions]);
+
   const activeDistribution = activeStrategy?.loss_distribution || fallbackRisk?.loss_distribution || [];
 
   // Readable ₹100-rounded bin edges, median & 1-in-10 bad-year markers
@@ -490,21 +517,58 @@ export function AgriTwinScreen({
                   </p>
                 )}
 
-                <button
-                  type="button"
-                  onClick={() => setWhyOpen(!whyOpen)}
-                  className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50 border border-emerald-900/10 text-sm font-bold text-[#1B5E20] inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <HelpCircle size={16} />
-                  <span>{isTa ? "ஏன் இந்த முடிவு?" : "Why?"}</span>
-                  {whyOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setWhyOpen(!whyOpen)}
+                    className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50 border border-emerald-900/10 text-sm font-bold text-[#1B5E20] inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <HelpCircle size={16} />
+                    <span>{isTa ? "ஏன் இந்த திட்டம்?" : "Why this plan?"}</span>
+                    {whyOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                  </button>
+                  {optResult && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const best = optResult.best_intervention;
+                        const rem = await scheduleIrrigationReminder({
+                          strategyName: best.name,
+                          waterMm: best.water_used_mm,
+                          delayDays: best.irrigation_delay_days,
+                          language,
+                        });
+                        setReminderStatus(`Reminder scheduled (${rem.channel}): ${rem.body}`);
+                        showToast?.("Offline irrigation reminder scheduled", "success");
+                      }}
+                      className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50 border border-emerald-900/10 text-sm font-semibold text-gray-800 inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Bell size={15} className="text-[#1B5E20]" />
+                      <span>{isTa ? "நினைவூட்டல் அமை" : "Remind me tomorrow"}</span>
+                    </button>
+                  )}
+                </div>
+
+                {reminderStatus && (
+                  <div className="text-xs font-medium text-[#1B5E20] bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+                    {reminderStatus}
+                  </div>
+                )}
 
                 {whyOpen && (
                   <div className="bg-[#F7FAF5] rounded-xl p-3 border border-emerald-900/10 space-y-1.5 text-sm text-gray-800">
-                    {answerCard.whyDetails.map((line, i) => (
-                      <div key={i} className="break-words">• {line}</div>
-                    ))}
+                    {whyPlanExplainer && (
+                      <>
+                        <div className="font-bold text-[#1B5E20]">{whyPlanExplainer.summary}</div>
+                        {whyPlanExplainer.bullets.map((line, i) => (
+                          <div key={`exp-${i}`} className="break-words">• {line}</div>
+                        ))}
+                      </>
+                    )}
+                    {!whyPlanExplainer &&
+                      answerCard.whyDetails.map((line, i) => (
+                        <div key={i} className="break-words">• {line}</div>
+                      ))}
                   </div>
                 )}
               </section>
@@ -883,6 +947,25 @@ export function AgriTwinScreen({
                       </div>
                     )}
                   </div>
+
+                  {voiZone && (
+                    <div className="bg-white rounded-xl p-3 border border-emerald-900/10 flex items-start justify-between gap-2">
+                      <div className="flex items-start gap-2">
+                        <Compass size={16} className="text-[#1B5E20] mt-0.5 shrink-0" />
+                        <div className="text-xs text-gray-700">
+                          <span className="font-bold text-gray-900">Where should I measure next? </span>
+                          {voiZone.reason}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedZoneId(voiZone.zoneId)}
+                        className="min-h-[36px] px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#1B5E20] text-xs font-bold shrink-0 cursor-pointer"
+                      >
+                        Select
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </section>
@@ -1143,6 +1226,49 @@ export function AgriTwinScreen({
                     <span>
                       SIMULATED MAPIE Coverage: <strong>{formatNumEnIn(predictions.model_metrics.empirical_coverage * 100, 1)}%</strong>
                     </span>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* 6. SHARE SCENARIO WITH EXTENSION OFFICER (EXPLICIT CONSENT) */}
+            {optResult && (
+              <section className="bg-white rounded-2xl border border-emerald-900/10 p-4 shadow-xs space-y-2.5">
+                <div className="flex items-center gap-2 text-sm font-bold text-gray-900">
+                  <Share2 size={16} className="text-[#1B5E20]" />
+                  <span>Share Scenario with Extension Officer</span>
+                </div>
+                <label className="flex items-start gap-2.5 text-xs text-gray-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={officerConsent}
+                    onChange={(e) => setOfficerConsent(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 accent-[#1B5E20]"
+                  />
+                  <span>
+                    I give explicit consent to share my current field scenario, soil readings, and simulated plan with my local agricultural extension officer.
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  disabled={!officerConsent}
+                  onClick={async () => {
+                    const payload = await shareScenarioWithOfficer({
+                      consentGranted: officerConsent,
+                      farmId: farm.farm_id,
+                      scenarioName: activePresetId,
+                      optResult,
+                    });
+                    setShareStatus(`Queued for officer review (Consent ID: ${payload.shareId})`);
+                    showToast?.("Scenario queued for extension officer with consent", "success");
+                  }}
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#1B5E20] hover:bg-[#144718] disabled:bg-gray-300 disabled:text-gray-600 text-white text-sm font-semibold cursor-pointer transition-colors"
+                >
+                  Share with Extension Officer
+                </button>
+                {shareStatus && (
+                  <div className="text-xs font-semibold text-[#1B5E20] bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+                    {shareStatus}
                   </div>
                 )}
               </section>

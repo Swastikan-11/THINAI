@@ -110,3 +110,61 @@ export function buildAnswerCard(
     languageNotice,
   };
 }
+
+export interface WhyThisPlanExplainer {
+  title: string;
+  summary: string;
+  bullets: string[];
+  languageNotice: string | null;
+}
+
+/**
+ * Deterministic "Why this plan?" explainer in plain English and Tamil (template-based, never LLM).
+ */
+export function buildWhyThisPlanExplainer(
+  strategy: InterventionCandidate,
+  opt: OptimizeResponse,
+  zones: ZoneState[],
+  waterBudgetMm: number,
+  language: string
+): WhyThisPlanExplainer {
+  const langStatus = getLanguageReviewStatus(language);
+  const isTa = langStatus.languageCode === "ta";
+  const driest = [...zones].sort((a, b) => a.moisture - b.moisture)[0];
+  const overBudgetCount = opt.candidates.filter((c) => c.over_budget).length;
+  const waterStr = formatNumEnIn(strategy.water_used_mm, 1);
+  const budgetStr = formatNumEnIn(waterBudgetMm, 0);
+  const expLossStr = formatInrEnIn(strategy.expected_loss_inr_ha);
+  const cvarStr = formatInrEnIn(strategy.cvar_loss_inr_ha);
+  const failPct = formatNumEnIn(strategy.crop_failure_prob * 100, 1);
+
+  if (isTa) {
+    return {
+      title: "ஏன் இந்த திட்டம்?",
+      summary: `${budgetStr} மி.மீ நீர் வரம்பிற்குள் (${waterStr} மி.மீ பயன்பாடு) மிகக் குறைந்த இடர் மதிப்பெண்ணை "${strategy.name}" பெறுகிறது.`,
+      bullets: [
+        `மாதிரி சராசரி இழப்பு: ${expLossStr}/ஹெக்டேர்; மோசமான ஆண்டு (10%-ல் 1) இழப்பு: ${cvarStr}/ஹெக்டேர்.`,
+        `மிக வறண்ட பகுதி: ${driest ? `${driest.name} (${formatNumEnIn(driest.moisture * 100, 1)}%)` : "வறண்ட மண் பகுதி"}.`,
+        `பயிர் அழுத்த தோல்வி வாய்ப்பு (மாதிரி): ${failPct}%.`,
+        overBudgetCount > 0
+          ? `${overBudgetCount} விருப்பங்கள் ${budgetStr} மி.மீ நீர் வரம்பை மீறியதால் ஒதுக்கப்பட்டன.`
+          : `அனைத்து விருப்பங்களும் ${budgetStr} மி.மீ நீர் வரம்பிற்குள் உள்ளன.`,
+      ],
+      languageNotice: langStatus.safetyContentVerified ? null : UNVERIFIED_SAFETY_NOTICE,
+    };
+  }
+
+  return {
+    title: "Why this plan?",
+    summary: `"${strategy.name}" achieves the lowest risk-aware objective within your ${budgetStr} mm water budget (using ${waterStr} mm).`,
+    bullets: [
+      `Simulated average loss is ${expLossStr}/ha, and bad-year tail loss (CVaR) is ${cvarStr}/ha.`,
+      `Driest zone right now: ${driest ? `${driest.name} at ${formatNumEnIn(driest.moisture * 100, 1)}% moisture` : "dry zone"}.`,
+      `Simulated crop stress failure chance: ${failPct}%.`,
+      overBudgetCount > 0
+        ? `${overBudgetCount} higher-water option(s) exceeded your ${budgetStr} mm budget and were marked Over budget.`
+        : `All evaluated strategies stayed within your ${budgetStr} mm water budget.`,
+    ],
+    languageNotice: langStatus.safetyContentVerified ? null : UNVERIFIED_SAFETY_NOTICE,
+  };
+}

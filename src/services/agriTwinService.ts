@@ -745,4 +745,50 @@ export async function saveAgriTwinRunToDexie(params: {
   return runId;
 }
 
+export interface ValueOfInformationResult {
+  zoneId: string;
+  zoneName: string;
+  rowIdx: number;
+  colIdx: number;
+  intervalWidthPct: number;
+  stressPct: number;
+  voiScore: number;
+  reason: string;
+}
+
+/**
+ * Value of Information (VoI): identifies which zone should be measured next
+ * by combining conformal interval width with proximity to critical stress.
+ */
+export function computeValueOfInformationZone(
+  zones: ZoneState[],
+  predictions: PredictResponse | null
+): ValueOfInformationResult | null {
+  if (!zones.length) return null;
+  let best: ValueOfInformationResult | null = null;
+
+  for (const z of zones) {
+    const pred = predictions?.predictions.find((p) => p.zone_id === z.zone_id);
+    const widthPct = pred ? (pred.interval_upper - pred.interval_lower) * 100 : 8.0;
+    const critDist = Math.abs(z.moisture - z.theta_crit);
+    const nearCritFactor = 1 / (0.03 + critDist);
+    const notYetMeasuredBonus = z.provenance === "MEASURED BY YOU" ? 0.5 : 1.0;
+    const voiScore = Number((widthPct * nearCritFactor * notYetMeasuredBonus).toFixed(2));
+
+    if (!best || voiScore > best.voiScore) {
+      best = {
+        zoneId: z.zone_id,
+        zoneName: z.name,
+        rowIdx: z.row_idx,
+        colIdx: z.col_idx,
+        intervalWidthPct: Number(widthPct.toFixed(1)),
+        stressPct: Number((z.stress_index * 100).toFixed(0)),
+        voiScore,
+        reason: `Measure ${z.name} (Row ${z.row_idx + 1}, Col ${z.col_idx + 1}) next — ${widthPct.toFixed(1)}% uncertainty width near ${Math.round(z.theta_crit * 100)}% critical threshold.`,
+      };
+    }
+  }
+  return best;
+}
+
 export { moistureToWaterLevelMm, tubeCmToMoisture };
