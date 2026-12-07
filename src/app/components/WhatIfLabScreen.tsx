@@ -171,7 +171,7 @@ export function WhatIfLabScreen({
           </button>
           <div>
             <div className="flex items-center gap-1.5">
-              <h1 className="font-black text-base">What-If Simulation Lab</h1>
+              <h1 className="font-black text-base">Digital Twin Farm</h1>
               <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-white/20 text-white">
                 Live
               </span>

@@ -222,7 +222,8 @@ function BNav({
   lang: AppLanguage;
 }) {
   const getTab = (s: Screen) => {
-    if (["home", "whatif", "mycrop", "doctor", "disease"].includes(s)) return "home";
+    if (["home", "mycrop", "doctor", "disease"].includes(s)) return "home";
+    if (s === "whatif") return "digitalTwin";
     if (s === "community") return "community";
     if (["services", "schemes", "calculator", "library", "market", "weather", "records"].includes(s)) return "services";
     return "profile";
@@ -231,13 +232,14 @@ function BNav({
   const tab = getTab(screen);
   const items = [
     { id: "home", icon: Home, label: t("navHome", lang), dest: "home" as Screen },
+    { id: "digitalTwin", icon: Layers, label: lang === "Tamil" ? "டிஜிட்டல் பண்ணை" : "Digital Twin", dest: "whatif" as Screen },
     { id: "community", icon: MessageCircle, label: t("navCommunity", lang), dest: "community" as Screen },
     { id: "services", icon: Wrench, label: t("navServices", lang), dest: "services" as Screen },
     { id: "profile", icon: User, label: t("navProfile", lang), dest: "profile" as Screen },
   ];
 
   return (
-    <div className="flex items-center border-t px-2 py-1 select-none shrink-0"
+    <div className="flex items-center border-t px-1 py-1 select-none shrink-0"
       style={{ borderColor: BR, background: SURF, boxShadow: "0 -4px 20px rgba(0,0,0,0.06)" }}>
       {items.map(it => {
         const active = tab === it.id;
@@ -248,10 +250,10 @@ function BNav({
             className="flex-1 min-h-[52px] flex flex-col items-center justify-center gap-0.5 py-1.5 transition-all active:scale-95 cursor-pointer"
           >
             <div className="relative">
-              <it.icon size={22} color={active ? P : MU} strokeWidth={active ? 2.5 : 1.8} />
+              <it.icon size={20} color={active ? P : MU} strokeWidth={active ? 2.5 : 1.8} />
             </div>
             <span
-              className="text-[11px] font-bold tracking-tight leading-tight"
+              className="text-[10px] font-bold tracking-tight leading-tight whitespace-nowrap"
               style={{ color: active ? P : MU }}
             >
               {it.label}
