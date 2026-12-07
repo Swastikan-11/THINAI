@@ -98,6 +98,78 @@ CROP_PARAMETERS: Dict[str, Dict[str, Any]] = {
         "yield_stress_penalty": 0.75,
         "water_cost_inr_per_mm_ha": 15.0,
     },
+    "Sugarcane": {
+        "stages": {
+            "Initial": {"kc": 0.45, "zr_mm": 350.0, "mad": 0.50},
+            "Vegetative": {"kc": 1.05, "zr_mm": 750.0, "mad": 0.45},
+            "Flowering": {"kc": 1.25, "zr_mm": 900.0, "mad": 0.40},
+            "Maturity": {"kc": 0.75, "zr_mm": 900.0, "mad": 0.55},
+        },
+        "default_stage": "Vegetative",
+        "max_revenue_inr_per_ha": 165000.0,
+        "yield_stress_penalty": 0.85,
+        "water_cost_inr_per_mm_ha": 18.0,
+    },
+    "Groundnut (Peanut)": {
+        "stages": {
+            "Initial": {"kc": 0.45, "zr_mm": 200.0, "mad": 0.45},
+            "Vegetative": {"kc": 0.80, "zr_mm": 400.0, "mad": 0.45},
+            "Flowering": {"kc": 1.05, "zr_mm": 500.0, "mad": 0.40},
+            "Maturity": {"kc": 0.65, "zr_mm": 500.0, "mad": 0.55},
+        },
+        "default_stage": "Flowering",
+        "max_revenue_inr_per_ha": 82000.0,
+        "yield_stress_penalty": 0.80,
+        "water_cost_inr_per_mm_ha": 15.0,
+    },
+    "Banana": {
+        "stages": {
+            "Initial": {"kc": 0.55, "zr_mm": 250.0, "mad": 0.35},
+            "Vegetative": {"kc": 0.95, "zr_mm": 450.0, "mad": 0.35},
+            "Flowering": {"kc": 1.15, "zr_mm": 550.0, "mad": 0.30},
+            "Maturity": {"kc": 1.00, "zr_mm": 550.0, "mad": 0.35},
+        },
+        "default_stage": "Vegetative",
+        "max_revenue_inr_per_ha": 210000.0,
+        "yield_stress_penalty": 0.90,
+        "water_cost_inr_per_mm_ha": 20.0,
+    },
+    "Chilli": {
+        "stages": {
+            "Initial": {"kc": 0.60, "zr_mm": 200.0, "mad": 0.35},
+            "Vegetative": {"kc": 0.85, "zr_mm": 350.0, "mad": 0.35},
+            "Flowering": {"kc": 1.05, "zr_mm": 400.0, "mad": 0.30},
+            "Maturity": {"kc": 0.80, "zr_mm": 400.0, "mad": 0.40},
+        },
+        "default_stage": "Flowering",
+        "max_revenue_inr_per_ha": 135000.0,
+        "yield_stress_penalty": 0.90,
+        "water_cost_inr_per_mm_ha": 18.0,
+    },
+    "Turmeric": {
+        "stages": {
+            "Initial": {"kc": 0.50, "zr_mm": 200.0, "mad": 0.35},
+            "Vegetative": {"kc": 0.95, "zr_mm": 350.0, "mad": 0.35},
+            "Flowering": {"kc": 1.10, "zr_mm": 350.0, "mad": 0.30},
+            "Maturity": {"kc": 0.75, "zr_mm": 350.0, "mad": 0.45},
+        },
+        "default_stage": "Vegetative",
+        "max_revenue_inr_per_ha": 175000.0,
+        "yield_stress_penalty": 0.85,
+        "water_cost_inr_per_mm_ha": 19.0,
+    },
+    "Finger Millet (Ragi)": {
+        "stages": {
+            "Initial": {"kc": 0.40, "zr_mm": 200.0, "mad": 0.55},
+            "Vegetative": {"kc": 0.80, "zr_mm": 400.0, "mad": 0.55},
+            "Flowering": {"kc": 1.00, "zr_mm": 450.0, "mad": 0.50},
+            "Maturity": {"kc": 0.55, "zr_mm": 450.0, "mad": 0.65},
+        },
+        "default_stage": "Vegetative",
+        "max_revenue_inr_per_ha": 58000.0,
+        "yield_stress_penalty": 0.65,
+        "water_cost_inr_per_mm_ha": 12.0,
+    },
 }
 
 

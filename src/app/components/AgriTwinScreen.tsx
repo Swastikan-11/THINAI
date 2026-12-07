@@ -52,6 +52,7 @@ import {
 } from "../../services/agriTwinReminders";
 import { getLanguageOption, AppLanguage } from "../../services/i18n";
 import { AgriTwin3DCanvas, HeatmapMode } from "./AgriTwin3DCanvas";
+import { AGRI_TWIN_CROPS } from "../../services/agriTwinMcEngine";
 
 export interface AgriTwinScreenProps {
   onBack: () => void;
@@ -744,10 +745,11 @@ export function AgriTwinScreen({
                         onChange={(e) => setCropOverride(e.target.value)}
                         className="min-h-[44px] text-base bg-[#F7FAF5] border border-emerald-900/15 rounded-xl px-3 py-1.5 font-semibold"
                       >
-                        <option value="Paddy (Rice)">Paddy (Rice)</option>
-                        <option value="Tomato">Tomato</option>
-                        <option value="Maize (Corn)">Maize (Corn)</option>
-                        <option value="Cotton">Cotton</option>
+                        {AGRI_TWIN_CROPS.map((cropName) => (
+                          <option key={cropName} value={cropName}>
+                            {cropName}
+                          </option>
+                        ))}
                       </select>
                     </label>
 
