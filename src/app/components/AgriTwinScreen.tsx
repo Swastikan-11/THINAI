@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   ArrowLeft,
   Layers,
@@ -8,6 +8,10 @@ import {
   CheckCircle2,
   Activity,
   Info,
+  ChevronDown,
+  ChevronUp,
+  HelpCircle,
+  Play,
 } from "lucide-react";
 import {
   BarChart,
@@ -17,6 +21,7 @@ import {
   Tooltip,
   ResponsiveContainer,
   CartesianGrid,
+  ReferenceLine,
 } from "recharts";
 import {
   agriTwinClient,
@@ -29,6 +34,8 @@ import {
   ScenarioInput,
   InterventionCandidate,
 } from "../../services/agriTwinService";
+import { buildAnswerCard, formatInrEnIn, formatNumEnIn } from "../../services/agriTwinTemplates";
+import { getLanguageOption, AppLanguage } from "../../services/i18n";
 import { AgriTwin3DCanvas, HeatmapMode } from "./AgriTwin3DCanvas";
 
 export interface AgriTwinScreenProps {
@@ -50,6 +57,25 @@ export function resolveSelectedStrategy(
   return optResult.best_intervention;
 }
 
+interface ScenarioPreset {
+  id: string;
+  label: string;
+  labelTa: string;
+  delayDays: number;
+  rainMult: number;
+  waterBudget: number;
+  irrigMm: number;
+}
+
+const SCENARIO_PRESETS: ScenarioPreset[] = [
+  { id: "normal", label: "Normal week", labelTa: "இயல்பான வாரம்", delayDays: 0, rainMult: 1.0, waterBudget: 60, irrigMm: 28 },
+  { id: "no-rain", label: "No rain this week", labelTa: "இந்த வாரம் மழை இல்லை", delayDays: 0, rainMult: 0.0, waterBudget: 60, irrigMm: 28 },
+  { id: "heavy-rain", label: "Heavy rain", labelTa: "கனமழை", delayDays: 0, rainMult: 1.5, waterBudget: 60, irrigMm: 28 },
+  { id: "release-delayed", label: "Water release delayed", labelTa: "நீர் திறப்பு தாமதம்", delayDays: 3, rainMult: 1.0, waterBudget: 50, irrigMm: 28 },
+  { id: "late-2d", label: "Irrigate 2 days late", labelTa: "2 நாள் தாமதப் பாசனம்", delayDays: 2, rainMult: 1.0, waterBudget: 60, irrigMm: 28 },
+  { id: "water-limited", label: "Water limited", labelTa: "குறைந்த நீர் இருப்பு", delayDays: 0, rainMult: 1.0, waterBudget: 35, irrigMm: 20 },
+];
+
 export function AgriTwinScreen({
   onBack,
   language = "English",
@@ -57,12 +83,21 @@ export function AgriTwinScreen({
   showToast,
 }: AgriTwinScreenProps) {
   const isTa = language === "Tamil";
+  const langOpt = getLanguageOption((language as AppLanguage) || "English");
+  const isRtl = langOpt.rtl;
+
+  const [viewMode, setViewMode] = useState<"farmer" | "expert">("farmer");
   const [farm, setFarm] = useState<FarmGridResponse | null>(null);
   const [selectedZoneId, setSelectedZoneId] = useState<string>("zone-0-0");
   const [heatmapMode, setHeatmapMode] = useState<HeatmapMode>("moisture");
   const [showCrossSection, setShowCrossSection] = useState<boolean>(true);
+  const [whyOpen, setWhyOpen] = useState<boolean>(false);
+  const [advancedOpen, setAdvancedOpen] = useState<boolean>(false);
+  const [compareOpen, setCompareOpen] = useState<boolean>(false);
+  const [formulaTooltipOpen, setFormulaTooltipOpen] = useState<boolean>(false);
 
   // Scenario Controls
+  const [activePresetId, setActivePresetId] = useState<string>("normal");
   const [horizonDays, setHorizonDays] = useState<number>(initialScenario?.horizon_days ?? 7);
   const [delayDays, setDelayDays] = useState<number>(initialScenario?.irrigation_delay_days ?? 0);
   const [irrigMm, setIrrigMm] = useState<number>(initialScenario?.irrigation_mm_per_event ?? 28);
@@ -88,6 +123,8 @@ export function AgriTwinScreen({
   const [runningSim, setRunningSim] = useState<boolean>(false);
   const [weatherProvenance, setWeatherProvenance] = useState<string>("DEFAULT/SAMPLE (Cached)");
   const [sensorMoistureInput, setSensorMoistureInput] = useState<string>("");
+  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasInitialized = useRef(false);
 
   useEffect(() => {
     if (initialScenario) {
@@ -100,18 +137,43 @@ export function AgriTwinScreen({
     }
   }, [initialScenario]);
 
-  const runAnalysis = async (zones: ZoneState[]) => {
+  const runAnalysis = async (
+    zones: ZoneState[],
+    overrideParams?: Partial<{
+      delayDays: number;
+      irrigMm: number;
+      rainMult: number;
+      waterBudget: number;
+      horizonDays: number;
+      fertN: number;
+      cropOverride: string;
+      lambdaCvar: number;
+      muWater: number;
+      alpha: number;
+    }>
+  ) => {
+    const dDays = overrideParams?.delayDays ?? delayDays;
+    const iMm = overrideParams?.irrigMm ?? irrigMm;
+    const rMult = overrideParams?.rainMult ?? rainMult;
+    const wBudget = overrideParams?.waterBudget ?? waterBudget;
+    const hDays = overrideParams?.horizonDays ?? horizonDays;
+    const fN = overrideParams?.fertN ?? fertN;
+    const cOver = overrideParams?.cropOverride ?? cropOverride;
+    const lam = overrideParams?.lambdaCvar ?? lambdaCvar;
+    const mu = overrideParams?.muWater ?? muWater;
+    const alp = overrideParams?.alpha ?? alpha;
+
     setRunningSim(true);
     try {
       const scenario: ScenarioInput = {
-        name: delayDays > 0 ? `Delay Irrigation ${delayDays}d` : "Baseline Schedule",
-        horizon_days: horizonDays,
-        irrigation_delay_days: delayDays,
-        irrigation_mm_per_event: irrigMm,
+        name: dDays > 0 ? `Delay Irrigation ${dDays}d` : "Baseline Schedule",
+        horizon_days: hDays,
+        irrigation_delay_days: dDays,
+        irrigation_mm_per_event: iMm,
         irrigation_interval_days: 3,
-        rainfall_multiplier: rainMult,
-        fertilizer_n_kg_ha: fertN,
-        crop_override: cropOverride,
+        rainfall_multiplier: rMult,
+        fertilizer_n_kg_ha: fN,
+        crop_override: cOver,
       };
 
       const [pred, sim, opt] = await Promise.all([
@@ -119,10 +181,10 @@ export function AgriTwinScreen({
         agriTwinClient.simulate(zones, scenario),
         agriTwinClient.optimize(zones, {
           horizon_days: scenario.horizon_days,
-          water_budget_mm: waterBudget,
-          lambda_cvar: lambdaCvar,
-          mu_water: muWater,
-          alpha,
+          water_budget_mm: wBudget,
+          lambda_cvar: lam,
+          mu_water: mu,
+          alpha: alp,
           rainfall_multiplier: scenario.rainfall_multiplier,
           baseline_scenario: scenario,
           n_monte_carlo: nMonteCarlo,
@@ -135,9 +197,8 @@ export function AgriTwinScreen({
       setOptResult(opt);
       setSelectedStrategyName(opt.best_intervention.name);
 
-      // Ensure risk distribution is available for the selected strategy (backend may omit distribution)
       if (!opt.best_intervention.loss_distribution) {
-        const r = await agriTwinClient.evaluateRisk(zones, scenario, alpha, nMonteCarlo, mcSeed);
+        const r = await agriTwinClient.evaluateRisk(zones, scenario, alp, nMonteCarlo, mcSeed);
         setFallbackRisk(r);
       } else {
         setFallbackRisk(null);
@@ -155,8 +216,29 @@ export function AgriTwinScreen({
       if (f.zones.length > 0) setSelectedZoneId(f.zones[0].zone_id);
       await runAnalysis(f.zones);
       setLoading(false);
+      hasInitialized.current = true;
     })();
   }, []);
+
+  // Debounced auto-re-run when scenario or risk controls change
+  useEffect(() => {
+    if (!hasInitialized.current || !farm) return;
+    if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    debounceTimer.current = setTimeout(() => {
+      runAnalysis(farm.zones);
+    }, 450);
+    return () => {
+      if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    };
+  }, [delayDays, irrigMm, rainMult, fertN, cropOverride, horizonDays, lambdaCvar, muWater, alpha, waterBudget]);
+
+  const handleApplyPreset = (preset: ScenarioPreset) => {
+    setActivePresetId(preset.id);
+    setDelayDays(preset.delayDays);
+    setRainMult(preset.rainMult);
+    setWaterBudget(preset.waterBudget);
+    setIrrigMm(preset.irrigMm);
+  };
 
   const handleIngestWeather = async () => {
     const res = await agriTwinClient.ingestWeather();
@@ -202,103 +284,419 @@ export function AgriTwinScreen({
     [predictions, selectedZoneId]
   );
 
-  // Active strategy bound to Monte Carlo chart (always matches selected row!)
   const activeStrategy = useMemo(
     () => resolveSelectedStrategy(optResult, selectedStrategyName),
     [optResult, selectedStrategyName]
   );
 
+  const answerCard = useMemo(() => {
+    if (!optResult || !farm) return null;
+    return buildAnswerCard(optResult, farm.zones, rainMult, delayDays, language);
+  }, [optResult, farm, rainMult, delayDays, language]);
+
   const activeDistribution = activeStrategy?.loss_distribution || fallbackRisk?.loss_distribution || [];
 
-  const histogramData = useMemo(() => {
-    if (activeDistribution.length === 0) return [];
-    const minL = Math.min(...activeDistribution);
-    const maxL = Math.max(...activeDistribution);
-    const bins = 10;
-    const step = Math.max(100, (maxL - minL) / bins);
-    const counts = Array.from({ length: bins }, (_, i) => ({
-      rangeLabel: `₹${Math.round((minL + i * step) / 1000)}k`,
-      midpoint: Math.round(minL + (i + 0.5) * step),
-      count: 0,
-    }));
-    for (const l of activeDistribution) {
-      const idx = Math.min(bins - 1, Math.floor((l - minL) / step));
-      counts[idx].count += 1;
+  // Readable ₹100-rounded bin edges, median & 1-in-10 bad-year markers
+  const { histogramData, medianBinLabel, badYearBinLabel, medianVal, badYearVal } = useMemo(() => {
+    if (activeDistribution.length === 0) {
+      return { histogramData: [], medianBinLabel: "", badYearBinLabel: "", medianVal: 0, badYearVal: 0 };
     }
-    return counts;
-  }, [activeDistribution]);
+    const sorted = [...activeDistribution].sort((a, b) => a - b);
+    const med = sorted[Math.floor(sorted.length * 0.5)];
+    const bad = activeStrategy?.cvar_loss_inr_ha ?? sorted[Math.floor(sorted.length * 0.9)];
+
+    const minL = Math.floor(Math.min(...sorted) / 100) * 100;
+    const maxL = Math.ceil(Math.max(...sorted) / 100) * 100;
+    const bins = 8;
+    const rawStep = Math.max(100, (maxL - minL) / bins);
+    const step = Math.max(100, Math.ceil(rawStep / 100) * 100);
+
+    const rows = Array.from({ length: bins }, (_, i) => {
+      const lo = minL + i * step;
+      const hi = lo + step;
+      return {
+        lo,
+        hi,
+        rangeLabel: `${formatInrEnIn(lo)}–${formatInrEnIn(hi)}`,
+        shortLabel: `${formatInrEnIn(lo)}`,
+        count: 0,
+      };
+    });
+
+    for (const l of sorted) {
+      const idx = Math.min(bins - 1, Math.max(0, Math.floor((l - minL) / step)));
+      rows[idx].count += 1;
+    }
+
+    const medIdx = Math.min(bins - 1, Math.max(0, Math.floor((med - minL) / step)));
+    const badIdx = Math.min(bins - 1, Math.max(0, Math.floor((bad - minL) / step)));
+
+    return {
+      histogramData: rows,
+      medianBinLabel: rows[medIdx]?.shortLabel || "",
+      badYearBinLabel: rows[badIdx]?.shortLabel || "",
+      medianVal: med,
+      badYearVal: bad,
+    };
+  }, [activeDistribution, activeStrategy]);
 
   return (
-    <div className="flex flex-col h-full bg-[#F7FAF5] select-none text-gray-800">
-      {/* Unified THINAI Forest Green Header */}
-      <div className="px-4 py-4 bg-gradient-to-br from-[#1B5E20] to-[#2E7D32] text-white rounded-b-3xl flex items-center justify-between shadow-md shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <button
-            onClick={onBack}
-            aria-label="Back"
-            className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 active:scale-90 flex items-center justify-center transition-all cursor-pointer shrink-0"
-          >
-            <ArrowLeft size={18} />
-          </button>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <h1 className="font-bold text-base tracking-tight">
-                {isTa ? "அக்ரி டிஜிட்டல் ட்வின்" : "Agri Twin: 3D Precision Farm"}
+    <div
+      dir={isRtl ? "rtl" : "ltr"}
+      className="flex flex-col h-full bg-[#F7FAF5] select-none text-gray-900 text-sm"
+    >
+      {/* Unified Header — clean single-row layout without awkward wrapping */}
+      <div className="px-4 py-3.5 bg-gradient-to-br from-[#1B5E20] to-[#2E7D32] text-white rounded-b-3xl shadow-md shrink-0 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              onClick={onBack}
+              aria-label="Back"
+              className="min-w-[44px] min-h-[44px] rounded-full bg-white/15 hover:bg-white/25 active:scale-90 flex items-center justify-center transition-all cursor-pointer shrink-0"
+            >
+              <ArrowLeft size={20} />
+            </button>
+            <div className="min-w-0">
+              <h1 className="font-bold text-base sm:text-lg tracking-tight leading-snug truncate">
+                {isTa ? "அக்ரி டிஜிட்டல் ட்வின்" : "Agri Twin Farm"}
               </h1>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-300 text-emerald-950">
-                Sample farm (not your field)
-              </span>
+              <p className="text-xs text-emerald-100/90 truncate">
+                {farm ? `${farm.farm_name} • Sample farm (not your field)` : "Loading farm..."}
+              </p>
             </div>
-            <p className="text-[11px] text-emerald-100/90 truncate">
-              {farm ? `${farm.farm_name} • ${farm.grid_rows}×${farm.grid_cols} Zones` : "Loading spatial grid..."}
-            </p>
           </div>
+
+          <button
+            onClick={handleIngestWeather}
+            className="min-h-[44px] px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 whitespace-nowrap"
+            title="Sync Open-Meteo Weather"
+          >
+            <RefreshCw size={14} className={runningSim ? "animate-spin" : ""} />
+            <span>Open-Meteo</span>
+          </button>
         </div>
 
-        <button
-          onClick={handleIngestWeather}
-          className="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors shrink-0 ml-2"
-          title="Sync Open-Meteo Weather"
-        >
-          <RefreshCw size={13} className={runningSim ? "animate-spin" : ""} />
-          <span>Open-Meteo</span>
-        </button>
-      </div>
-
-      {/* Weather Provenance Strip */}
-      <div className="px-4 pt-2 flex items-center justify-between text-[10px] text-gray-600">
-        <span className="font-semibold">Weather source: {weatherProvenance}</span>
-        <span>Seed: {mcSeed} • N={nMonteCarlo}</span>
+        {/* Farmer View vs Expert View Mode Switcher */}
+        <div className="flex items-center justify-between gap-2 pt-1">
+          <div className="inline-flex rounded-xl bg-black/20 p-1">
+            <button
+              type="button"
+              onClick={() => setViewMode("farmer")}
+              className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                viewMode === "farmer" ? "bg-white text-[#1B5E20] shadow-xs" : "text-white/85 hover:text-white"
+              }`}
+            >
+              {isTa ? "விவசாயி பார்வை" : "Farmer view"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("expert")}
+              className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                viewMode === "expert" ? "bg-white text-[#1B5E20] shadow-xs" : "text-white/85 hover:text-white"
+              }`}
+            >
+              {isTa ? "நிபுணர் பார்வை" : "Expert view"}
+            </button>
+          </div>
+          <span className="text-[11px] text-emerald-100 truncate">{weatherProvenance}</span>
+        </div>
       </div>
 
       {/* Main Scrollable Content */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-20" style={{ scrollbarWidth: "none" }}>
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-24" style={{ scrollbarWidth: "none" }}>
         {loading || !farm ? (
-          <div className="bg-white rounded-2xl border border-emerald-900/10 p-8 text-center text-sm text-gray-500">
-            Initializing 3D spatial twin & conformal calibration...
+          <div className="bg-white rounded-2xl border border-emerald-900/10 p-8 text-center text-sm text-gray-600">
+            Initializing farm grid & running {formatNumEnIn(nMonteCarlo, 0)} scenarios...
           </div>
         ) : (
           <>
-            {/* 1. 3D SPATIAL FARM ENVIRONMENT */}
-            <div className="bg-white rounded-2xl border border-emerald-900/10 p-4 shadow-xs space-y-3">
+            {/* 1. PLAIN-LANGUAGE ANSWER CARD AT THE TOP */}
+            {answerCard && (
+              <section
+                aria-label="Recommended farm action"
+                className="bg-white rounded-2xl border-2 border-[#1B5E20]/25 p-4 shadow-xs space-y-2.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#1B5E20] shrink-0">
+                      <CheckCircle2 size={20} />
+                    </div>
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-[#1B5E20]">
+                      {isTa ? "பரிந்துரைக்கப்பட்ட நடவடிக்கை" : "Next Best Action (SIMULATED)"}
+                    </span>
+                  </div>
+                  <span
+                    className={`text-xs font-bold px-3 py-1 rounded-full ${
+                      answerCard.confidenceWord === "High"
+                        ? "bg-emerald-100 text-[#1B5E20]"
+                        : answerCard.confidenceWord === "Medium"
+                        ? "bg-amber-100 text-amber-900"
+                        : "bg-rose-100 text-rose-800"
+                    }`}
+                  >
+                    {answerCard.confidenceLabel}
+                  </span>
+                </div>
+
+                <p className="text-base sm:text-lg font-bold text-gray-900 leading-snug break-words">
+                  {answerCard.actionText}
+                </p>
+                <p className="text-sm text-gray-700 leading-relaxed break-words">
+                  {answerCard.reasonText}
+                </p>
+
+                {answerCard.languageNotice && (
+                  <p className="text-xs bg-amber-50 border border-amber-200 text-amber-900 p-2.5 rounded-xl font-medium">
+                    {answerCard.languageNotice}
+                  </p>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setWhyOpen(!whyOpen)}
+                  className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50 border border-emerald-900/10 text-sm font-bold text-[#1B5E20] inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <HelpCircle size={16} />
+                  <span>{isTa ? "ஏன் இந்த முடிவு?" : "Why?"}</span>
+                  {whyOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                </button>
+
+                {whyOpen && (
+                  <div className="bg-[#F7FAF5] rounded-xl p-3 border border-emerald-900/10 space-y-1.5 text-sm text-gray-800">
+                    {answerCard.whyDetails.map((line, i) => (
+                      <div key={i} className="break-words">• {line}</div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* 2. SCENARIO PRESETS + ADVANCED SLIDERS */}
+            <section className="bg-white rounded-2xl border border-emerald-900/10 p-4 shadow-xs space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-base font-bold text-gray-900">
+                  {isTa ? "சூழ்நிலை தேர்வுகள் (What-If)" : "Test a Scenario"}
+                </h2>
+                {runningSim && (
+                  <span className="text-xs font-semibold text-[#1B5E20]">Updating...</span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {SCENARIO_PRESETS.map((p) => {
+                  const isActive = activePresetId === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => handleApplyPreset(p)}
+                      className={`min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-semibold border transition-colors cursor-pointer ${
+                        isActive
+                          ? "bg-[#1B5E20] text-white border-[#1B5E20]"
+                          : "bg-[#F7FAF5] text-gray-800 border-emerald-900/10 hover:bg-emerald-50"
+                      }`}
+                    >
+                      {isTa ? p.labelTa : p.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Collapsible Advanced Sliders */}
+              <button
+                type="button"
+                onClick={() => setAdvancedOpen(!advancedOpen)}
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50 border border-emerald-900/10 text-sm font-bold text-gray-800 flex items-center justify-between cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <Sliders size={16} className="text-[#1B5E20]" />
+                  <span>{isTa ? "மேம்பட்ட அளவுருக்கள் (6 Sliders)" : "Advanced Controls"}</span>
+                </span>
+                {advancedOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+              </button>
+
+              {advancedOpen && (
+                <div className="space-y-3 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                    <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-2">
+                      <div className="flex items-center justify-between gap-2 font-semibold">
+                        <span>Irrigation delay</span>
+                        <span className="text-[#1B5E20] font-bold shrink-0">{formatNumEnIn(delayDays, 0)} d</span>
+                      </div>
+                      <input
+                        type="range"
+                        aria-label="Irrigation delay days"
+                        min={0}
+                        max={7}
+                        step={1}
+                        value={delayDays}
+                        onChange={(e) => {
+                          setActivePresetId("custom");
+                          setDelayDays(Number(e.target.value));
+                        }}
+                        className="w-full h-7 accent-[#1B5E20] cursor-pointer"
+                      />
+                    </div>
+
+                    <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-2">
+                      <div className="flex items-center justify-between gap-2 font-semibold">
+                        <span>Rainfall multiplier</span>
+                        <span className="text-[#1B5E20] font-bold shrink-0">{formatNumEnIn(rainMult, 1)}×</span>
+                      </div>
+                      <input
+                        type="range"
+                        aria-label="Rainfall multiplier"
+                        min={0.0}
+                        max={1.5}
+                        step={0.1}
+                        value={rainMult}
+                        onChange={(e) => {
+                          setActivePresetId("custom");
+                          setRainMult(Number(e.target.value));
+                        }}
+                        className="w-full h-7 accent-[#1B5E20] cursor-pointer"
+                      />
+                    </div>
+
+                    <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-2">
+                      <div className="flex items-center justify-between gap-2 font-semibold">
+                        <span>Irrigation per event</span>
+                        <span className="text-[#1B5E20] font-bold shrink-0">{formatNumEnIn(irrigMm, 0)} mm</span>
+                      </div>
+                      <input
+                        type="range"
+                        aria-label="Irrigation per event"
+                        min={0}
+                        max={80}
+                        step={4}
+                        value={irrigMm}
+                        onChange={(e) => {
+                          setActivePresetId("custom");
+                          setIrrigMm(Number(e.target.value));
+                        }}
+                        className="w-full h-7 accent-[#1B5E20] cursor-pointer"
+                      />
+                    </div>
+
+                    <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-2">
+                      <div className="flex items-center justify-between gap-2 font-semibold">
+                        <span>Water budget limit</span>
+                        <span className="text-[#1B5E20] font-bold shrink-0">{formatNumEnIn(waterBudget, 0)} mm</span>
+                      </div>
+                      <input
+                        type="range"
+                        aria-label="Water budget limit"
+                        min={20}
+                        max={120}
+                        step={5}
+                        value={waterBudget}
+                        onChange={(e) => {
+                          setActivePresetId("custom");
+                          setWaterBudget(Number(e.target.value));
+                        }}
+                        className="w-full h-7 accent-[#1B5E20] cursor-pointer"
+                      />
+                    </div>
+
+                    <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-2">
+                      <div className="flex items-center justify-between gap-2 font-semibold">
+                        <span>Risk aversion (λ)</span>
+                        <span className="text-[#1B5E20] font-bold shrink-0">{formatNumEnIn(lambdaCvar, 2)}</span>
+                      </div>
+                      <input
+                        type="range"
+                        aria-label="Risk aversion lambda"
+                        min={0}
+                        max={2}
+                        step={0.1}
+                        value={lambdaCvar}
+                        onChange={(e) => setLambdaCvar(Number(e.target.value))}
+                        className="w-full h-7 accent-[#1B5E20] cursor-pointer"
+                      />
+                    </div>
+
+                    <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-2">
+                      <div className="flex items-center justify-between gap-2 font-semibold">
+                        <span>Water penalty (μ)</span>
+                        <span className="text-[#1B5E20] font-bold shrink-0">{formatNumEnIn(muWater, 0)}</span>
+                      </div>
+                      <input
+                        type="range"
+                        aria-label="Water penalty mu"
+                        min={0}
+                        max={60}
+                        step={5}
+                        value={muWater}
+                        onChange={(e) => setMuWater(Number(e.target.value))}
+                        className="w-full h-7 accent-[#1B5E20] cursor-pointer"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <label className="flex items-center gap-2 font-semibold text-gray-800">
+                      <span>Crop:</span>
+                      <select
+                        value={cropOverride}
+                        onChange={(e) => setCropOverride(e.target.value)}
+                        className="min-h-[44px] text-base bg-[#F7FAF5] border border-emerald-900/15 rounded-xl px-3 py-1.5 font-semibold"
+                      >
+                        <option value="Paddy (Rice)">Paddy (Rice)</option>
+                        <option value="Tomato">Tomato</option>
+                        <option value="Maize (Corn)">Maize (Corn)</option>
+                        <option value="Cotton">Cotton</option>
+                      </select>
+                    </label>
+
+                    <label className="flex items-center gap-2 font-semibold text-gray-800">
+                      <span>Horizon:</span>
+                      <select
+                        value={horizonDays}
+                        onChange={(e) => setHorizonDays(Number(e.target.value))}
+                        className="min-h-[44px] text-base bg-[#F7FAF5] border border-emerald-900/15 rounded-xl px-3 py-1.5 font-semibold"
+                      >
+                        <option value={5}>5 Days</option>
+                        <option value={7}>7 Days</option>
+                        <option value={14}>14 Days</option>
+                      </select>
+                    </label>
+
+                    <label className="flex items-center gap-2 font-semibold text-gray-800">
+                      <span>Fertilizer N:</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={120}
+                        value={fertN}
+                        onChange={(e) => setFertN(Number(e.target.value))}
+                        className="w-20 min-h-[44px] text-base bg-[#F7FAF5] border border-emerald-900/15 rounded-xl px-3 py-1.5 font-semibold"
+                      />
+                    </label>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* 3. SPATIAL FARM MAP (2D DEFAULT + OPTIONAL 3D) */}
+            <section className="bg-white rounded-2xl border border-emerald-900/10 p-4 shadow-xs space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#1B5E20]">
-                    <Layers size={16} />
+                  <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#1B5E20]">
+                    <Layers size={18} />
                   </div>
                   <div>
-                    <h2 className="text-sm font-bold text-gray-900">3D Spatial Farm & Soil Cross-Section</h2>
-                    <p className="text-[11px] text-gray-500">Click any zone to inspect moisture, conformal interval & NPK</p>
+                    <h2 className="text-base font-bold text-gray-900">Field Map & Zone Inspector</h2>
+                    <p className="text-xs text-gray-600">Select a zone to inspect or update moisture</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-[11px]">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {(["moisture", "stress", "nitrogen"] as HeatmapMode[]).map((m) => (
                     <button
                       key={m}
                       type="button"
                       onClick={() => setHeatmapMode(m)}
-                      className={`px-2.5 py-1 rounded-lg font-semibold capitalize transition-colors cursor-pointer ${
+                      className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-colors cursor-pointer ${
                         heatmapMode === m
                           ? "bg-[#1B5E20] text-white"
                           : "bg-[#F7FAF5] text-gray-700 border border-emerald-900/10 hover:bg-emerald-50"
@@ -307,17 +705,19 @@ export function AgriTwinScreen({
                       {m}
                     </button>
                   ))}
-                  <button
-                    type="button"
-                    onClick={() => setShowCrossSection(!showCrossSection)}
-                    className={`px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer ${
-                      showCrossSection
-                        ? "bg-amber-100 text-amber-900 border border-amber-300"
-                        : "bg-[#F7FAF5] text-gray-700 border border-emerald-900/10"
-                    }`}
-                  >
-                    Soil Layer
-                  </button>
+                  {viewMode === "expert" && (
+                    <button
+                      type="button"
+                      onClick={() => setShowCrossSection(!showCrossSection)}
+                      className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                        showCrossSection
+                          ? "bg-amber-100 text-amber-900 border border-amber-300"
+                          : "bg-[#F7FAF5] text-gray-700 border border-emerald-900/10"
+                      }`}
+                    >
+                      Soil Layer
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -330,61 +730,77 @@ export function AgriTwinScreen({
                 cropOverride={cropOverride}
               />
 
-              {/* Selected Zone Inspector with Provenance Badges */}
+              {/* Selected Zone Inspector (Farmer vs Expert labels) */}
               {selectedZone && (
-                <div className="bg-[#F7FAF5] rounded-xl p-3 border border-emerald-900/10 space-y-2">
+                <div className="bg-[#F7FAF5] rounded-xl p-3.5 border border-emerald-900/10 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <span className="text-xs font-bold text-gray-900">
+                      <span className="text-sm font-bold text-gray-900">
                         {selectedZone.name} • {selectedZone.soil_type}
                       </span>
-                      <span className="ml-2 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-[#1B5E20]">
-                        {cropOverride} ({selectedZone.stage})
+                      <span className="ml-2 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#1B5E20]">
+                        {cropOverride}
                       </span>
                     </div>
-                    <span className="text-[11px] font-bold text-gray-700">
-                      N {selectedZone.nitrogen} • P {selectedZone.phosphorus} • K {selectedZone.potassium} kg/ha{" "}
-                      <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-gray-200 text-gray-700">
+                    <span className="text-xs font-bold text-gray-700">
+                      N {formatNumEnIn(selectedZone.nitrogen, 0)} • P {formatNumEnIn(selectedZone.phosphorus, 0)} • K{" "}
+                      {formatNumEnIn(selectedZone.potassium, 0)} kg/ha{" "}
+                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-200 text-gray-700">
                         DEFAULT/SAMPLE
                       </span>
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-                    <div className="bg-white rounded-lg p-2 border border-emerald-900/10">
-                      <div className="text-[10px] text-gray-500">Current Moisture</div>
-                      <div className="font-bold text-[#1B5E20]">{(selectedZone.moisture * 100).toFixed(1)}%</div>
-                      <div className="text-[9px] font-semibold text-gray-500 mt-0.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                    <div className="bg-white rounded-xl p-2.5 border border-emerald-900/10">
+                      <div className="text-xs text-gray-600">Current Moisture</div>
+                      <div className="text-lg font-extrabold text-[#1B5E20]">
+                        {formatNumEnIn(selectedZone.moisture * 100, 1)}%
+                      </div>
+                      <div className="text-[10px] font-semibold text-gray-500">
                         {selectedZone.provenance || "DEFAULT/SAMPLE"}
                       </div>
                     </div>
-                    <div className="bg-white rounded-lg p-2 border border-emerald-900/10">
-                      <div className="text-[10px] text-gray-500">Stress Index</div>
-                      <div className={`font-bold ${selectedZone.stress_index > 0.5 ? "text-red-600" : "text-gray-900"}`}>
-                        {(selectedZone.stress_index * 100).toFixed(0)}%
+                    <div className="bg-white rounded-xl p-2.5 border border-emerald-900/10">
+                      <div className="text-xs text-gray-600">
+                        {viewMode === "farmer" ? "Chance of crop stress" : "Stress Index"}
                       </div>
-                      <div className="text-[9px] font-semibold text-gray-500 mt-0.5">MODEL ESTIMATE</div>
-                    </div>
-                    <div className="bg-white rounded-lg p-2 border border-emerald-900/10">
-                      <div className="text-[10px] text-gray-500">3d Hybrid Forecast</div>
-                      <div className="font-bold text-gray-900">
-                        {selectedPrediction ? `${(selectedPrediction.hybrid_moisture * 100).toFixed(1)}%` : "—"}
+                      <div
+                        className={`text-lg font-extrabold ${
+                          selectedZone.stress_index > 0.5 ? "text-red-600" : "text-gray-900"
+                        }`}
+                      >
+                        {formatNumEnIn(selectedZone.stress_index * 100, 0)}%
                       </div>
-                      <div className="text-[9px] font-semibold text-amber-700 mt-0.5">SIMULATED ESTIMATE</div>
+                      <div className="text-[10px] font-semibold text-gray-500">MODEL ESTIMATE</div>
                     </div>
-                    <div className="bg-white rounded-lg p-2 border border-emerald-900/10">
-                      <div className="text-[10px] text-gray-500">90% Conformal PI</div>
-                      <div className="font-bold text-gray-900">
+                    <div className="bg-white rounded-xl p-2.5 border border-emerald-900/10">
+                      <div className="text-xs text-gray-600">
+                        {viewMode === "farmer" ? "Forecast (3 days)" : "3d Hybrid Forecast"}
+                      </div>
+                      <div className="text-lg font-extrabold text-gray-900">
+                        {selectedPrediction ? `${formatNumEnIn(selectedPrediction.hybrid_moisture * 100, 1)}%` : "—"}
+                      </div>
+                      <div className="text-[10px] font-semibold text-amber-700">SIMULATED ESTIMATE</div>
+                    </div>
+                    <div className="bg-white rounded-xl p-2.5 border border-emerald-900/10">
+                      <div className="text-xs text-gray-600">
+                        {viewMode === "farmer" ? "Likely range" : "90% Conformal PI"}
+                      </div>
+                      <div className="text-base font-extrabold text-gray-900">
                         {selectedPrediction
-                          ? `${(selectedPrediction.interval_lower * 100).toFixed(1)}–${(selectedPrediction.interval_upper * 100).toFixed(1)}%`
+                          ? `${formatNumEnIn(selectedPrediction.interval_lower * 100, 1)}–${formatNumEnIn(
+                              selectedPrediction.interval_upper * 100,
+                              1
+                            )}%`
                           : "—"}
                       </div>
-                      <div className="text-[9px] font-semibold text-amber-700 mt-0.5">SIMULATED</div>
+                      <div className="text-[10px] font-semibold text-amber-700">SIMULATED</div>
                     </div>
                   </div>
 
-                  {/* Manual / Sensor Moisture Override */}
-                  <div className="flex items-center gap-2 pt-1">
+                  {/* Manual / Sensor Moisture Override (16px input, 44px button) */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
                     <input
                       type="number"
                       min={5}
@@ -392,360 +808,299 @@ export function AgriTwinScreen({
                       step={0.5}
                       value={sensorMoistureInput}
                       onChange={(e) => setSensorMoistureInput(e.target.value)}
-                      placeholder="Enter sensor moisture % (e.g. 22)"
-                      className="flex-1 text-xs bg-white border border-emerald-900/15 rounded-lg px-2.5 py-1.5"
+                      placeholder="Moisture % (5–60)"
+                      className="flex-1 min-w-[160px] min-h-[44px] text-base bg-white border border-emerald-900/15 rounded-xl px-3 py-2"
                     />
                     <button
                       type="button"
                       onClick={handleUpdateZoneMoisture}
-                      className="px-3 py-1.5 rounded-lg bg-[#1B5E20] hover:bg-[#144718] text-white text-xs font-semibold cursor-pointer"
+                      className="min-h-[44px] px-4 py-2 rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white text-sm font-semibold cursor-pointer"
                     >
                       Update Reading
                     </button>
                   </div>
                 </div>
               )}
-            </div>
+            </section>
 
-            {/* 2. COUNTERFACTUAL SCENARIO & RISK OPTIMIZER CONTROLS */}
-            <div className="bg-white rounded-2xl border border-emerald-900/10 p-4 shadow-xs space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Sliders size={16} className="text-[#1B5E20]" />
-                  <h2 className="text-sm font-bold text-gray-900">Counterfactual & Risk Controls</h2>
-                </div>
-                <button
-                  type="button"
-                  disabled={runningSim}
-                  onClick={() => runAnalysis(farm.zones)}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-                >
-                  <Sparkles size={13} />
-                  <span>{runningSim ? "Simulating..." : "Run Simulation & Optimize"}</span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-1">
-                  <div className="flex justify-between font-semibold">
-                    <span>Irrigation Delay (days)</span>
-                    <span className="text-[#1B5E20]">{delayDays} d</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={7}
-                    step={1}
-                    value={delayDays}
-                    onChange={(e) => setDelayDays(Number(e.target.value))}
-                    className="w-full accent-[#1B5E20]"
-                  />
-                </div>
-
-                <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-1">
-                  <div className="flex justify-between font-semibold">
-                    <span>Rainfall Multiplier</span>
-                    <span className="text-[#1B5E20]">{rainMult.toFixed(2)}×</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.5}
-                    max={1.5}
-                    step={0.1}
-                    value={rainMult}
-                    onChange={(e) => setRainMult(Number(e.target.value))}
-                    className="w-full accent-[#1B5E20]"
-                  />
-                </div>
-
-                <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-1">
-                  <div className="flex justify-between font-semibold">
-                    <span>Irrigation Volume / Event</span>
-                    <span className="text-[#1B5E20]">{irrigMm} mm</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={80}
-                    step={4}
-                    value={irrigMm}
-                    onChange={(e) => setIrrigMm(Number(e.target.value))}
-                    className="w-full accent-[#1B5E20]"
-                  />
-                </div>
-
-                <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-1">
-                  <div className="flex justify-between font-semibold">
-                    <span>Water Budget Limit</span>
-                    <span className="text-[#1B5E20]">{waterBudget} mm</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={20}
-                    max={120}
-                    step={5}
-                    value={waterBudget}
-                    onChange={(e) => setWaterBudget(Number(e.target.value))}
-                    className="w-full accent-[#1B5E20]"
-                  />
-                </div>
-
-                <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-1">
-                  <div className="flex justify-between font-semibold">
-                    <span>Risk Aversion λ (CVaR weight)</span>
-                    <span className="text-[#1B5E20]">{lambdaCvar.toFixed(2)}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={2}
-                    step={0.1}
-                    value={lambdaCvar}
-                    onChange={(e) => setLambdaCvar(Number(e.target.value))}
-                    className="w-full accent-[#1B5E20]"
-                  />
-                </div>
-
-                <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-1">
-                  <div className="flex justify-between font-semibold">
-                    <span>Water Penalty μ & Tail α</span>
-                    <span className="text-[#1B5E20]">μ={muWater}, α={alpha.toFixed(2)}</span>
-                  </div>
-                  <div className="flex gap-2">
-                    <input
-                      type="range"
-                      min={0}
-                      max={60}
-                      step={5}
-                      value={muWater}
-                      onChange={(e) => setMuWater(Number(e.target.value))}
-                      className="w-1/2 accent-[#1B5E20]"
-                    />
-                    <input
-                      type="range"
-                      min={0.8}
-                      max={0.95}
-                      step={0.05}
-                      value={alpha}
-                      onChange={(e) => setAlpha(Number(e.target.value))}
-                      className="w-1/2 accent-[#1B5E20]"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 text-xs pt-1">
-                <label className="flex items-center gap-1.5 font-semibold text-gray-700">
-                  <span>Crop:</span>
-                  <select
-                    value={cropOverride}
-                    onChange={(e) => setCropOverride(e.target.value)}
-                    className="bg-[#F7FAF5] border border-emerald-900/15 rounded-lg px-2 py-1 font-semibold"
-                  >
-                    <option value="Paddy (Rice)">Paddy (Rice)</option>
-                    <option value="Tomato">Tomato</option>
-                    <option value="Maize (Corn)">Maize (Corn)</option>
-                    <option value="Cotton">Cotton</option>
-                  </select>
-                </label>
-
-                <label className="flex items-center gap-1.5 font-semibold text-gray-700">
-                  <span>Horizon:</span>
-                  <select
-                    value={horizonDays}
-                    onChange={(e) => setHorizonDays(Number(e.target.value))}
-                    className="bg-[#F7FAF5] border border-emerald-900/15 rounded-lg px-2 py-1 font-semibold"
-                  >
-                    <option value={5}>5 Days</option>
-                    <option value={7}>7 Days</option>
-                    <option value={14}>14 Days</option>
-                  </select>
-                </label>
-
-                <label className="flex items-center gap-1.5 font-semibold text-gray-700">
-                  <span>Fertilizer N (kg/ha):</span>
-                  <input
-                    type="number"
-                    min={0}
-                    max={120}
-                    value={fertN}
-                    onChange={(e) => setFertN(Number(e.target.value))}
-                    className="w-16 bg-[#F7FAF5] border border-emerald-900/15 rounded-lg px-2 py-1 font-semibold"
-                  />
-                </label>
-              </div>
-            </div>
-
-            {/* 3. RECOMMENDATION & EXPLAINABILITY CARD */}
+            {/* 4. STRATEGY LIST (FARMER CARDS VS EXPERT STICKY TABLE) */}
             {optResult && (
-              <div className="bg-white rounded-2xl border border-emerald-900/10 p-4 shadow-xs space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#1B5E20]">
-                      <CheckCircle2 size={18} />
-                    </div>
-                    <div>
-                      <h2 className="text-sm font-bold text-gray-900">
-                        Recommended Plan: {optResult.best_intervention.name}
-                      </h2>
-                      <p className="text-[11px] text-gray-500">
-                        Water saved vs. fixed baseline: <strong>{optResult.water_saved_vs_baseline_mm} mm</strong> • MODEL ESTIMATE (SIMULATED)
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-[#1B5E20] shrink-0">
-                    CVaR@{Math.round(alpha * 100)}%: ₹{optResult.best_intervention.cvar_loss_inr_ha.toLocaleString()}/ha
-                  </span>
-                </div>
-
-                <p className="text-xs text-gray-700 bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 leading-relaxed">
-                  {optResult.explanation}
-                </p>
-
-                <div className="space-y-2">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1">
-                    <Info size={12} /> Top Risk & Decision Drivers (SIMULATED Sensitivity)
-                  </div>
-                  {optResult.drivers.map((d) => (
-                    <div key={d.feature} className="space-y-1">
-                      <div className="flex justify-between text-xs font-semibold">
-                        <span>{d.feature}</span>
-                        <span className="text-[#1B5E20]">{Math.round(d.importance * 100)}%</span>
-                      </div>
-                      <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-[#1B5E20] rounded-full"
-                          style={{ width: `${Math.min(100, Math.round(d.importance * 100))}%` }}
-                        />
-                      </div>
-                      <p className="text-[10px] text-gray-500">{d.detail}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* 4. BASELINE VS. COUNTERFACTUALS COMPARISON TABLE */}
-            {optResult && (
-              <div className="bg-white rounded-2xl border border-emerald-900/10 p-4 shadow-xs space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-1">
-                  <h2 className="text-sm font-bold text-gray-900">Strategy Comparison Table (Click row to inspect chart)</h2>
-                  <span className="text-[10px] text-gray-500 font-medium">
-                    Ranked by E[L] + λ·CVaR + μ·Water (Budget ≤ {waterBudget} mm)
-                  </span>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-[11px] border-collapse">
-                    <thead>
-                      <tr className="border-b border-emerald-900/10 text-gray-500 uppercase">
-                        <th className="py-2 pr-2">Strategy</th>
-                        <th className="py-2 px-2">E[Loss]</th>
-                        <th className="py-2 px-2">90% Interval</th>
-                        <th className="py-2 px-2">CVaR</th>
-                        <th className="py-2 px-2">Water</th>
-                        <th className="py-2 px-2">Obj</th>
-                        <th className="py-2 pl-2">Fail %</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {optResult.candidates.map((c, idx) => {
-                        const isOver = Boolean(c.over_budget || c.water_used_mm > waterBudget + 0.5);
-                        const isSelected = activeStrategy?.name === c.name;
-                        return (
-                          <tr
-                            key={c.name}
-                            onClick={() => setSelectedStrategyName(c.name)}
-                            className={`border-b border-gray-100 cursor-pointer transition-colors ${
-                              isSelected
-                                ? "bg-emerald-50/90 font-semibold"
-                                : isOver
-                                ? "bg-rose-50/40 text-gray-500"
-                                : "hover:bg-gray-50"
-                            }`}
-                          >
-                            <td className="py-2 pr-2 text-gray-900">
-                              <div className="flex flex-wrap items-center gap-1">
-                                {idx === 0 && !isOver && <span className="text-[#1B5E20]">★</span>}
-                                <span>{c.name}</span>
-                                {isOver && (
-                                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200">
-                                    Over budget
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-                            <td className="py-2 px-2">₹{c.expected_loss_inr_ha.toLocaleString()}</td>
-                            <td className="py-2 px-2 text-gray-600">
-                              ₹{Math.round(c.interval_90_lower / 1000)}k–{Math.round(c.interval_90_upper / 1000)}k
-                            </td>
-                            <td className="py-2 px-2 text-rose-700 font-semibold">
-                              ₹{c.cvar_loss_inr_ha.toLocaleString()}
-                            </td>
-                            <td className="py-2 px-2">{c.water_used_mm} mm</td>
-                            <td className="py-2 px-2">{Math.round(c.objective_score).toLocaleString()}</td>
-                            <td className="py-2 pl-2">{(c.crop_failure_prob * 100).toFixed(1)}%</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-
-            {/* 5. MONTE CARLO LOSS DISTRIBUTION + CVaR CHART (BOUND TO SELECTED STRATEGY) */}
-            {activeStrategy && histogramData.length > 0 && (
-              <div className="bg-white rounded-2xl border border-emerald-900/10 p-4 shadow-xs space-y-3">
+              <section className="bg-white rounded-2xl border border-emerald-900/10 p-4 shadow-xs space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Activity size={16} className="text-[#1B5E20]" />
-                    <div>
-                      <h2 className="text-sm font-bold text-gray-900">
+                  <div>
+                    <h2 className="text-base font-bold text-gray-900">
+                      {viewMode === "farmer" ? "Irrigation Options" : "Strategy Comparison Table"}
+                    </h2>
+                    <p className="text-xs text-gray-600">
+                      Budget limit: {formatNumEnIn(waterBudget, 0)} mm • Tap any option to inspect its chart
+                    </p>
+                  </div>
+                  {viewMode === "farmer" && (
+                    <button
+                      type="button"
+                      onClick={() => setCompareOpen(!compareOpen)}
+                      className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#F7FAF5] border border-emerald-900/10 text-xs font-bold text-[#1B5E20] cursor-pointer"
+                    >
+                      {compareOpen ? "Card View" : "Compare All"}
+                    </button>
+                  )}
+                </div>
+
+                {viewMode === "farmer" && !compareOpen ? (
+                  <div className="space-y-2.5" data-testid="farmer-strategy-cards">
+                    {optResult.candidates.map((c, idx) => {
+                      const isOver = Boolean(c.over_budget || c.water_used_mm > waterBudget + 0.5);
+                      const isSelected = activeStrategy?.name === c.name;
+                      return (
+                        <button
+                          key={c.name}
+                          type="button"
+                          onClick={() => setSelectedStrategyName(c.name)}
+                          className={`w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer space-y-2 ${
+                            isSelected
+                              ? "bg-emerald-50/80 border-[#1B5E20] ring-1 ring-[#1B5E20]"
+                              : isOver
+                              ? "bg-rose-50/40 border-rose-200 text-gray-700"
+                              : "bg-[#F7FAF5] border-emerald-900/10 hover:bg-emerald-50/40"
+                          }`}
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-bold text-sm text-gray-900 flex items-center gap-1.5">
+                              {idx === 0 && !isOver && <span className="text-[#1B5E20]">★ Best:</span>}
+                              <span>{c.name}</span>
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              {isOver && (
+                                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">
+                                  Over budget
+                                </span>
+                              )}
+                              {isSelected && (
+                                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#1B5E20] text-white">
+                                  Selected
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-3 gap-2 text-xs">
+                            <div>
+                              <div className="text-gray-500">Water used</div>
+                              <div className="font-bold text-gray-900 text-sm">
+                                {formatNumEnIn(c.water_used_mm, 1)} mm
+                              </div>
+                            </div>
+                            <div>
+                              <div className="text-gray-500">Typical loss</div>
+                              <div className="font-bold text-gray-900 text-sm">
+                                {formatInrEnIn(c.expected_loss_inr_ha)}/ha
+                              </div>
+                            </div>
+                            <div>
+                              <div className="text-gray-500">Bad-year loss (1 in 10)</div>
+                              <div className="font-bold text-rose-700 text-sm">
+                                {formatInrEnIn(c.cvar_loss_inr_ha)}/ha
+                              </div>
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs text-gray-500">
+                      <span>Swipe horizontally to see all columns →</span>
+                      {viewMode === "expert" && (
+                        <button
+                          type="button"
+                          onClick={() => setFormulaTooltipOpen(!formulaTooltipOpen)}
+                          className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[#F7FAF5] border border-emerald-900/10 text-[#1B5E20] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Info size={14} /> Formulas
+                        </button>
+                      )}
+                    </div>
+
+                    {formulaTooltipOpen && viewMode === "expert" && (
+                      <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 text-xs text-gray-800 space-y-1 font-mono">
+                        <div>• Water Balance: θ[t+1] = θ[t] + (P + I - Kc·ET0 - D - R) / Zr</div>
+                        <div>• CVaR_α(L) = min_t &#123; t + (1/(1-α)) · E[(L - t)+] &#125;</div>
+                        <div>• Objective = E[L] + λ·CVaR_α(L) + μ·WaterUsed (subject to Water ≤ Budget)</div>
+                      </div>
+                    )}
+
+                    <div className="overflow-x-auto border border-emerald-900/10 rounded-xl">
+                      <table className="w-full text-left text-xs border-collapse">
+                        <thead>
+                          <tr className="border-b border-emerald-900/10 bg-[#F7FAF5] text-gray-600 uppercase">
+                            <th className="py-2.5 px-3 sticky left-0 bg-[#F7FAF5] z-10 min-w-[160px]">Strategy</th>
+                            <th className="py-2.5 px-2.5 whitespace-nowrap">E[Loss]</th>
+                            <th className="py-2.5 px-2.5 whitespace-nowrap">90% Interval</th>
+                            <th className="py-2.5 px-2.5 whitespace-nowrap">CVaR@{Math.round(alpha * 100)}%</th>
+                            <th className="py-2.5 px-2.5 whitespace-nowrap">Water</th>
+                            <th className="py-2.5 px-2.5 whitespace-nowrap">Objective</th>
+                            <th className="py-2.5 px-2.5 whitespace-nowrap">Fail %</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {optResult.candidates.map((c, idx) => {
+                            const isOver = Boolean(c.over_budget || c.water_used_mm > waterBudget + 0.5);
+                            const isSelected = activeStrategy?.name === c.name;
+                            return (
+                              <tr
+                                key={c.name}
+                                onClick={() => setSelectedStrategyName(c.name)}
+                                className={`border-b border-gray-100 cursor-pointer transition-colors ${
+                                  isSelected
+                                    ? "bg-emerald-50 font-semibold"
+                                    : isOver
+                                    ? "bg-rose-50/40 text-gray-500"
+                                    : "hover:bg-gray-50"
+                                }`}
+                              >
+                                <td
+                                  className={`py-2.5 px-3 sticky left-0 z-10 ${
+                                    isSelected ? "bg-emerald-50" : "bg-white"
+                                  } text-gray-900`}
+                                >
+                                  <div className="flex flex-wrap items-center gap-1">
+                                    {idx === 0 && !isOver && <span className="text-[#1B5E20]">★</span>}
+                                    <span>{c.name}</span>
+                                    {isOver && (
+                                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">
+                                        Over budget
+                                      </span>
+                                    )}
+                                  </div>
+                                </td>
+                                <td className="py-2.5 px-2.5 whitespace-nowrap">{formatInrEnIn(c.expected_loss_inr_ha)}</td>
+                                <td className="py-2.5 px-2.5 whitespace-nowrap text-gray-600">
+                                  {formatInrEnIn(c.interval_90_lower)}–{formatInrEnIn(c.interval_90_upper)}
+                                </td>
+                                <td className="py-2.5 px-2.5 whitespace-nowrap text-rose-700 font-semibold">
+                                  {formatInrEnIn(c.cvar_loss_inr_ha)}
+                                </td>
+                                <td className="py-2.5 px-2.5 whitespace-nowrap">{formatNumEnIn(c.water_used_mm, 1)} mm</td>
+                                <td className="py-2.5 px-2.5 whitespace-nowrap">{formatNumEnIn(c.objective_score, 0)}</td>
+                                <td className="py-2.5 px-2.5 whitespace-nowrap">
+                                  {formatNumEnIn(c.crop_failure_prob * 100, 1)}%
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* 5. LOSS DISTRIBUTION CHART WITH MEDIAN & 1-IN-10 BAD-YEAR LINES */}
+            {activeStrategy && histogramData.length > 0 && (
+              <section
+                aria-label={`Loss distribution chart for ${activeStrategy.name}`}
+                className="bg-white rounded-2xl border border-emerald-900/10 p-4 shadow-xs space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Activity size={18} className="text-[#1B5E20] shrink-0" />
+                    <div className="min-w-0">
+                      <h2 className="text-base font-bold text-gray-900 break-words">
                         Loss Distribution: {activeStrategy.name}
                       </h2>
-                      <p className="text-[10px] text-gray-500">
-                        SIMULATED • N={activeStrategy.n_monte_carlo ?? nMonteCarlo} scenarios • seed={activeStrategy.seed ?? mcSeed}
+                      <p className="text-xs text-gray-600">
+                        SIMULATED • {formatNumEnIn(activeStrategy.n_monte_carlo ?? nMonteCarlo, 0)} scenarios • seed={activeStrategy.seed ?? mcSeed}
                       </p>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-2 text-[10px] font-bold">
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-[#1B5E20]">
-                      E[L]: ₹{activeStrategy.expected_loss_inr_ha.toLocaleString()} ± ₹{(activeStrategy.expected_loss_se ?? 0).toLocaleString()}
+                  <div className="flex flex-wrap gap-2 text-xs font-bold">
+                    <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-[#1B5E20]">
+                      Median: {formatInrEnIn(medianVal)}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">
-                      CVaR@{Math.round(alpha * 100)}%: ₹{activeStrategy.cvar_loss_inr_ha.toLocaleString()} ± ₹{(activeStrategy.cvar_se ?? 0).toLocaleString()}
+                    <span className="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">
+                      {viewMode === "farmer" ? "Bad year (1 in 10)" : `CVaR@${Math.round(alpha * 100)}%`}:{" "}
+                      {formatInrEnIn(badYearVal)} ± {formatInrEnIn(activeStrategy.cvar_se ?? 0)}
                     </span>
                   </div>
                 </div>
 
-                <div className="w-full h-48">
+                {/* Screen-reader & plain-text chart summary */}
+                <p className="text-xs text-gray-700 bg-[#F7FAF5] px-3 py-2 rounded-xl border border-emerald-900/10">
+                  Across {formatNumEnIn(activeStrategy.n_monte_carlo ?? nMonteCarlo, 0)} simulated weather scenarios for{" "}
+                  <strong>{activeStrategy.name}</strong>, median loss is <strong>{formatInrEnIn(medianVal)}/ha</strong>{" "}
+                  and the 1-in-10 bad-year loss is <strong>{formatInrEnIn(badYearVal)}/ha</strong>.
+                </p>
+
+                <div className="w-full h-56">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={histogramData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
+                    <BarChart data={histogramData} margin={{ top: 18, right: 14, left: -10, bottom: 10 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                      <XAxis dataKey="rangeLabel" tick={{ fontSize: 10 }} />
-                      <YAxis tick={{ fontSize: 10 }} />
-                      <Tooltip />
+                      <XAxis
+                        dataKey="shortLabel"
+                        reversed={isRtl}
+                        tick={{ fontSize: 11 }}
+                        interval={1}
+                      />
+                      <YAxis orientation={isRtl ? "right" : "left"} tick={{ fontSize: 11 }} />
+                      <Tooltip
+                        formatter={(val: any) => [`${val} scenarios`, "Count"]}
+                        labelFormatter={(_, payload) => payload?.[0]?.payload?.rangeLabel || ""}
+                      />
                       <Bar dataKey="count" fill="#2E7D32" radius={[4, 4, 0, 0]} name="Scenarios" />
+                      {medianBinLabel && (
+                        <ReferenceLine
+                          x={medianBinLabel}
+                          stroke="#1B5E20"
+                          strokeWidth={2}
+                          strokeDasharray="4 4"
+                          label={{ value: "Median", position: "top", fill: "#1B5E20", fontSize: 10 }}
+                        />
+                      )}
+                      {badYearBinLabel && (
+                        <ReferenceLine
+                          x={badYearBinLabel}
+                          stroke="#be123c"
+                          strokeWidth={2}
+                          label={{ value: "1-in-10 Bad Year", position: "top", fill: "#be123c", fontSize: 10 }}
+                        />
+                      )}
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
 
-                {predictions && (
-                  <div className="text-[10px] text-gray-500 flex flex-wrap justify-between border-t border-gray-100 pt-2">
+                {viewMode === "expert" && predictions && (
+                  <div className="text-xs text-gray-600 flex flex-wrap justify-between border-t border-gray-100 pt-2 gap-2">
                     <span>
                       SIMULATED Physics RMSE: <strong>{predictions.model_metrics.physics_rmse}</strong> vs. SIMULATED Hybrid ML RMSE:{" "}
                       <strong className="text-[#1B5E20]">{predictions.model_metrics.hybrid_rmse}</strong>
                     </span>
                     <span>
-                      SIMULATED MAPIE Coverage: <strong>{(predictions.model_metrics.empirical_coverage * 100).toFixed(1)}%</strong>
+                      SIMULATED MAPIE Coverage: <strong>{formatNumEnIn(predictions.model_metrics.empirical_coverage * 100, 1)}%</strong>
                     </span>
                   </div>
                 )}
-              </div>
+              </section>
             )}
           </>
         )}
       </div>
+
+      {/* Sticky Bottom Run Button (>= 44px touch target) */}
+      {farm && (
+        <div className="sticky bottom-0 left-0 right-0 p-3 bg-white/95 backdrop-blur-sm border-t border-emerald-900/10 shrink-0">
+          <button
+            type="button"
+            disabled={runningSim}
+            onClick={() => runAnalysis(farm.zones)}
+            className="w-full min-h-[48px] rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white text-base font-bold flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
+          >
+            <Play size={18} />
+            <span>{runningSim ? "Running..." : isTa ? "இயக்கு (Run)" : "Run Simulation"}</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }
