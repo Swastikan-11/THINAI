@@ -982,7 +982,7 @@ function HomeScreen({
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5">
             {([
               { id: "records", label: "Records", sub: "Farm diary", icon: FileSpreadsheet, bg: "bg-emerald-50 text-[#1B5E20]" },
               { id: "mycrop", label: "My Crop", sub: "Growth & stage", icon: Sprout, bg: "bg-teal-50 text-teal-800" },
@@ -999,16 +999,16 @@ function HomeScreen({
                   key={item.id}
                   type="button"
                   onClick={() => navigate(item.id)}
-                  className="group min-h-[58px] p-2.5 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50/90 border border-emerald-900/10 hover:border-[#1B5E20]/30 transition-all flex items-center gap-2.5 text-left active:scale-[0.98] cursor-pointer"
+                  className="group min-h-[60px] p-3 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50/90 border border-emerald-900/10 hover:border-[#1B5E20]/30 transition-all flex items-center gap-3 text-left active:scale-[0.98] cursor-pointer"
                 >
-                  <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${item.bg}`}>
-                    <IconComp className="w-4 h-4" />
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${item.bg}`}>
+                    <IconComp className="w-5 h-5" />
                   </div>
-                  <div className="min-w-0">
-                    <div className="font-bold text-xs text-gray-900 truncate group-hover:text-[#1B5E20]">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold text-sm text-gray-900 leading-tight group-hover:text-[#1B5E20]">
                       {item.label}
                     </div>
-                    <div className="text-[10px] text-gray-500 truncate">{item.sub}</div>
+                    <div className="text-[11px] text-gray-600 leading-tight mt-0.5">{item.sub}</div>
                   </div>
                 </button>
               );
