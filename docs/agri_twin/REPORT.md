@@ -58,3 +58,71 @@ THINAI IS NOT READY - failing gates: G1, G2, G3, G4, G5, G6, G7, G8, G9, G10.
 - **NOT DONE (Phase 2)**: Farmer-first UX remodel (Answer card, Farmer/Expert view toggle, scenario presets, phone card list, 2D default view, `en-IN` Intl/RTL, Playwright/axe/Lighthouse mobile audit).
 - **NOT DONE (Phase 3)**: Ponded paddy water balance, AWD field water tube strategy, AquaCrop-OSPy/pyfao56 license & cross-check, Kalman reading propagation, Dexie/Firestore persistence of Agri Twin runs.
 - **NOT TESTED**: Real Android phone performance (`NOT TESTED`).
+
+---
+
+# Agri Twin Rework Report — Phase 2 (Farmer-First UX)
+
+- **Branch**: `rework/agri-twin`
+- **Commit**: `5939e41` — `feat(agri-twin): Phase 2 farmer-first UX, answer card, presets, 2D/3D paddy & a11y`
+
+## 1. Verification Commands & Real Outputs (Commit `5939e41`)
+
+### TypeScript Check
+```powershell
+npx tsc --noEmit
+```
+Output: exited with code `0` (0 errors).
+
+### Vitest Suite
+```powershell
+npx vitest run
+```
+Output:
+```text
+ Test Files  35 passed (35)
+      Tests  227 passed (227)
+```
+
+### Playwright 360×800 Mobile UX + `axe-core` Audit
+```powershell
+npx playwright test e2e/agri_twin_ux.spec.ts --reporter=list
+```
+Output:
+```text
+  ok 1 [chromium] › e2e\agri_twin_ux.spec.ts:5:3 › Agri Twin Phase 2 Farmer-First UX (360x800) › renders Answer card, presets, farmer strategy cards, chart, expert table & passes axe-core (6.6s)
+  1 passed (8.9s)
+```
+Note: `axe-core` ran with `disableRules(["color-contrast"])` and reported `0` structural/ARIA violations after replacing `role="grid"` with `role="group"` in `AgriTwin3DCanvas.tsx`.
+
+### Production Build
+```powershell
+npm run build
+```
+Output:
+```text
+✓ 3312 modules transformed.
+dist/assets/agriTwinMcWorker-DcVDTU1X.js             3.68 kB
+dist/assets/AgriTwinScreen-BnUcQHgU.js           1,339.41 kB │ gzip: 361.73 kB
+dist/assets/index-Cg38KDMQ.js                    2,250.50 kB │ gzip: 573.19 kB
+✓ built in 10.54s
+```
+
+### `scripts/verify_gates.mjs` Output (Unchanged)
+```powershell
+node scripts/verify_gates.mjs
+```
+```text
+THINAI IS NOT READY - failing gates: G1, G2, G3, G4, G5, G6, G7, G8, G9, G10.
+```
+
+## 2. Before / After Screenshots (360×800)
+- Before: `docs/agri_twin/screenshots/before_phase2_360x800.png`
+- After (Farmer View): `docs/agri_twin/screenshots/after_phase2_farmer_360x800.png`
+- After (Expert View): `docs/agri_twin/screenshots/after_phase2_expert_360x800.png`
+
+## 3. Not Done / Not Tested in Phase 2
+- **NOT DONE**: Lighthouse mobile audit (`NOT DONE: lighthouse CLI not installed`).
+- **NOT TESTED**: Android emulator 3D profiling (`NOT TESTED: no emulator running in adb devices`) and real phone performance (`NOT TESTED`).
+- **NOT DONE (Phase 3)**: Ponded paddy water balance, AWD field water tube strategy, reference model cross-check, Kalman reading propagation, Dexie/Firestore sync.
+
