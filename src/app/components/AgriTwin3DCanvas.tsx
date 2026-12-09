@@ -540,13 +540,6 @@ class WebGLErrorBoundary extends Component<
   }
 }
 
-function StatusSymbolIcon({ symbol }: { symbol: "critical" | "watch" | "optimal" | "wet" }) {
-  if (symbol === "critical") return <AlertTriangle size={14} aria-hidden="true" />;
-  if (symbol === "watch") return <Eye size={14} aria-hidden="true" />;
-  if (symbol === "wet") return <Droplets size={14} aria-hidden="true" />;
-  return <CheckCircle2 size={14} aria-hidden="true" />;
-}
-
 export function AgriTwin3DCanvas({
   zones,
   selectedZoneId,
@@ -561,18 +554,9 @@ export function AgriTwin3DCanvas({
   horizonDays = 7,
   rainMult = 1.0,
 }: AgriTwin3DCanvasProps) {
-  const [viewMode, setViewMode] = useState<"2d" | "3d">("2d");
-  const [is3DInteractive, setIs3DInteractive] = useState<boolean>(false);
-  const [reducedMotion, setReducedMotion] = useState<boolean>(false);
+  const [is3DInteractive, setIs3DInteractive] = useState<boolean>(true);
   const [simDay, setSimDay] = useState<number>(0);
   const [isPlayingSim, setIsPlayingSim] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.matchMedia) {
-      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-      setReducedMotion(mq.matches);
-    }
-  }, []);
 
   // Real-time day-by-day simulation playback loop
   useEffect(() => {
@@ -632,81 +616,23 @@ export function AgriTwin3DCanvas({
 
   const maxSimDay = simZones?.[0]?.trajectory?.length ? simZones[0].trajectory.length - 1 : horizonDays;
 
-  const grid2D = (
-    <div
-      className="grid grid-cols-4 gap-2 p-3 bg-[#F7FAF5] rounded-2xl border border-emerald-900/10"
-      role="group"
-      aria-label="4 by 4 farm zone grid"
-    >
-      {displayZones.map((z) => {
-        const isSel = z.zone_id === selectedZoneId;
-        const { color, label, symbol } = getZoneStatusInfo(z, heatmapMode);
-        const valText =
-          heatmapMode === "moisture"
-            ? `${(z.moisture * 100).toFixed(0)}%`
-            : heatmapMode === "stress"
-            ? `${(z.stress_index * 100).toFixed(0)}%`
-            : `${z.nitrogen}N`;
-
-        return (
-          <button
-            key={z.zone_id}
-            type="button"
-            onClick={() => onSelectZone(z.zone_id)}
-            aria-label={`${z.name}, ${label}, ${heatmapMode} ${valText}`}
-            aria-pressed={isSel}
-            className={`min-h-[60px] p-2 rounded-xl text-left border transition-all cursor-pointer flex flex-col justify-between ${
-              isSel ? "ring-2 ring-amber-400 border-gray-900 shadow-sm scale-[1.02]" : "border-black/10"
-            }`}
-            style={{ backgroundColor: color, color: "#ffffff" }}
-          >
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-bold truncate">{z.name.replace("Zone ", "")}</span>
-              <StatusSymbolIcon symbol={symbol} />
-            </div>
-            <div className="text-sm font-extrabold leading-tight">{valText}</div>
-          </button>
-        );
-      })}
+  const webglFallback = (
+    <div className="h-full flex flex-col items-center justify-center p-6 text-center text-sm text-gray-700 bg-[#F7FAF5]">
+      <Box size={28} className="text-[#1B5E20] mb-2" />
+      <p className="font-bold text-gray-900">3D WebGL view unavailable on this device</p>
+      <p className="text-xs text-gray-600 mt-1">
+        Selected zone: {zones.find((z) => z.zone_id === selectedZoneId)?.name || "Zone R1-C1"}
+      </p>
     </div>
   );
 
   return (
     <div className="space-y-2.5">
-      {/* Top Toolbar: 2D/3D Toggle + Quick Crop Switcher + Run Simulation */}
+      {/* Top Toolbar: Quick Crop Switcher & Run Simulation */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-xl bg-[#F7FAF5] p-1 border border-emerald-900/10">
-          <button
-            type="button"
-            onClick={() => {
-              setViewMode("2d");
-              setIs3DInteractive(false);
-            }}
-            className={`min-h-[44px] px-3 py-1.5 rounded-lg text-sm font-semibold cursor-pointer transition-colors ${
-              viewMode === "2d" ? "bg-[#1B5E20] text-white" : "text-gray-700 hover:bg-emerald-50"
-            }`}
-          >
-            2D Grid (Default)
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setViewMode("3d");
-              setIs3DInteractive(true);
-            }}
-            className={`min-h-[44px] px-3 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
-              viewMode === "3d" ? "bg-[#1B5E20] text-white" : "text-gray-700 hover:bg-emerald-50"
-            }`}
-          >
-            <Box size={15} />
-            <span>3D Farm View</span>
-          </button>
-        </div>
-
-        {/* Direct Crop Switcher & Run Simulation */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 flex-1">
           {onChangeCrop && (
-            <div className="min-w-[190px]">
+            <div className="flex-1 min-w-[200px]">
               <CropSelectorDropdown
                 value={cropOverride || "Paddy (Rice)"}
                 onChange={onChangeCrop}
@@ -719,7 +645,7 @@ export function AgriTwin3DCanvas({
               type="button"
               disabled={runningSim}
               onClick={onRunSimulation}
-              className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              className="min-h-[44px] px-4 py-1.5 rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60 shrink-0"
             >
               <Play size={14} />
               <span>{runningSim ? "Simulating..." : "Run Sim"}</span>
@@ -728,18 +654,9 @@ export function AgriTwin3DCanvas({
         </div>
       </div>
 
-      {reducedMotion && (
-        <div className="text-[11px] text-amber-800 font-medium">
-          Reduced-motion OS preference detected (3D remains available on click).
-        </div>
-      )}
-
-      {/* 2D Grid or 3D Canvas */}
-      {viewMode === "2d" ? (
-        grid2D
-      ) : (
-        <div className="relative w-full h-[360px] sm:h-[410px] rounded-2xl overflow-hidden bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-50 border border-emerald-900/15">
-          <WebGLErrorBoundary fallback={grid2D}>
+      {/* 3D Spatial Farm Canvas */}
+      <div className="relative w-full h-[360px] sm:h-[410px] rounded-2xl overflow-hidden bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-50 border border-emerald-900/15">
+        <WebGLErrorBoundary fallback={webglFallback}>
             <Canvas camera={{ position: [4.9, 4.3, 5.1], fov: 39 }} shadows>
               <fog attach="fog" args={["#e0f2fe", 11, 26]} />
               <ambientLight intensity={0.65} />
@@ -823,8 +740,7 @@ export function AgriTwin3DCanvas({
               <span>Exit 3D</span>
             </button>
           )}
-        </div>
-      )}
+      </div>
 
       {/* Real-Time Day-by-Day Simulation Playback Bar */}
       {simZones && simZones.length > 0 && (

@@ -54,7 +54,7 @@ export function CropSelectorDropdown({
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={ariaLabel}
+        title={ariaLabel}
         onClick={() => setOpen((prev) => !prev)}
         className={
           isGlass
