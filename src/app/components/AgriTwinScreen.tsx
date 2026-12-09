@@ -103,15 +103,11 @@ export function AgriTwinScreen({
   const langOpt = getLanguageOption((language as AppLanguage) || "English");
   const isRtl = langOpt.rtl;
 
-  const [viewMode, setViewMode] = useState<"farmer" | "expert">("farmer");
   const [farm, setFarm] = useState<FarmGridResponse | null>(null);
   const [selectedZoneId, setSelectedZoneId] = useState<string>("zone-0-0");
   const [heatmapMode, setHeatmapMode] = useState<HeatmapMode>("moisture");
-  const [showCrossSection, setShowCrossSection] = useState<boolean>(true);
   const [whyOpen, setWhyOpen] = useState<boolean>(false);
   const [advancedOpen, setAdvancedOpen] = useState<boolean>(false);
-  const [compareOpen, setCompareOpen] = useState<boolean>(false);
-  const [formulaTooltipOpen, setFormulaTooltipOpen] = useState<boolean>(false);
   const [reminderStatus, setReminderStatus] = useState<string | null>(null);
   const [officerConsent, setOfficerConsent] = useState<boolean>(false);
   const [shareStatus, setShareStatus] = useState<string | null>(null);
@@ -443,29 +439,11 @@ export function AgriTwinScreen({
           </button>
         </div>
 
-        {/* Farmer View vs Expert View Mode Switcher */}
-        <div className="flex items-center justify-between gap-2 pt-1">
-          <div className="inline-flex rounded-xl bg-black/20 p-1">
-            <button
-              type="button"
-              onClick={() => setViewMode("farmer")}
-              className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
-                viewMode === "farmer" ? "bg-white text-[#1B5E20] shadow-xs" : "text-white/85 hover:text-white"
-              }`}
-            >
-              {isTa ? "விவசாயி பார்வை" : "Farmer view"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("expert")}
-              className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
-                viewMode === "expert" ? "bg-white text-[#1B5E20] shadow-xs" : "text-white/85 hover:text-white"
-              }`}
-            >
-              {isTa ? "நிபுணர் பார்வை" : "Expert view"}
-            </button>
-          </div>
-          <span className="text-[11px] text-emerald-100 truncate">{weatherProvenance}</span>
+        {/* Weather Source Pill */}
+        <div className="flex items-center justify-between gap-2 pt-0.5">
+          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-emerald-50 truncate">
+            {weatherProvenance}
+          </span>
         </div>
       </div>
 
@@ -606,7 +584,7 @@ export function AgriTwinScreen({
                 })}
               </div>
 
-              {/* Collapsible Advanced Sliders */}
+              {/* Collapsible Farmer-Friendly Field Settings */}
               <button
                 type="button"
                 onClick={() => setAdvancedOpen(!advancedOpen)}
@@ -614,7 +592,7 @@ export function AgriTwinScreen({
               >
                 <span className="flex items-center gap-2">
                   <Sliders size={16} className="text-[#1B5E20]" />
-                  <span>{isTa ? "மேம்பட்ட அளவுருக்கள் (6 Sliders)" : "Advanced Controls"}</span>
+                  <span>{isTa ? "என் வயல் அமைப்புகள்" : "My Field Settings"}</span>
                 </span>
                 {advancedOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
               </button>
@@ -624,67 +602,7 @@ export function AgriTwinScreen({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                     <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-2">
                       <div className="flex items-center justify-between gap-2 font-semibold">
-                        <span>Irrigation delay</span>
-                        <span className="text-[#1B5E20] font-bold shrink-0">{formatNumEnIn(delayDays, 0)} d</span>
-                      </div>
-                      <input
-                        type="range"
-                        aria-label="Irrigation delay days"
-                        min={0}
-                        max={7}
-                        step={1}
-                        value={delayDays}
-                        onChange={(e) => {
-                          setActivePresetId("custom");
-                          setDelayDays(Number(e.target.value));
-                        }}
-                        className="w-full h-7 accent-[#1B5E20] cursor-pointer"
-                      />
-                    </div>
-
-                    <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-2">
-                      <div className="flex items-center justify-between gap-2 font-semibold">
-                        <span>Rainfall multiplier</span>
-                        <span className="text-[#1B5E20] font-bold shrink-0">{formatNumEnIn(rainMult, 1)}×</span>
-                      </div>
-                      <input
-                        type="range"
-                        aria-label="Rainfall multiplier"
-                        min={0.0}
-                        max={1.5}
-                        step={0.1}
-                        value={rainMult}
-                        onChange={(e) => {
-                          setActivePresetId("custom");
-                          setRainMult(Number(e.target.value));
-                        }}
-                        className="w-full h-7 accent-[#1B5E20] cursor-pointer"
-                      />
-                    </div>
-
-                    <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-2">
-                      <div className="flex items-center justify-between gap-2 font-semibold">
-                        <span>Irrigation per event</span>
-                        <span className="text-[#1B5E20] font-bold shrink-0">{formatNumEnIn(irrigMm, 0)} mm</span>
-                      </div>
-                      <input
-                        type="range"
-                        aria-label="Irrigation per event"
-                        min={0}
-                        max={80}
-                        step={4}
-                        value={irrigMm}
-                        onChange={(e) => {
-                          setActivePresetId("custom");
-                          setIrrigMm(Number(e.target.value));
-                        }}
-                        className="w-full h-7 accent-[#1B5E20] cursor-pointer"
-                      />
-                    </div>
-
-                    <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-2">
-                      <div className="flex items-center justify-between gap-2 font-semibold">
-                        <span>Water budget limit</span>
+                        <span>Water available (Budget)</span>
                         <span className="text-[#1B5E20] font-bold shrink-0">{formatNumEnIn(waterBudget, 0)} mm</span>
                       </div>
                       <input
@@ -704,34 +622,20 @@ export function AgriTwinScreen({
 
                     <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-2">
                       <div className="flex items-center justify-between gap-2 font-semibold">
-                        <span>Risk aversion (λ)</span>
-                        <span className="text-[#1B5E20] font-bold shrink-0">{formatNumEnIn(lambdaCvar, 2)}</span>
+                        <span>Delay irrigation</span>
+                        <span className="text-[#1B5E20] font-bold shrink-0">{formatNumEnIn(delayDays, 0)} d</span>
                       </div>
                       <input
                         type="range"
-                        aria-label="Risk aversion lambda"
+                        aria-label="Irrigation delay days"
                         min={0}
-                        max={2}
-                        step={0.1}
-                        value={lambdaCvar}
-                        onChange={(e) => setLambdaCvar(Number(e.target.value))}
-                        className="w-full h-7 accent-[#1B5E20] cursor-pointer"
-                      />
-                    </div>
-
-                    <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 space-y-2">
-                      <div className="flex items-center justify-between gap-2 font-semibold">
-                        <span>Water penalty (μ)</span>
-                        <span className="text-[#1B5E20] font-bold shrink-0">{formatNumEnIn(muWater, 0)}</span>
-                      </div>
-                      <input
-                        type="range"
-                        aria-label="Water penalty mu"
-                        min={0}
-                        max={60}
-                        step={5}
-                        value={muWater}
-                        onChange={(e) => setMuWater(Number(e.target.value))}
+                        max={7}
+                        step={1}
+                        value={delayDays}
+                        onChange={(e) => {
+                          setActivePresetId("custom");
+                          setDelayDays(Number(e.target.value));
+                        }}
                         className="w-full h-7 accent-[#1B5E20] cursor-pointer"
                       />
                     </div>
@@ -745,13 +649,13 @@ export function AgriTwinScreen({
                           value={cropOverride}
                           onChange={setCropOverride}
                           language={language}
-                          ariaLabel="Select crop in Advanced Controls"
+                          ariaLabel="Select crop in My Field Settings"
                         />
                       </div>
                     </div>
 
                     <label className="flex items-center gap-2 font-semibold text-gray-800">
-                      <span>Horizon:</span>
+                      <span>Plan ahead:</span>
                       <select
                         value={horizonDays}
                         onChange={(e) => setHorizonDays(Number(e.target.value))}
@@ -761,18 +665,6 @@ export function AgriTwinScreen({
                         <option value={7}>7 Days</option>
                         <option value={14}>14 Days</option>
                       </select>
-                    </label>
-
-                    <label className="flex items-center gap-2 font-semibold text-gray-800">
-                      <span>Fertilizer N:</span>
-                      <input
-                        type="number"
-                        min={0}
-                        max={120}
-                        value={fertN}
-                        onChange={(e) => setFertN(Number(e.target.value))}
-                        className="w-20 min-h-[44px] text-base bg-[#F7FAF5] border border-emerald-900/15 rounded-xl px-3 py-1.5 font-semibold"
-                      />
                     </label>
                   </div>
                 </div>
@@ -807,19 +699,6 @@ export function AgriTwinScreen({
                       {m}
                     </button>
                   ))}
-                  {viewMode === "expert" && (
-                    <button
-                      type="button"
-                      onClick={() => setShowCrossSection(!showCrossSection)}
-                      className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                        showCrossSection
-                          ? "bg-amber-100 text-amber-900 border border-amber-300"
-                          : "bg-[#F7FAF5] text-gray-700 border border-emerald-900/10"
-                      }`}
-                    >
-                      Soil Layer
-                    </button>
-                  )}
                 </div>
               </div>
 
@@ -828,7 +707,7 @@ export function AgriTwinScreen({
                 selectedZoneId={selectedZoneId}
                 onSelectZone={setSelectedZoneId}
                 heatmapMode={heatmapMode}
-                showSoilCrossSection={showCrossSection}
+                showSoilCrossSection={true}
                 cropOverride={cropOverride}
                 onChangeCrop={setCropOverride}
                 onRunSimulation={() => runAnalysis(farm.zones)}
@@ -870,9 +749,7 @@ export function AgriTwinScreen({
                       </div>
                     </div>
                     <div className="bg-white rounded-xl p-2.5 border border-emerald-900/10">
-                      <div className="text-xs text-gray-600">
-                        {viewMode === "farmer" ? "Chance of crop stress" : "Stress Index"}
-                      </div>
+                      <div className="text-xs text-gray-600">Chance of crop stress</div>
                       <div
                         className={`text-lg font-extrabold ${
                           selectedZone.stress_index > 0.5 ? "text-red-600" : "text-gray-900"
@@ -883,18 +760,14 @@ export function AgriTwinScreen({
                       <div className="text-[10px] font-semibold text-gray-500">MODEL ESTIMATE</div>
                     </div>
                     <div className="bg-white rounded-xl p-2.5 border border-emerald-900/10">
-                      <div className="text-xs text-gray-600">
-                        {viewMode === "farmer" ? "Forecast (3 days)" : "3d Hybrid Forecast"}
-                      </div>
+                      <div className="text-xs text-gray-600">Forecast (3 days)</div>
                       <div className="text-lg font-extrabold text-gray-900">
                         {selectedPrediction ? `${formatNumEnIn(selectedPrediction.hybrid_moisture * 100, 1)}%` : "—"}
                       </div>
                       <div className="text-[10px] font-semibold text-amber-700">SIMULATED ESTIMATE</div>
                     </div>
                     <div className="bg-white rounded-xl p-2.5 border border-emerald-900/10">
-                      <div className="text-xs text-gray-600">
-                        {viewMode === "farmer" ? "Likely range" : "90% Conformal PI"}
-                      </div>
+                      <div className="text-xs text-gray-600">Likely range</div>
                       <div className="text-base font-extrabold text-gray-900">
                         {selectedPrediction
                           ? `${formatNumEnIn(selectedPrediction.interval_lower * 100, 1)}–${formatNumEnIn(
@@ -975,177 +848,78 @@ export function AgriTwinScreen({
               )}
             </section>
 
-            {/* 4. STRATEGY LIST (FARMER CARDS VS EXPERT STICKY TABLE) */}
+            {/* 4. FARMER IRRIGATION OPTIONS (CARDS ONLY) */}
             {optResult && (
               <section className="bg-white rounded-2xl border border-emerald-900/10 p-4 shadow-xs space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-base font-bold text-gray-900">
-                      {viewMode === "farmer" ? "Irrigation Options" : "Strategy Comparison Table"}
-                    </h2>
+                    <h2 className="text-base font-bold text-gray-900">Irrigation Options</h2>
                     <p className="text-xs text-gray-600">
                       Budget limit: {formatNumEnIn(waterBudget, 0)} mm • Tap any option to inspect its chart
                     </p>
                   </div>
-                  {viewMode === "farmer" && (
-                    <button
-                      type="button"
-                      onClick={() => setCompareOpen(!compareOpen)}
-                      className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#F7FAF5] border border-emerald-900/10 text-xs font-bold text-[#1B5E20] cursor-pointer"
-                    >
-                      {compareOpen ? "Card View" : "Compare All"}
-                    </button>
-                  )}
                 </div>
 
-                {viewMode === "farmer" && !compareOpen ? (
-                  <div className="space-y-2.5" data-testid="farmer-strategy-cards">
-                    {optResult.candidates.map((c, idx) => {
-                      const isOver = Boolean(c.over_budget || c.water_used_mm > waterBudget + 0.5);
-                      const isSelected = activeStrategy?.name === c.name;
-                      return (
-                        <button
-                          key={c.name}
-                          type="button"
-                          onClick={() => setSelectedStrategyName(c.name)}
-                          className={`w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer space-y-2 ${
-                            isSelected
-                              ? "bg-emerald-50/80 border-[#1B5E20] ring-1 ring-[#1B5E20]"
-                              : isOver
-                              ? "bg-rose-50/40 border-rose-200 text-gray-700"
-                              : "bg-[#F7FAF5] border-emerald-900/10 hover:bg-emerald-50/40"
-                          }`}
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="font-bold text-sm text-gray-900 flex items-center gap-1.5">
-                              {idx === 0 && !isOver && <span className="text-[#1B5E20]">★ Best:</span>}
-                              <span>{c.name}</span>
-                            </span>
-                            <div className="flex items-center gap-1.5">
-                              {isOver && (
-                                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">
-                                  Over budget
-                                </span>
-                              )}
-                              {isSelected && (
-                                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#1B5E20] text-white">
-                                  Selected
-                                </span>
-                              )}
+                <div className="space-y-2.5" data-testid="farmer-strategy-cards">
+                  {optResult.candidates.map((c, idx) => {
+                    const isOver = Boolean(c.over_budget || c.water_used_mm > waterBudget + 0.5);
+                    const isSelected = activeStrategy?.name === c.name;
+                    return (
+                      <button
+                        key={c.name}
+                        type="button"
+                        onClick={() => setSelectedStrategyName(c.name)}
+                        className={`w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer space-y-2 ${
+                          isSelected
+                            ? "bg-emerald-50/80 border-[#1B5E20] ring-1 ring-[#1B5E20]"
+                            : isOver
+                            ? "bg-rose-50/40 border-rose-200 text-gray-700"
+                            : "bg-[#F7FAF5] border-emerald-900/10 hover:bg-emerald-50/40"
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-bold text-sm text-gray-900 flex items-center gap-1.5">
+                            {idx === 0 && !isOver && <span className="text-[#1B5E20]">★ Best:</span>}
+                            <span>{c.name}</span>
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            {isOver && (
+                              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">
+                                Over budget
+                              </span>
+                            )}
+                            {isSelected && (
+                              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#1B5E20] text-white">
+                                Selected
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2 text-xs">
+                          <div>
+                            <div className="text-gray-500">Water used</div>
+                            <div className="font-bold text-gray-900 text-sm">
+                              {formatNumEnIn(c.water_used_mm, 1)} mm
                             </div>
                           </div>
-
-                          <div className="grid grid-cols-3 gap-2 text-xs">
-                            <div>
-                              <div className="text-gray-500">Water used</div>
-                              <div className="font-bold text-gray-900 text-sm">
-                                {formatNumEnIn(c.water_used_mm, 1)} mm
-                              </div>
-                            </div>
-                            <div>
-                              <div className="text-gray-500">Typical loss</div>
-                              <div className="font-bold text-gray-900 text-sm">
-                                {formatInrEnIn(c.expected_loss_inr_ha)}/ha
-                              </div>
-                            </div>
-                            <div>
-                              <div className="text-gray-500">Bad-year loss (1 in 10)</div>
-                              <div className="font-bold text-rose-700 text-sm">
-                                {formatInrEnIn(c.cvar_loss_inr_ha)}/ha
-                              </div>
+                          <div>
+                            <div className="text-gray-500">Typical loss</div>
+                            <div className="font-bold text-gray-900 text-sm">
+                              {formatInrEnIn(c.expected_loss_inr_ha)}/ha
                             </div>
                           </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs text-gray-500">
-                      <span>Swipe horizontally to see all columns →</span>
-                      {viewMode === "expert" && (
-                        <button
-                          type="button"
-                          onClick={() => setFormulaTooltipOpen(!formulaTooltipOpen)}
-                          className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[#F7FAF5] border border-emerald-900/10 text-[#1B5E20] font-semibold inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <Info size={14} /> Formulas
-                        </button>
-                      )}
-                    </div>
-
-                    {formulaTooltipOpen && viewMode === "expert" && (
-                      <div className="bg-[#F7FAF5] p-3 rounded-xl border border-emerald-900/10 text-xs text-gray-800 space-y-1 font-mono">
-                        <div>• Water Balance: θ[t+1] = θ[t] + (P + I - Kc·ET0 - D - R) / Zr</div>
-                        <div>• CVaR_α(L) = min_t &#123; t + (1/(1-α)) · E[(L - t)+] &#125;</div>
-                        <div>• Objective = E[L] + λ·CVaR_α(L) + μ·WaterUsed (subject to Water ≤ Budget)</div>
-                      </div>
-                    )}
-
-                    <div className="overflow-x-auto border border-emerald-900/10 rounded-xl">
-                      <table className="w-full text-left text-xs border-collapse">
-                        <thead>
-                          <tr className="border-b border-emerald-900/10 bg-[#F7FAF5] text-gray-600 uppercase">
-                            <th className="py-2.5 px-3 sticky left-0 bg-[#F7FAF5] z-10 min-w-[160px]">Strategy</th>
-                            <th className="py-2.5 px-2.5 whitespace-nowrap">E[Loss]</th>
-                            <th className="py-2.5 px-2.5 whitespace-nowrap">90% Interval</th>
-                            <th className="py-2.5 px-2.5 whitespace-nowrap">CVaR@{Math.round(alpha * 100)}%</th>
-                            <th className="py-2.5 px-2.5 whitespace-nowrap">Water</th>
-                            <th className="py-2.5 px-2.5 whitespace-nowrap">Objective</th>
-                            <th className="py-2.5 px-2.5 whitespace-nowrap">Fail %</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {optResult.candidates.map((c, idx) => {
-                            const isOver = Boolean(c.over_budget || c.water_used_mm > waterBudget + 0.5);
-                            const isSelected = activeStrategy?.name === c.name;
-                            return (
-                              <tr
-                                key={c.name}
-                                onClick={() => setSelectedStrategyName(c.name)}
-                                className={`border-b border-gray-100 cursor-pointer transition-colors ${
-                                  isSelected
-                                    ? "bg-emerald-50 font-semibold"
-                                    : isOver
-                                    ? "bg-rose-50/40 text-gray-500"
-                                    : "hover:bg-gray-50"
-                                }`}
-                              >
-                                <td
-                                  className={`py-2.5 px-3 sticky left-0 z-10 ${
-                                    isSelected ? "bg-emerald-50" : "bg-white"
-                                  } text-gray-900`}
-                                >
-                                  <div className="flex flex-wrap items-center gap-1">
-                                    {idx === 0 && !isOver && <span className="text-[#1B5E20]">★</span>}
-                                    <span>{c.name}</span>
-                                    {isOver && (
-                                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">
-                                        Over budget
-                                      </span>
-                                    )}
-                                  </div>
-                                </td>
-                                <td className="py-2.5 px-2.5 whitespace-nowrap">{formatInrEnIn(c.expected_loss_inr_ha)}</td>
-                                <td className="py-2.5 px-2.5 whitespace-nowrap text-gray-600">
-                                  {formatInrEnIn(c.interval_90_lower)}–{formatInrEnIn(c.interval_90_upper)}
-                                </td>
-                                <td className="py-2.5 px-2.5 whitespace-nowrap text-rose-700 font-semibold">
-                                  {formatInrEnIn(c.cvar_loss_inr_ha)}
-                                </td>
-                                <td className="py-2.5 px-2.5 whitespace-nowrap">{formatNumEnIn(c.water_used_mm, 1)} mm</td>
-                                <td className="py-2.5 px-2.5 whitespace-nowrap">{formatNumEnIn(c.objective_score, 0)}</td>
-                                <td className="py-2.5 px-2.5 whitespace-nowrap">
-                                  {formatNumEnIn(c.crop_failure_prob * 100, 1)}%
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                )}
+                          <div>
+                            <div className="text-gray-500">Bad-year loss (1 in 10)</div>
+                            <div className="font-bold text-rose-700 text-sm">
+                              {formatInrEnIn(c.cvar_loss_inr_ha)}/ha
+                            </div>
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               </section>
             )}
 
@@ -1172,8 +946,7 @@ export function AgriTwinScreen({
                       Median: {formatInrEnIn(medianVal)}
                     </span>
                     <span className="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">
-                      {viewMode === "farmer" ? "Bad year (1 in 10)" : `CVaR@${Math.round(alpha * 100)}%`}:{" "}
-                      {formatInrEnIn(badYearVal)} ± {formatInrEnIn(activeStrategy.cvar_se ?? 0)}
+                      Bad year (1 in 10): {formatInrEnIn(badYearVal)} ± {formatInrEnIn(activeStrategy.cvar_se ?? 0)}
                     </span>
                   </div>
                 </div>
@@ -1222,17 +995,6 @@ export function AgriTwinScreen({
                   </ResponsiveContainer>
                 </div>
 
-                {viewMode === "expert" && predictions && (
-                  <div className="text-xs text-gray-600 flex flex-wrap justify-between border-t border-gray-100 pt-2 gap-2">
-                    <span>
-                      SIMULATED Physics RMSE: <strong>{predictions.model_metrics.physics_rmse}</strong> vs. SIMULATED Hybrid ML RMSE:{" "}
-                      <strong className="text-[#1B5E20]">{predictions.model_metrics.hybrid_rmse}</strong>
-                    </span>
-                    <span>
-                      SIMULATED MAPIE Coverage: <strong>{formatNumEnIn(predictions.model_metrics.empirical_coverage * 100, 1)}%</strong>
-                    </span>
-                  </div>
-                )}
               </section>
             )}
 

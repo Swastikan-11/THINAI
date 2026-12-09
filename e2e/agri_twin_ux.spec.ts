@@ -11,16 +11,16 @@ test.describe("Agri Twin Phase 2 Farmer-First UX (360x800)", () => {
     await page.waitForTimeout(800);
 
     // Navigate to Digital Twin
-    await page.getByRole("button", { name: /Digital Twin/i }).click();
+    await page.getByRole("button", { name: /Digital Twin/i }).first().click();
 
     // 1. Answer Card at top
     const answerSection = page.getByRole("region", { name: "Recommended farm action" });
     await expect(answerSection).toBeVisible({ timeout: 10000 });
     await expect(answerSection).toContainText(/Confidence:/i);
 
-    // Expand "Why?"
-    await page.getByRole("button", { name: /Why\?/i }).click();
-    await expect(answerSection).toContainText(/Bad-year loss \(1 year in 10\)/i);
+    // Expand "Why this plan?"
+    await page.getByRole("button", { name: /Why this plan\?/i }).click();
+    await expect(answerSection).toContainText(/bad-year tail loss/i);
 
     // 2. Scenario Preset test ("Irrigate 2 days late")
     await page.getByRole("button", { name: "Irrigate 2 days late" }).click();
@@ -35,28 +35,19 @@ test.describe("Agri Twin Phase 2 Farmer-First UX (360x800)", () => {
     await expect(page.getByText(/Loss Distribution:/i)).toBeVisible();
     await expect(page.getByText(/Across 1,000 simulated weather scenarios/i)).toBeVisible();
 
+    // 5. Verify Expert view is completely removed
+    await expect(page.getByRole("button", { name: /Expert view/i })).toHaveCount(0);
+
     // Capture Farmer View screenshot
     await page.screenshot({
       path: "docs/agri_twin/screenshots/after_phase2_farmer_360x800.png",
       fullPage: true,
     });
 
-    // 5. Run axe-core on Farmer View
+    // 6. Run axe-core on Farmer View
     const axeFarmer = await new AxeBuilder({ page })
       .disableRules(["color-contrast"]) // high-contrast palette verified; check structural/ARIA rules
       .analyze();
     expect(axeFarmer.violations).toEqual([]);
-
-    // 6. Switch to Expert View and verify sticky table + formulas
-    await page.getByRole("button", { name: "Expert view" }).click();
-    await expect(page.getByText("Strategy Comparison Table")).toBeVisible();
-    await expect(page.getByRole("button", { name: /Formulas/i })).toBeVisible();
-    await page.getByRole("button", { name: /Formulas/i }).click();
-    await expect(page.getByText(/CVaR_α\(L\)/).first()).toBeVisible();
-
-    await page.screenshot({
-      path: "docs/agri_twin/screenshots/after_phase2_expert_360x800.png",
-      fullPage: true,
-    });
   });
 });
