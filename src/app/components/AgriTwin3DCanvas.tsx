@@ -12,11 +12,11 @@ import {
   Play,
   Pause,
   RotateCcw,
-  Sprout,
   CloudRain,
 } from "lucide-react";
 import { ZoneState, ZoneSimulationSummary } from "../../services/agriTwinService";
-import { AGRI_TWIN_CROPS } from "../../services/agriTwinMcEngine";
+import { resolveCropEntry } from "../../services/cropCatalog";
+import { CropSelectorDropdown } from "./CropSelectorDropdown";
 
 export type HeatmapMode = "moisture" | "stress" | "nitrogen";
 
@@ -146,16 +146,9 @@ function CropCanopy({
   seedOffset: number;
 }) {
   const groupRef = useRef<THREE.Group>(null);
-  const lower = cropName.toLowerCase();
-  const isPaddy = lower.includes("paddy") || lower.includes("rice");
-  const isTomato = lower.includes("tomato");
-  const isMaize = lower.includes("maize") || lower.includes("corn");
-  const isSugarcane = lower.includes("sugarcane");
-  const isBanana = lower.includes("banana");
-  const isChilli = lower.includes("chilli");
-  const isMillet = lower.includes("millet") || lower.includes("ragi");
-  const isGroundnut = lower.includes("groundnut") || lower.includes("peanut");
-  const isTurmeric = lower.includes("turmeric");
+  const entry = resolveCropEntry(cropName);
+  const form = entry.growth_form;
+  const accent = entry.accent_color;
 
   const healthyGreen = stressIndex > 0.6 ? "#ca8a04" : stressIndex > 0.3 ? "#65a30d" : "#15803d";
   const tipColor = stressIndex > 0.5 ? "#eab308" : "#4ade80";
@@ -163,12 +156,11 @@ function CropCanopy({
   useFrame(({ clock }) => {
     if (!groupRef.current) return;
     const t = clock.getElapsedTime();
-    groupRef.current.rotation.z = Math.sin(t * 1.6 + seedOffset) * 0.035;
-    groupRef.current.rotation.x = Math.cos(t * 1.2 + seedOffset) * 0.02;
+    groupRef.current.rotation.z = Math.sin(t * 1.6 + seedOffset) * 0.032;
+    groupRef.current.rotation.x = Math.cos(t * 1.2 + seedOffset) * 0.018;
   });
 
-  if (isPaddy) {
-    // 3x3 paddy tiller hills with angled leaf blades & panicle tips
+  if (form === "paddy") {
     return (
       <group ref={groupRef}>
         {[-0.27, 0, 0.27].map((dx, i) =>
@@ -193,8 +185,141 @@ function CropCanopy({
     );
   }
 
-  if (isTomato) {
-    // Raised rows with bushy tomato plants, wooden stakes & fruit accents
+  if (form === "tree_orchard") {
+    return (
+      <group ref={groupRef}>
+        {[-0.22, 0.22].map((dx, i) =>
+          [-0.22, 0.22].map((dz, j) => (
+            <group key={`${i}-${j}`} position={[dx, 0.08, dz]}>
+              <mesh position={[0, 0.13, 0]} castShadow>
+                <cylinderGeometry args={[0.024, 0.034, 0.26, 6]} />
+                <meshStandardMaterial color="#5c4033" roughness={0.9} />
+              </mesh>
+              <mesh position={[0, 0.28, 0]} castShadow>
+                <dodecahedronGeometry args={[0.13, 0]} />
+                <meshStandardMaterial color={healthyGreen} roughness={0.75} />
+              </mesh>
+              <mesh position={[0.06, 0.25, 0.06]}>
+                <sphereGeometry args={[0.026, 7, 7]} />
+                <meshStandardMaterial color={accent} roughness={0.4} />
+              </mesh>
+              <mesh position={[-0.05, 0.27, -0.04]}>
+                <sphereGeometry args={[0.022, 7, 7]} />
+                <meshStandardMaterial color={accent} roughness={0.4} />
+              </mesh>
+            </group>
+          ))
+        )}
+      </group>
+    );
+  }
+
+  if (form === "tall_stalk") {
+    const stalkH = 0.32 + moistureRatio * 0.14;
+    return (
+      <group ref={groupRef}>
+        {[-0.24, 0.24].map((dz, j) =>
+          [-0.26, 0, 0.26].map((dx, i) => (
+            <group key={`${i}-${j}`} position={[dx, 0.08, dz]}>
+              <mesh position={[0, stalkH / 2, 0]}>
+                <cylinderGeometry args={[0.018, 0.025, stalkH, 6]} />
+                <meshStandardMaterial color={healthyGreen} roughness={0.7} />
+              </mesh>
+              <mesh position={[0.05, stalkH * 0.65, 0]} rotation={[0, 0, -0.7]}>
+                <boxGeometry args={[0.02, 0.16, 0.045]} />
+                <meshStandardMaterial color={tipColor} roughness={0.65} />
+              </mesh>
+              <mesh position={[-0.05, stalkH * 0.5, 0]} rotation={[0, 0, 0.7]}>
+                <boxGeometry args={[0.02, 0.15, 0.045]} />
+                <meshStandardMaterial color={healthyGreen} roughness={0.65} />
+              </mesh>
+              <mesh position={[0, stalkH + 0.03, 0]}>
+                <coneGeometry args={[0.022, 0.065, 5]} />
+                <meshStandardMaterial color={accent} roughness={0.55} />
+              </mesh>
+            </group>
+          ))
+        )}
+      </group>
+    );
+  }
+
+  if (form === "vine_creeper") {
+    return (
+      <group ref={groupRef}>
+        {[-0.22, 0.22].map((dz, j) => (
+          <group key={j} position={[0, 0.09, dz]}>
+            <mesh position={[0, 0.025, 0]} rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.015, 0.015, 0.78, 5]} />
+              <meshStandardMaterial color={healthyGreen} roughness={0.8} />
+            </mesh>
+            {[-0.25, 0, 0.25].map((dx, i) => (
+              <group key={i} position={[dx, 0.04, 0]}>
+                <mesh position={[0, 0.025, 0]}>
+                  <boxGeometry args={[0.16, 0.035, 0.14]} />
+                  <meshStandardMaterial color={healthyGreen} roughness={0.75} />
+                </mesh>
+                <mesh position={[0.04, 0.04, 0.04]}>
+                  <sphereGeometry args={[0.032, 8, 8]} />
+                  <meshStandardMaterial color={accent} roughness={0.45} />
+                </mesh>
+              </group>
+            ))}
+          </group>
+        ))}
+      </group>
+    );
+  }
+
+  if (form === "root_tuber") {
+    return (
+      <group ref={groupRef}>
+        {[-0.22, 0.22].map((dz, j) => (
+          <group key={j} position={[0, 0.09, dz]}>
+            <mesh position={[0, 0.025, 0]}>
+              <boxGeometry args={[0.84, 0.06, 0.22]} />
+              <meshStandardMaterial color="#5c4033" roughness={0.95} />
+            </mesh>
+            {[-0.26, 0, 0.26].map((dx, i) => (
+              <group key={i} position={[dx, 0.08, 0]}>
+                <mesh position={[0, 0.05, 0]}>
+                  <coneGeometry args={[0.06, 0.12, 5]} />
+                  <meshStandardMaterial color={healthyGreen} roughness={0.7} />
+                </mesh>
+                <mesh position={[0.03, 0.01, 0.03]}>
+                  <sphereGeometry args={[0.024, 7, 7]} />
+                  <meshStandardMaterial color={accent} roughness={0.6} />
+                </mesh>
+              </group>
+            ))}
+          </group>
+        ))}
+      </group>
+    );
+  }
+
+  if (form === "flower_clump") {
+    return (
+      <group ref={groupRef}>
+        {[-0.24, 0, 0.24].map((dx, i) =>
+          [-0.24, 0, 0.24].map((dz, j) => (
+            <group key={`${i}-${j}`} position={[dx, 0.08, dz]}>
+              <mesh position={[0, 0.07, 0]}>
+                <cylinderGeometry args={[0.014, 0.018, 0.14, 5]} />
+                <meshStandardMaterial color={healthyGreen} roughness={0.75} />
+              </mesh>
+              <mesh position={[0, 0.15, 0]}>
+                <dodecahedronGeometry args={[0.042, 0]} />
+                <meshStandardMaterial color={accent} roughness={0.45} />
+              </mesh>
+            </group>
+          ))
+        )}
+      </group>
+    );
+  }
+
+  if (form === "row_bush") {
     return (
       <group ref={groupRef}>
         {[-0.22, 0.22].map((dz, j) => (
@@ -206,12 +331,12 @@ function CropCanopy({
             {[-0.26, 0, 0.26].map((dx, i) => (
               <group key={i} position={[dx, 0.11, 0]}>
                 <mesh position={[0, 0.06, 0]}>
-                  <dodecahedronGeometry args={[0.09, 0]} />
+                  <dodecahedronGeometry args={[0.085, 0]} />
                   <meshStandardMaterial color={healthyGreen} roughness={0.75} />
                 </mesh>
                 <mesh position={[0.04, 0.04, 0.06]}>
                   <sphereGeometry args={[0.025, 8, 8]} />
-                  <meshStandardMaterial color={stressIndex > 0.5 ? "#f97316" : "#ef4444"} roughness={0.35} />
+                  <meshStandardMaterial color={accent} roughness={0.35} />
                 </mesh>
               </group>
             ))}
@@ -221,134 +346,7 @@ function CropCanopy({
     );
   }
 
-  if (isMaize) {
-    // Tall maize stalks with arching broad leaves & golden tassels
-    const stalkH = 0.3 + moistureRatio * 0.12;
-    return (
-      <group ref={groupRef}>
-        {[-0.24, 0.24].map((dz, j) =>
-          [-0.26, 0, 0.26].map((dx, i) => (
-            <group key={`${i}-${j}`} position={[dx, 0.08, dz]}>
-              <mesh position={[0, stalkH / 2, 0]}>
-                <cylinderGeometry args={[0.018, 0.026, stalkH, 6]} />
-                <meshStandardMaterial color={healthyGreen} roughness={0.7} />
-              </mesh>
-              <mesh position={[0.05, stalkH * 0.65, 0]} rotation={[0, 0, -0.7]}>
-                <boxGeometry args={[0.02, 0.16, 0.05]} />
-                <meshStandardMaterial color={tipColor} roughness={0.65} />
-              </mesh>
-              <mesh position={[-0.05, stalkH * 0.5, 0]} rotation={[0, 0, 0.7]}>
-                <boxGeometry args={[0.02, 0.15, 0.05]} />
-                <meshStandardMaterial color={healthyGreen} roughness={0.65} />
-              </mesh>
-              <mesh position={[0, stalkH + 0.03, 0]}>
-                <coneGeometry args={[0.022, 0.06, 5]} />
-                <meshStandardMaterial color="#facc15" roughness={0.55} />
-              </mesh>
-            </group>
-          ))
-        )}
-      </group>
-    );
-  }
-
-  if (isSugarcane) {
-    const caneH = 0.42 + moistureRatio * 0.14;
-    return (
-      <group ref={groupRef}>
-        {[-0.25, 0.25].map((dz, j) =>
-          [-0.25, 0, 0.25].map((dx, i) => (
-            <group key={`${i}-${j}`} position={[dx, 0.08, dz]}>
-              <mesh position={[0, caneH / 2, 0]}>
-                <cylinderGeometry args={[0.022, 0.028, caneH, 6]} />
-                <meshStandardMaterial color={stressIndex > 0.5 ? "#a16207" : "#4d7c0f"} roughness={0.65} />
-              </mesh>
-              <mesh position={[0.06, caneH * 0.8, 0]} rotation={[0, 0, -0.65]}>
-                <boxGeometry args={[0.018, 0.18, 0.04]} />
-                <meshStandardMaterial color={tipColor} roughness={0.6} />
-              </mesh>
-              <mesh position={[-0.06, caneH * 0.72, 0]} rotation={[0, 0, 0.65]}>
-                <boxGeometry args={[0.018, 0.18, 0.04]} />
-                <meshStandardMaterial color={healthyGreen} roughness={0.6} />
-              </mesh>
-            </group>
-          ))
-        )}
-      </group>
-    );
-  }
-
-  if (isBanana) {
-    return (
-      <group ref={groupRef}>
-        {[-0.22, 0.22].map((dx, i) =>
-          [-0.22, 0.22].map((dz, j) => (
-            <group key={`${i}-${j}`} position={[dx, 0.09, dz]}>
-              <mesh position={[0, 0.16, 0]}>
-                <cylinderGeometry args={[0.035, 0.048, 0.32, 7]} />
-                <meshStandardMaterial color="#3f6212" roughness={0.75} />
-              </mesh>
-              {[0, 1.57, 3.14, 4.71].map((ang, k) => (
-                <mesh
-                  key={k}
-                  position={[Math.cos(ang) * 0.11, 0.31, Math.sin(ang) * 0.11]}
-                  rotation={[Math.sin(ang) * 0.55, 0, -Math.cos(ang) * 0.55]}
-                >
-                  <boxGeometry args={[0.22, 0.015, 0.08]} />
-                  <meshStandardMaterial color={healthyGreen} roughness={0.65} />
-                </mesh>
-              ))}
-            </group>
-          ))
-        )}
-      </group>
-    );
-  }
-
-  if (isMillet) {
-    return (
-      <group ref={groupRef}>
-        {[-0.26, 0, 0.26].map((dx, i) =>
-          [-0.26, 0, 0.26].map((dz, j) => (
-            <group key={`${i}-${j}`} position={[dx, 0.08, dz]}>
-              <mesh position={[0, 0.14, 0]}>
-                <cylinderGeometry args={[0.012, 0.018, 0.28, 5]} />
-                <meshStandardMaterial color={healthyGreen} roughness={0.7} />
-              </mesh>
-              <mesh position={[0.015, 0.28, 0]} rotation={[0.1, 0, -0.2]}>
-                <sphereGeometry args={[0.025, 6, 6]} />
-                <meshStandardMaterial color="#a16207" roughness={0.8} />
-              </mesh>
-            </group>
-          ))
-        )}
-      </group>
-    );
-  }
-
-  if (isChilli || isGroundnut || isTurmeric) {
-    const accentColor = isChilli ? "#dc2626" : isTurmeric ? "#eab308" : "#d97706";
-    return (
-      <group ref={groupRef}>
-        {[-0.22, 0.22].map((dz, j) =>
-          [-0.25, 0, 0.25].map((dx, i) => (
-            <group key={`${i}-${j}`} position={[dx, 0.09, dz]}>
-              <mesh position={[0, 0.06, 0]}>
-                <dodecahedronGeometry args={[0.075, 0]} />
-                <meshStandardMaterial color={healthyGreen} roughness={0.75} />
-              </mesh>
-              <mesh position={[0.03, 0.06, 0.04]}>
-                <coneGeometry args={[0.014, 0.04, 5]} />
-                <meshStandardMaterial color={accentColor} roughness={0.45} />
-              </mesh>
-            </group>
-          ))
-        )}
-      </group>
-    );
-  }
-
-  // Cotton: woody shrubs with white boll clusters
+  // shrub_boll (Cotton, Coffee, Tea, Tobacco, etc.)
   return (
     <group ref={groupRef}>
       {[-0.22, 0.22].map((dz, j) =>
@@ -359,12 +357,12 @@ function CropCanopy({
               <meshStandardMaterial color={healthyGreen} roughness={0.78} />
             </mesh>
             <mesh position={[0.04, 0.11, 0.04]}>
-              <sphereGeometry args={[0.026, 7, 7]} />
-              <meshStandardMaterial color="#f8fafc" roughness={0.9} />
+              <sphereGeometry args={[0.025, 7, 7]} />
+              <meshStandardMaterial color={accent} roughness={0.7} />
             </mesh>
             <mesh position={[-0.04, 0.09, -0.03]}>
-              <sphereGeometry args={[0.022, 7, 7]} />
-              <meshStandardMaterial color="#f8fafc" roughness={0.9} />
+              <sphereGeometry args={[0.021, 7, 7]} />
+              <meshStandardMaterial color={accent} roughness={0.7} />
             </mesh>
           </group>
         ))
@@ -708,21 +706,13 @@ export function AgriTwin3DCanvas({
         {/* Direct Crop Switcher & Run Simulation */}
         <div className="flex flex-wrap items-center gap-2">
           {onChangeCrop && (
-            <label className="inline-flex items-center gap-1.5 bg-[#F7FAF5] border border-emerald-900/15 rounded-xl px-2.5 py-1 text-xs font-semibold text-gray-800">
-              <Sprout size={14} className="text-[#1B5E20]" />
-              <select
-                aria-label="Switch 3D crop"
+            <div className="min-w-[190px]">
+              <CropSelectorDropdown
                 value={cropOverride || "Paddy (Rice)"}
-                onChange={(e) => onChangeCrop(e.target.value)}
-                className="min-h-[36px] bg-transparent font-bold text-[#1B5E20] focus:outline-none cursor-pointer"
-              >
-                {AGRI_TWIN_CROPS.map((cropName) => (
-                  <option key={cropName} value={cropName}>
-                    {cropName}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={onChangeCrop}
+                ariaLabel="Switch 3D crop"
+              />
+            </div>
           )}
           {onRunSimulation && (
             <button

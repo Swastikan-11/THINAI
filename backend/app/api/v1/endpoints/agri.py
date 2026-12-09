@@ -4,7 +4,7 @@ from typing import Dict, Any, List
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.core.agri_params import get_soil_params, get_crop_stage_params, compute_theta_crit
+from app.core.agri_params import get_soil_params, get_crop_stage_params, compute_theta_crit, UNIFIED_CROP_CATALOG
 from app.core.security import get_current_user_claims
 from app.db.session import get_db
 from app.models.agri_twin import (
@@ -388,3 +388,9 @@ def optimize_interventions(
     db.commit()
 
     return OptimizeResponse(farm_id=farm_id, **res)
+
+
+@router.get("/crops")
+def list_unified_crops():
+    """Return the unified THINAI crop catalog (68 crops with FAO-56 Kc, Zr, MAD, and 3D metadata)."""
+    return {"count": len(UNIFIED_CROP_CATALOG), "crops": UNIFIED_CROP_CATALOG}

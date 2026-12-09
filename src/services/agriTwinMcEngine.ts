@@ -4,6 +4,10 @@
  * synchronous fallback (tests / non-Worker environments).
  */
 
+import { AGRI_TWIN_CROPS, CROP_HYDRAULIC_CFG, resolveCropEntry } from "./cropCatalog";
+
+export { AGRI_TWIN_CROPS, CROP_HYDRAULIC_CFG };
+
 export interface McZoneInput {
   zone_id: string;
   name: string;
@@ -54,21 +58,6 @@ export const SOIL_CFG: Record<
   Alluvial: { wp: 0.14, fc: 0.30, drain: 0.32, runoffThresh: 30, puddledPercMm: 4.5 },
   "Black Cotton": { wp: 0.22, fc: 0.42, drain: 0.18, runoffThresh: 20, puddledPercMm: 1.8 },
 };
-
-export const CROP_HYDRAULIC_CFG: Record<string, { kc: number; zrMm: number }> = {
-  "Paddy (Rice)": { kc: 1.15, zrMm: 250 },
-  Tomato: { kc: 1.15, zrMm: 450 },
-  "Maize (Corn)": { kc: 1.1, zrMm: 550 },
-  Cotton: { kc: 1.05, zrMm: 700 },
-  Sugarcane: { kc: 1.25, zrMm: 900 },
-  "Groundnut (Peanut)": { kc: 1.05, zrMm: 500 },
-  Banana: { kc: 1.1, zrMm: 500 },
-  Chilli: { kc: 1.05, zrMm: 400 },
-  Turmeric: { kc: 1.1, zrMm: 350 },
-  "Finger Millet (Ragi)": { kc: 1.0, zrMm: 450 },
-};
-
-export const AGRI_TWIN_CROPS = Object.keys(CROP_HYDRAULIC_CFG);
 
 export const PADDY_PONDING = {
   maxBundHeightMm: 100,
@@ -185,9 +174,9 @@ export function stepLocalWaterBalance(
   }
 
   const s = SOIL_CFG[soilType] || SOIL_CFG["Clay Loam"];
-  const cropCfg = CROP_HYDRAULIC_CFG[crop] || { kc: 1.15, zrMm: 250 };
+  const cropCfg = resolveCropEntry(crop);
   const kc = cropCfg.kc;
-  const zr = cropCfg.zrMm;
+  const zr = cropCfg.zr_mm;
   const etC = kc * Math.max(0, et0Mm);
   const runoff = Math.max(0, precipMm - s.runoffThresh) * 0.45;
   let tentative = thetaT + (precipMm + irrigMm - etC - runoff) / zr;

@@ -4,7 +4,9 @@ All thresholds (wilting point, field capacity, critical moisture, Kc, Zr)
 are parameterized here rather than hardcoded in simulation logic.
 """
 
-from typing import Dict, Any
+import json
+from pathlib import Path
+from typing import Dict, Any, List
 
 SOIL_PARAMETERS: Dict[str, Dict[str, float]] = {
     "Clay Loam": {
@@ -48,129 +50,68 @@ PADDY_PONDING_DEFAULTS: Dict[str, float] = {
     "root_zone_depletion_max_mm": -250.0,
 }
 
-CROP_PARAMETERS: Dict[str, Dict[str, Any]] = {
-    "Paddy (Rice)": {
-        "stages": {
+_CATALOG_PATH = Path(__file__).resolve().parent / "unified_crop_catalog.json"
+
+
+def load_unified_crop_catalog() -> List[Dict[str, Any]]:
+    with _CATALOG_PATH.open("r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+UNIFIED_CROP_CATALOG: List[Dict[str, Any]] = load_unified_crop_catalog()
+CROP_PARAMETERS: Dict[str, Dict[str, Any]] = {}
+_CROP_ALIAS_MAP: Dict[str, str] = {}
+
+for _item in UNIFIED_CROP_CATALOG:
+    _name = _item["name"]
+    _kc_mid = float(_item["kc"])
+    _zr_max = float(_item["zr_mm"])
+    _mad = float(_item["mad"])
+
+    if _name == "Paddy (Rice)":
+        _stages = {
             "Seedling": {"kc": 1.05, "zr_mm": 150.0, "mad": 0.25},
             "Tillering Stage": {"kc": 1.15, "zr_mm": 250.0, "mad": 0.30},
             "Panicle Initiation": {"kc": 1.20, "zr_mm": 300.0, "mad": 0.25},
             "Flowering": {"kc": 1.20, "zr_mm": 300.0, "mad": 0.20},
             "Maturity": {"kc": 0.90, "zr_mm": 300.0, "mad": 0.40},
-        },
-        "default_stage": "Tillering Stage",
-        "max_revenue_inr_per_ha": 95000.0,
-        "yield_stress_penalty": 0.85,
-        "water_cost_inr_per_mm_ha": 18.0,
-    },
-    "Tomato": {
-        "stages": {
-            "Initial": {"kc": 0.60, "zr_mm": 250.0, "mad": 0.40},
-            "Vegetative": {"kc": 0.85, "zr_mm": 400.0, "mad": 0.40},
-            "Flowering": {"kc": 1.15, "zr_mm": 500.0, "mad": 0.35},
-            "Maturity": {"kc": 0.80, "zr_mm": 500.0, "mad": 0.45},
-        },
-        "default_stage": "Flowering",
-        "max_revenue_inr_per_ha": 140000.0,
-        "yield_stress_penalty": 0.95,
-        "water_cost_inr_per_mm_ha": 22.0,
-    },
-    "Maize (Corn)": {
-        "stages": {
-            "Initial": {"kc": 0.50, "zr_mm": 250.0, "mad": 0.50},
-            "Vegetative": {"kc": 0.90, "zr_mm": 500.0, "mad": 0.50},
-            "Flowering": {"kc": 1.20, "zr_mm": 700.0, "mad": 0.45},
-            "Maturity": {"kc": 0.60, "zr_mm": 700.0, "mad": 0.55},
-        },
-        "default_stage": "Vegetative",
-        "max_revenue_inr_per_ha": 78000.0,
-        "yield_stress_penalty": 0.80,
-        "water_cost_inr_per_mm_ha": 16.0,
-    },
-    "Cotton": {
-        "stages": {
-            "Initial": {"kc": 0.45, "zr_mm": 300.0, "mad": 0.55},
-            "Vegetative": {"kc": 0.80, "zr_mm": 600.0, "mad": 0.55},
-            "Flowering": {"kc": 1.15, "zr_mm": 800.0, "mad": 0.50},
-            "Maturity": {"kc": 0.70, "zr_mm": 800.0, "mad": 0.60},
-        },
-        "default_stage": "Vegetative",
-        "max_revenue_inr_per_ha": 88000.0,
-        "yield_stress_penalty": 0.75,
-        "water_cost_inr_per_mm_ha": 15.0,
-    },
-    "Sugarcane": {
-        "stages": {
-            "Initial": {"kc": 0.45, "zr_mm": 350.0, "mad": 0.50},
-            "Vegetative": {"kc": 1.05, "zr_mm": 750.0, "mad": 0.45},
-            "Flowering": {"kc": 1.25, "zr_mm": 900.0, "mad": 0.40},
-            "Maturity": {"kc": 0.75, "zr_mm": 900.0, "mad": 0.55},
-        },
-        "default_stage": "Vegetative",
-        "max_revenue_inr_per_ha": 165000.0,
-        "yield_stress_penalty": 0.85,
-        "water_cost_inr_per_mm_ha": 18.0,
-    },
-    "Groundnut (Peanut)": {
-        "stages": {
-            "Initial": {"kc": 0.45, "zr_mm": 200.0, "mad": 0.45},
-            "Vegetative": {"kc": 0.80, "zr_mm": 400.0, "mad": 0.45},
-            "Flowering": {"kc": 1.05, "zr_mm": 500.0, "mad": 0.40},
-            "Maturity": {"kc": 0.65, "zr_mm": 500.0, "mad": 0.55},
-        },
-        "default_stage": "Flowering",
-        "max_revenue_inr_per_ha": 82000.0,
-        "yield_stress_penalty": 0.80,
-        "water_cost_inr_per_mm_ha": 15.0,
-    },
-    "Banana": {
-        "stages": {
-            "Initial": {"kc": 0.55, "zr_mm": 250.0, "mad": 0.35},
-            "Vegetative": {"kc": 0.95, "zr_mm": 450.0, "mad": 0.35},
-            "Flowering": {"kc": 1.15, "zr_mm": 550.0, "mad": 0.30},
-            "Maturity": {"kc": 1.00, "zr_mm": 550.0, "mad": 0.35},
-        },
-        "default_stage": "Vegetative",
-        "max_revenue_inr_per_ha": 210000.0,
-        "yield_stress_penalty": 0.90,
-        "water_cost_inr_per_mm_ha": 20.0,
-    },
-    "Chilli": {
-        "stages": {
-            "Initial": {"kc": 0.60, "zr_mm": 200.0, "mad": 0.35},
-            "Vegetative": {"kc": 0.85, "zr_mm": 350.0, "mad": 0.35},
-            "Flowering": {"kc": 1.05, "zr_mm": 400.0, "mad": 0.30},
-            "Maturity": {"kc": 0.80, "zr_mm": 400.0, "mad": 0.40},
-        },
-        "default_stage": "Flowering",
-        "max_revenue_inr_per_ha": 135000.0,
-        "yield_stress_penalty": 0.90,
-        "water_cost_inr_per_mm_ha": 18.0,
-    },
-    "Turmeric": {
-        "stages": {
-            "Initial": {"kc": 0.50, "zr_mm": 200.0, "mad": 0.35},
-            "Vegetative": {"kc": 0.95, "zr_mm": 350.0, "mad": 0.35},
-            "Flowering": {"kc": 1.10, "zr_mm": 350.0, "mad": 0.30},
-            "Maturity": {"kc": 0.75, "zr_mm": 350.0, "mad": 0.45},
-        },
-        "default_stage": "Vegetative",
-        "max_revenue_inr_per_ha": 175000.0,
-        "yield_stress_penalty": 0.85,
-        "water_cost_inr_per_mm_ha": 19.0,
-    },
-    "Finger Millet (Ragi)": {
-        "stages": {
-            "Initial": {"kc": 0.40, "zr_mm": 200.0, "mad": 0.55},
-            "Vegetative": {"kc": 0.80, "zr_mm": 400.0, "mad": 0.55},
-            "Flowering": {"kc": 1.00, "zr_mm": 450.0, "mad": 0.50},
-            "Maturity": {"kc": 0.55, "zr_mm": 450.0, "mad": 0.65},
-        },
-        "default_stage": "Vegetative",
-        "max_revenue_inr_per_ha": 58000.0,
-        "yield_stress_penalty": 0.65,
-        "water_cost_inr_per_mm_ha": 12.0,
-    },
-}
+        }
+        _default_stage = "Tillering Stage"
+    else:
+        _stages = {
+            "Initial": {"kc": round(max(0.35, _kc_mid * 0.55), 2), "zr_mm": round(max(150.0, _zr_max * 0.5), 1), "mad": _mad},
+            "Vegetative": {"kc": round(_kc_mid * 0.88, 2), "zr_mm": round(_zr_max * 0.85, 1), "mad": _mad},
+            "Flowering": {"kc": _kc_mid, "zr_mm": _zr_max, "mad": round(max(0.2, _mad - 0.05), 2)},
+            "Maturity": {"kc": round(max(0.45, _kc_mid * 0.72), 2), "zr_mm": _zr_max, "mad": round(min(0.65, _mad + 0.1), 2)},
+        }
+        _default_stage = "Vegetative"
+
+    CROP_PARAMETERS[_name] = {
+        "stages": _stages,
+        "default_stage": _default_stage,
+        "max_revenue_inr_per_ha": float(_item["max_revenue_inr_per_ha"]),
+        "yield_stress_penalty": float(_item["yield_stress_penalty"]),
+        "water_cost_inr_per_mm_ha": float(_item["water_cost_inr_per_mm_ha"]),
+    }
+
+    _CROP_ALIAS_MAP[_name.lower()] = _name
+    _CROP_ALIAS_MAP[_item["id"].lower()] = _name
+    for _alias in _item.get("aliases", []):
+        _CROP_ALIAS_MAP[_alias.lower()] = _name
+
+
+def resolve_crop_name(crop: str) -> str:
+    if not crop:
+        return "Paddy (Rice)"
+    if crop in CROP_PARAMETERS:
+        return crop
+    key = crop.strip().lower()
+    if key in _CROP_ALIAS_MAP:
+        return _CROP_ALIAS_MAP[key]
+    for alias, canonical in _CROP_ALIAS_MAP.items():
+        if alias in key or key in alias:
+            return canonical
+    return "Paddy (Rice)"
 
 
 def get_soil_params(soil_type: str) -> Dict[str, float]:
@@ -178,7 +119,8 @@ def get_soil_params(soil_type: str) -> Dict[str, float]:
 
 
 def get_crop_stage_params(crop: str, stage: str) -> Dict[str, Any]:
-    crop_cfg = CROP_PARAMETERS.get(crop, CROP_PARAMETERS["Paddy (Rice)"])
+    canonical = resolve_crop_name(crop)
+    crop_cfg = CROP_PARAMETERS.get(canonical, CROP_PARAMETERS["Paddy (Rice)"])
     stages = crop_cfg["stages"]
     stage_cfg = stages.get(stage, stages[crop_cfg["default_stage"]])
     return {

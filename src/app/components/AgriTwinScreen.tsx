@@ -52,7 +52,7 @@ import {
 } from "../../services/agriTwinReminders";
 import { getLanguageOption, AppLanguage } from "../../services/i18n";
 import { AgriTwin3DCanvas, HeatmapMode } from "./AgriTwin3DCanvas";
-import { AGRI_TWIN_CROPS } from "../../services/agriTwinMcEngine";
+import { CropSelectorDropdown } from "./CropSelectorDropdown";
 
 export interface AgriTwinScreenProps {
   onBack: () => void;
@@ -738,20 +738,17 @@ export function AgriTwinScreen({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <label className="flex items-center gap-2 font-semibold text-gray-800">
+                    <div className="flex items-center gap-2 font-semibold text-gray-800">
                       <span>Crop:</span>
-                      <select
-                        value={cropOverride}
-                        onChange={(e) => setCropOverride(e.target.value)}
-                        className="min-h-[44px] text-base bg-[#F7FAF5] border border-emerald-900/15 rounded-xl px-3 py-1.5 font-semibold"
-                      >
-                        {AGRI_TWIN_CROPS.map((cropName) => (
-                          <option key={cropName} value={cropName}>
-                            {cropName}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                      <div className="min-w-[200px]">
+                        <CropSelectorDropdown
+                          value={cropOverride}
+                          onChange={setCropOverride}
+                          language={language}
+                          ariaLabel="Select crop in Advanced Controls"
+                        />
+                      </div>
+                    </div>
 
                     <label className="flex items-center gap-2 font-semibold text-gray-800">
                       <span>Horizon:</span>

@@ -100,6 +100,7 @@ import { CropGuideScreen } from "./components/CropGuideScreen";
 import { CropHealthLibrary } from "./components/CropHealthLibrary";
 import { FertilizerCalculatorScreen } from "./components/FertilizerCalculatorScreen";
 import { CropDoctorScreen } from "./components/CropDoctorScreen";
+import { CropSelectorDropdown } from "./components/CropSelectorDropdown";
 import { FieldAccuracyScreen } from "./components/FieldAccuracyScreen";
 import { OfficerDashboardScreen } from "./components/OfficerDashboardScreen";
 import { FarmRecordsScreen } from "./components/FarmRecordsScreen";
@@ -657,108 +658,25 @@ function HomeScreen({
         </div>
 
         {/* ─── THINAI NATIVE CROP SELECTOR DROPDOWN ─── */}
-        {(() => {
-          const cropOptions = [
-            { id: "Paddy (Rice)", emoji: "🌾", label: "Paddy (Rice)", labelTa: "நெல் (Paddy)" },
-            { id: "Tomato", emoji: "🍅", label: "Tomato", labelTa: "தக்காளி (Tomato)" },
-            { id: "Maize (Corn)", emoji: "🌽", label: "Maize (Corn)", labelTa: "மக்காச்சோளம் (Maize)" },
-            { id: "Cotton", emoji: "🌱", label: "Cotton", labelTa: "பருத்தி (Cotton)" },
-            { id: "Potato", emoji: "🥔", label: "Potato", labelTa: "உருளைக்கிழங்கு (Potato)" },
-            { id: "Chilli", emoji: "🌶️", label: "Chilli (Pepper)", labelTa: "மிளகாய் (Chilli)" },
-            { id: "Banana", emoji: "🍌", label: "Banana", labelTa: "வாழை (Banana)" }
-          ];
-          const currentCropVal = activeField?.currentCrop || user.primaryCrop;
-          const activeCrop =
-            cropOptions.find((c) =>
-              currentCropVal.toLowerCase().includes(c.id.toLowerCase().split(" ")[0])
-            ) || cropOptions[0];
-
-          return (
-            <div className="mt-2.5 relative z-20">
-              <div className="flex items-center justify-between mb-1 px-0.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-white/80">
-                  {lang === "Tamil" ? "பயிர் தேர்வு" : "Select Crop"}
-                </span>
-                <span className="text-[10px] text-emerald-200/90 font-medium">
-                  {lang === "Tamil" ? "விரைவு மாற்றம்" : "Quick Switch"}
-                </span>
-              </div>
-
-              <button
-                type="button"
-                aria-haspopup="listbox"
-                aria-expanded={cropDropdownOpen}
-                aria-label={lang === "Tamil" ? "பயிர் தேர்வு" : "Select Crop"}
-                onClick={() => setCropDropdownOpen(!cropDropdownOpen)}
-                className="w-full flex items-center justify-between bg-white/15 hover:bg-white/20 backdrop-blur-md rounded-xl p-2 px-3 text-white border border-white/20 shadow-xs transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-2.5 truncate">
-                  <div className="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center text-sm shrink-0">
-                    {activeCrop.emoji}
-                  </div>
-                  <div className="text-left truncate">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-bold text-white tracking-wide truncate">
-                        {lang === "Tamil" ? activeCrop.labelTa : activeCrop.label}
-                      </span>
-                      <span className="text-[9px] px-1.5 py-0.5 bg-amber-400 text-emerald-950 rounded-full font-extrabold uppercase tracking-tight">
-                        {lang === "Tamil" ? "செயலில்" : "Active"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <ChevronDown
-                  size={15}
-                  className={`text-white/80 transition-transform duration-150 shrink-0 ${cropDropdownOpen ? "rotate-180" : ""}`}
-                />
-              </button>
-
-              {cropDropdownOpen && (
-                <>
-                  <div
-                    className="fixed inset-0 z-40 bg-black/25 backdrop-blur-[1px]"
-                    onClick={() => setCropDropdownOpen(false)}
-                  />
-                  <div
-                    role="listbox"
-                    className="absolute top-full left-0 right-0 mt-1.5 z-50 bg-white rounded-2xl shadow-2xl border border-emerald-900/10 p-1.5 max-h-64 overflow-y-auto"
-                  >
-                    {cropOptions.map((c) => {
-                      const isSelected = c.id === activeCrop.id;
-                      return (
-                        <button
-                          key={c.id}
-                          type="button"
-                          role="option"
-                          aria-selected={isSelected}
-                          onClick={() => {
-                            onSelectCrop?.(c.id);
-                            setCropDropdownOpen(false);
-                          }}
-                          className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition-colors cursor-pointer ${
-                            isSelected
-                              ? "bg-emerald-50 text-[#1B5E20] font-bold"
-                              : "text-gray-700 hover:bg-[#F7FAF5] font-medium"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <span className="text-base">{c.emoji}</span>
-                            <span>{lang === "Tamil" ? c.labelTa : c.label}</span>
-                          </div>
-                          {isSelected && (
-                            <span className="text-[11px] font-extrabold text-[#1B5E20] bg-emerald-100 px-2 py-0.5 rounded-full">
-                              ✓
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-            </div>
-          );
-        })()}
+        {/* Unified Searchable Crop Quick-Switch Dropdown */}
+        <div className="mt-2.5 relative z-20">
+          <div className="flex items-center justify-between mb-1 px-0.5">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-white/80">
+              {lang === "Tamil" ? "பயிர் தேர்வு" : "Select Crop"}
+            </span>
+            <span className="text-[10px] text-emerald-200/90 font-medium">
+              {lang === "Tamil" ? "விரைவு மாற்றம்" : "Quick Switch"}
+            </span>
+          </div>
+          <CropSelectorDropdown
+            value={activeField?.currentCrop || user.primaryCrop}
+            onChange={(cropName) => onSelectCrop?.(cropName)}
+            language={lang}
+            variant="glass"
+            ariaLabel={lang === "Tamil" ? "பயிர் தேர்வு" : "Select Crop"}
+            showActiveBadge
+          />
+        </div>
 
         {/* FARM STATUS DETAILS */}
         <div className="mt-3 grid grid-cols-4 gap-1.5 text-center">
