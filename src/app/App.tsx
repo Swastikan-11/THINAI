@@ -234,9 +234,9 @@ function BNav({
   const tab = getTab(screen);
   const items = [
     { id: "home", icon: Home, label: t("navHome", lang), dest: "home" as Screen },
-    { id: "digitalTwin", icon: Layers, label: lang === "Tamil" ? "டிஜிட்டல் பண்ணை" : "Digital Twin", dest: "whatif" as Screen },
+    { id: "digitalTwin", icon: Layers, label: t("navDigitalTwin", lang), dest: "whatif" as Screen },
     { id: "services", icon: Wrench, label: t("navServices", lang), dest: "services" as Screen },
-    { id: "library", icon: BookOpen, label: lang === "Tamil" ? "நூலகம்" : "Library", dest: "library" as Screen },
+    { id: "library", icon: BookOpen, label: t("navLibrary", lang), dest: "library" as Screen },
     { id: "profile", icon: User, label: t("navProfile", lang), dest: "profile" as Screen },
   ];
 
@@ -664,7 +664,7 @@ function HomeScreen({
         <div className="mt-2.5 relative z-20">
           <div className="flex items-center justify-between mb-1 px-0.5">
             <span className="text-[10px] font-bold uppercase tracking-wider text-white/80">
-              {lang === "Tamil" ? "பயிர் தேர்வு" : "Select Crop"}
+              {t("doctor.selectCropTitle", lang)}
             </span>
             <span className="text-[10px] text-emerald-200/90 font-medium">
               {lang === "Tamil" ? "விரைவு மாற்றம்" : "Quick Switch"}
@@ -683,20 +683,20 @@ function HomeScreen({
         {/* FARM STATUS DETAILS */}
         <div className="mt-3 grid grid-cols-4 gap-1.5 text-center">
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
-            <p className="text-[9px] text-white/70">{lang === "Tamil" ? "பயிர்" : "Crop"}</p>
+            <p className="text-[9px] text-white/70">{t("commodity", lang)}</p>
             <p className="font-bold text-[11px] text-white mt-0.5 truncate">{user.primaryCrop}</p>
           </div>
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
-            <p className="text-[9px] text-white/70">{lang === "Tamil" ? "பருவம்" : "Stage"}</p>
+            <p className="text-[9px] text-white/70">{t("cropStage", lang)}</p>
             <p className="font-bold text-[11px] text-amber-300 mt-0.5 truncate">{user.cropStage}</p>
           </div>
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
-            <p className="text-[9px] text-white/70">{lang === "Tamil" ? "மண் வகை" : "Soil"}</p>
+            <p className="text-[9px] text-white/70">{t("soilType", lang)}</p>
             <p className="font-bold text-[11px] text-white mt-0.5 truncate">{user.soilType}</p>
           </div>
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
-            <p className="text-[9px] text-white/70">{lang === "Tamil" ? "பரப்பளவு" : "Area"}</p>
-            <p className="font-bold text-[11px] text-white mt-0.5">{user.farmSize} Ac</p>
+            <p className="text-[9px] text-white/70">{t("farmSize", lang)}</p>
+            <p className="font-bold text-[11px] text-white mt-0.5">{user.farmSize} {t("acres", lang)}</p>
           </div>
         </div>
       </div>
@@ -714,7 +714,7 @@ function HomeScreen({
               </div>
               <div>
                 <div className="text-[10px] font-extrabold uppercase tracking-wider text-gray-700">
-                  {lang === "Tamil" ? "வானிலை & மருந்து தெளிப்பு வழிகாட்டல் (Open-Meteo ~11 கிமீ கிரிட்)" : "Weather & Spray Advisory (Open-Meteo ~11 km grid)"}
+                  {t("weather.sprayAdvisory", lang)} (Open-Meteo ~11 km)
                 </div>
                 <div className="text-xs font-bold text-gray-900">
                   {weather.locationName || user.district || "Coimbatore"} • {weather.temperature}°C, {weather.condition}
@@ -1868,27 +1868,27 @@ function ProfileScreen({
           <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-gray-100">
             <span className="font-bold text-xs text-emerald-800 uppercase tracking-wide flex items-center gap-1.5">
               <Shield size={14} className="text-emerald-700" />
-              {lang === "Tamil" ? "கணக்கு விவரங்கள்" : "Account Credentials"}
+              {t("accountCredentials", lang)}
             </span>
             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-              Verified
+              {t("verifiedBadge", lang)}
             </span>
           </div>
           <div className="space-y-1.5 text-xs text-gray-700">
             {user.email && (
               <div className="flex justify-between py-1 border-b border-gray-100">
-                <span className="text-gray-500">{lang === "Tamil" ? "மின்னஞ்சல்" : "Email"}</span>
+                <span className="text-gray-500">{t("emailLabel", lang)}</span>
                 <span className="font-semibold text-gray-900">{user.email}</span>
               </div>
             )}
             {user.phone && (
               <div className="flex justify-between py-1 border-b border-gray-100">
-                <span className="text-gray-500">{lang === "Tamil" ? "கைபேசி எண்" : "Mobile Phone"}</span>
+                <span className="text-gray-500">{t("mobilePhone", lang)}</span>
                 <span className="font-semibold text-gray-900">{user.phone}</span>
               </div>
             )}
             <div className="flex justify-between py-1">
-              <span className="text-gray-500">{lang === "Tamil" ? "பாதுகாப்பு" : "Security"}</span>
+              <span className="text-gray-500">{t("securityLabel", lang)}</span>
               <span className="font-semibold text-emerald-700">Firebase Spark</span>
             </div>
           </div>
@@ -1897,16 +1897,16 @@ function ProfileScreen({
         {/* Farm Parameters Card */}
         <Card>
           <h4 className="font-bold text-xs text-green-800 uppercase tracking-wide mb-3">
-            {lang === "Tamil" ? "பண்ணை விவரங்கள் (சேமிக்கப்பட்டது)" : "Farm Parameters (Persistent)"}
+            {t("farmParameters", lang)}
           </h4>
           <div className="space-y-2 text-xs">
-            <div className="flex justify-between border-b pb-1.5"><span className="text-gray-500">{lang === "Tamil" ? "பரப்பளவு" : "Farm Size"}</span><span className="font-semibold">{user.farmSize} Acres</span></div>
-            <div className="flex justify-between border-b pb-1.5"><span className="text-gray-500">{lang === "Tamil" ? "முதன்மைப் பயிர்" : "Primary Crop"}</span><span className="font-semibold">{user.primaryCrop}</span></div>
-            <div className="flex justify-between border-b pb-1.5"><span className="text-gray-500">{lang === "Tamil" ? "ரகம்" : "Variety"}</span><span className="font-semibold">{user.cropVariety}</span></div>
-            <div className="flex justify-between border-b pb-1.5"><span className="text-gray-500">{lang === "Tamil" ? "பயிர் பருவம்" : "Crop Stage"}</span><span className="font-semibold text-amber-700">{user.cropStage}</span></div>
-            <div className="flex justify-between border-b pb-1.5"><span className="text-gray-500">{lang === "Tamil" ? "மண் வகை" : "Soil Type"}</span><span className="font-semibold">{user.soilType}</span></div>
-            <div className="flex justify-between border-b pb-1.5"><span className="text-gray-500">{lang === "Tamil" ? "பாசன முறை" : "Irrigation"}</span><span className="font-semibold">{user.irrigationType}</span></div>
-            <div className="flex justify-between pb-0.5"><span className="text-gray-500">{lang === "Tamil" ? "பயன்பாட்டு மொழி" : "Language"}</span><span className="font-bold text-green-700">{user.language}</span></div>
+            <div className="flex justify-between border-b pb-1.5"><span className="text-gray-500">{t("farmSize", lang)}</span><span className="font-semibold">{user.farmSize} {t("acres", lang)}</span></div>
+            <div className="flex justify-between border-b pb-1.5"><span className="text-gray-500">{t("primaryCrop", lang)}</span><span className="font-semibold">{user.primaryCrop}</span></div>
+            <div className="flex justify-between border-b pb-1.5"><span className="text-gray-500">{t("varietyLabel", lang)}</span><span className="font-semibold">{user.cropVariety}</span></div>
+            <div className="flex justify-between border-b pb-1.5"><span className="text-gray-500">{t("cropStage", lang)}</span><span className="font-semibold text-amber-700">{user.cropStage}</span></div>
+            <div className="flex justify-between border-b pb-1.5"><span className="text-gray-500">{t("soilType", lang)}</span><span className="font-semibold">{user.soilType}</span></div>
+            <div className="flex justify-between border-b pb-1.5"><span className="text-gray-500">{t("irrigationType", lang)}</span><span className="font-semibold">{user.irrigationType}</span></div>
+            <div className="flex justify-between pb-0.5"><span className="text-gray-500">{t("languageLabel", lang)}</span><span className="font-bold text-green-700">{user.language}</span></div>
           </div>
         </Card>
 
@@ -1915,7 +1915,7 @@ function ProfileScreen({
           <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-gray-100">
             <span className="font-bold text-xs text-amber-800 uppercase tracking-wide flex items-center gap-1.5">
               <Activity size={14} className="text-amber-700" />
-              {lang === "Tamil" ? "கள துல்லியம் & மாதிரி நிலை" : "Model Field Accuracy & Validation"}
+              {t("fieldAccuracyTitle", lang)}
             </span>
             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
               Gate G4: Pending Field Validation
@@ -1951,7 +1951,7 @@ function ProfileScreen({
           >
             <div className="flex items-center gap-2">
               <Lock size={15} className="text-emerald-700" />
-              <span>{lang === "Tamil" ? "கடவுச்சொல்லை மாற்றவும்" : "Change Password"}</span>
+              <span>{t("changePassword", lang)}</span>
             </div>
             <span className="text-[11px] text-emerald-700 font-bold">
               {showPasswordSection ? "▲" : "▼"}
@@ -1962,7 +1962,7 @@ function ProfileScreen({
             <form onSubmit={handlePasswordUpdate} className="mt-3 pt-3 border-t border-gray-100 space-y-2.5">
               <div>
                 <label className="text-[11px] font-semibold text-gray-600 block mb-1">
-                  {lang === "Tamil" ? "புதிய கடவுச்சொல் (குறைந்தது 6 எழுத்துகள்):" : "New Password (min 6 characters):"}
+                  {t("newPasswordLabel", lang)}:
                 </label>
                 <input
                   type="password"
@@ -1975,7 +1975,7 @@ function ProfileScreen({
 
               <div>
                 <label className="text-[11px] font-semibold text-gray-600 block mb-1">
-                  {lang === "Tamil" ? "புதிய கடவுச்சொல்லை உறுதிப்படுத்தவும்:" : "Confirm New Password:"}
+                  {t("confirmPasswordLabel", lang)}:
                 </label>
                 <input
                   type="password"
@@ -1992,23 +1992,23 @@ function ProfileScreen({
                 className="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
               >
                 {passwordLoading ? <RefreshCw size={14} className="animate-spin" /> : <Check size={14} />}
-                <span>{lang === "Tamil" ? "கடவுச்சொல் புதுப்பிக்கவும்" : "Update Password"}</span>
+                <span>{t("updatePassword", lang)}</span>
               </button>
             </form>
           )}
         </div>
 
         <PBtn variant="outline" onClick={() => navigate("editprofile")}>
-          {lang === "Tamil" ? "பண்ணை சுயவிவரத்தைத் திருத்தவும்" : "Edit Farm Profile"}
+          {t("editProfile", lang)}
         </PBtn>
         <PBtn variant="danger" onClick={onLogout}>
-          {lang === "Tamil" ? "வெளியேறு" : "Sign Out"}
+          {t("signOut", lang)}
         </PBtn>
         <button
           onClick={onDeleteAccount}
           className="w-full min-h-[44px] py-2.5 rounded-xl border border-red-200 text-red-600 text-xs font-bold hover:bg-red-50 active:scale-98 transition-all flex items-center justify-center gap-1.5 mt-1 cursor-pointer">
           <Trash2 size={14} />
-          <span>{lang === "Tamil" ? "கணக்கை நிரந்தரமாக நீக்கு" : "Delete Farmer Account"}</span>
+          <span>{t("deleteAccount", lang)}</span>
         </button>
       </div>
     </div>
@@ -2592,6 +2592,9 @@ export default function App() {
   // Persist user on changes
   const updateUser = (u: UserState) => {
     setUser(u);
+    if (u.language) {
+      persistLanguage(u.language);
+    }
     try {
       localStorage.setItem("thinai_farmer_profile", JSON.stringify(u));
       const uid = firebaseUser?.uid;

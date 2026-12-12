@@ -114,7 +114,7 @@
   "readAloud": "बोलकर सुनाएं",
   "stopSpeech": "रोकें",
   "appName": "THINAI",
-  "appTagline": "Technology for Holistic Intelligent Nurturing of Agricultural Intelligence",
+  "appTagline": "कृषि बुद्धिमत्ता के समग्र बुद्धिमान पोषण के लिए प्रौद्योगिकी",
   "nav": {
     "home": "होम",
     "cropDoctor": "फसल डॉक्टर",
@@ -185,8 +185,8 @@
     "machineDraftBadge": "मशीन अनुवादित प्रारूप",
     "reportErrorBtn": "अनुवाद त्रुटि रिपोर्ट करें",
     "remedyReviewStatus": "उपचार समीक्षा स्थिति:",
-    "safetyVerifiedBadge": "Safety Verified",
-    "unverifiedSafetyNotice": "Safety-critical instructions are available in English/Tamil. Please contact an extension officer before using any pesticide."
+    "safetyVerifiedBadge": "सुरक्षा सत्यापित",
+    "unverifiedSafetyNotice": "सुरक्षा-महत्वपूर्ण निर्देश अंग्रेजी/तमिल में उपलब्ध हैं। कृपया किसी भी कीटनाशक का उपयोग करने से पहले किसी विस्तार अधिकारी से संपर्क करें।"
   },
   "feedback": {
     "modalTitle": "अनुवाद त्रुटि रिपोर्ट करें",
@@ -256,5 +256,21 @@
     "audioGuide": "ऑडियो सलाह सुनें",
     "callOfficer": "मदद चाहिए? अधिकारी को फोन करें",
     "plainLanguageDisclaimer": "सभी किसानों की सुविधा हेतु सरल चित्र व बड़े बटन प्रदान किए गए हैं।"
-  }
+  },
+  "navDigitalTwin": "डिजिटल ट्विन",
+  "navLibrary": "पुस्तकालय",
+  "accountCredentials": "खाता क्रेडेंशियल",
+  "emailLabel": "ईमेल",
+  "mobilePhone": "चल दूरभाष",
+  "securityLabel": "सुरक्षा",
+  "farmParameters": "फार्म पैरामीटर्स (निरंतर)",
+  "varietyLabel": "विविधता",
+  "languageLabel": "भाषा",
+  "changePassword": "पासवर्ड बदलें",
+  "newPasswordLabel": "नया पासवर्ड (न्यूनतम 6 अक्षर)",
+  "confirmPasswordLabel": "नए पासवर्ड की पुष्टि करें",
+  "updatePassword": "पासवर्ड अपडेट करें",
+  "deleteAccount": "किसान खाता हटाएं",
+  "fieldAccuracyTitle": "मॉडल फ़ील्ड सटीकता और सत्यापन",
+  "verifiedBadge": "सत्यापित"
 }

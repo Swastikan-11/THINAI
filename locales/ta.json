@@ -114,7 +114,7 @@
   "readAloud": "குரல் வழி வாசிக்க",
   "stopSpeech": "நிறுத்து",
   "appName": "THINAI",
-  "appTagline": "Technology for Holistic Intelligent Nurturing of Agricultural Intelligence",
+  "appTagline": "வேளாண் நுண்ணறிவின் முழுமையான அறிவார்ந்த வளர்ச்சிக்கான தொழில்நுட்பம்",
   "nav": {
     "home": "முகப்பு",
     "cropDoctor": "பயிர் மருத்துவர்",
@@ -256,5 +256,21 @@
     "audioGuide": "ஆடியோ வழிகாட்டலைக் கேளுங்கள்",
     "callOfficer": "உதவி தேவையா? அலுவலரை அழைக்கவும்",
     "plainLanguageDisclaimer": "அனைத்து விவசாயிகளும் எளிதில் புரிந்துகொள்ள எளிய படங்களும் பெரிய பொத்தான்களும் வழங்கப்பட்டுள்ளன."
-  }
+  },
+  "navDigitalTwin": "டிஜிட்டல் இரட்டை",
+  "navLibrary": "நூலகம்",
+  "accountCredentials": "கணக்கு விவரங்கள்",
+  "emailLabel": "மின்னஞ்சல்",
+  "mobilePhone": "கைபேசி எண்",
+  "securityLabel": "பாதுகாப்பு",
+  "farmParameters": "பண்ணை விவரங்கள் (நிலையானவை)",
+  "varietyLabel": "இரகம்",
+  "languageLabel": "மொழி",
+  "changePassword": "கடவுச்சொல்லை மாற்றவும்",
+  "newPasswordLabel": "புதிய கடவுச்சொல் (குறைந்தது 6 எழுத்துகள்)",
+  "confirmPasswordLabel": "புதிய கடவுச்சொல்லை உறுதிப்படுத்தவும்",
+  "updatePassword": "கடவுச்சொல்லைப் புதுப்பிக்கவும்",
+  "deleteAccount": "விவசாயி கணக்கை நீக்கவும்",
+  "fieldAccuracyTitle": "மாதிரி களத் துல்லியம் & சரிபார்ப்பு",
+  "verifiedBadge": "சரிபார்க்கப்பட்டது"
 }

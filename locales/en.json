@@ -256,5 +256,21 @@
     "audioGuide": "Listen to Audio Advice",
     "callOfficer": "Need Help? Call Officer",
     "plainLanguageDisclaimer": "Simple pictures and large buttons are provided to help every farmer understand advice safely."
-  }
+  },
+  "navDigitalTwin": "Digital Twin",
+  "navLibrary": "Library",
+  "accountCredentials": "Account Credentials",
+  "emailLabel": "Email",
+  "mobilePhone": "Mobile Phone",
+  "securityLabel": "Security",
+  "farmParameters": "Farm Parameters (Persistent)",
+  "varietyLabel": "Variety",
+  "languageLabel": "Language",
+  "changePassword": "Change Password",
+  "newPasswordLabel": "New Password (min 6 characters)",
+  "confirmPasswordLabel": "Confirm New Password",
+  "updatePassword": "Update Password",
+  "deleteAccount": "Delete Farmer Account",
+  "fieldAccuracyTitle": "Model Field Accuracy & Validation",
+  "verifiedBadge": "Verified"
 }
