@@ -111,64 +111,10 @@ export function PlantixLibraryHub({
     }
   };
 
-  // ─── 1. LIBRARY HUB (PLANTIX BENTO + THINAI TOOLS) ──────────────────────────
+  // ─── 1. LIBRARY HUB (PLANTIX BENTO) ─────────────────────────────────────────
   if (section === "hub") {
     return (
       <div className="space-y-4 pb-6">
-        {/* Tools Grid */}
-        {onNavigate && (
-          <section className="space-y-2.5">
-            <h2 className="text-sm font-extrabold uppercase tracking-wider text-gray-800 px-0.5">
-              {isTa ? "கருவிகள்" : "Tools"}
-            </h2>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => onNavigate("calculator")}
-                className="min-h-[60px] p-3 rounded-2xl bg-white hover:bg-[#F7FAF5] border border-emerald-900/10 shadow-xs flex items-center gap-2.5 text-left cursor-pointer"
-              >
-                <div className="w-9 h-9 rounded-xl bg-[#E8F5E9] text-[#1B5E20] flex items-center justify-center shrink-0">
-                  <Calculator size={18} />
-                </div>
-                <span className="text-xs font-bold text-gray-900">Fertilizer calculator</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate("doctor")}
-                className="min-h-[60px] p-3 rounded-2xl bg-white hover:bg-[#F7FAF5] border border-emerald-900/10 shadow-xs flex items-center gap-2.5 text-left cursor-pointer"
-              >
-                <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center shrink-0">
-                  <Shield size={18} />
-                </div>
-                <span className="text-xs font-bold text-gray-900">Crop Doctor scan</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate("whatif")}
-                className="min-h-[60px] p-3 rounded-2xl bg-white hover:bg-[#F7FAF5] border border-emerald-900/10 shadow-xs flex items-center gap-2.5 text-left cursor-pointer"
-              >
-                <div className="w-9 h-9 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center shrink-0">
-                  <Sliders size={18} />
-                </div>
-                <span className="text-xs font-bold text-gray-900">Digital Twin 3D</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate("market")}
-                className="min-h-[60px] p-3 rounded-2xl bg-white hover:bg-[#F7FAF5] border border-emerald-900/10 shadow-xs flex items-center gap-2.5 text-left cursor-pointer relative"
-              >
-                <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center shrink-0">
-                  <TrendingUp size={18} />
-                </div>
-                <span className="text-xs font-bold text-gray-900">Mandi prices</span>
-              </button>
-            </div>
-          </section>
-        )}
-
         {/* Plantix-Style Asymmetric Library Bento */}
         <section className="space-y-2.5">
           <div className="flex items-center justify-between px-0.5">
