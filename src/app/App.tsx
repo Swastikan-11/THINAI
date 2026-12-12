@@ -226,7 +226,8 @@ function BNav({
   const getTab = (s: Screen) => {
     if (["home", "mycrop", "doctor", "disease"].includes(s)) return "home";
     if (s === "whatif") return "digitalTwin";
-    if (["services", "schemes", "calculator", "library", "market", "weather", "records"].includes(s)) return "services";
+    if (s === "library") return "library";
+    if (["services", "schemes", "calculator", "market", "weather", "records"].includes(s)) return "services";
     return "profile";
   };
 
@@ -235,6 +236,7 @@ function BNav({
     { id: "home", icon: Home, label: t("navHome", lang), dest: "home" as Screen },
     { id: "digitalTwin", icon: Layers, label: lang === "Tamil" ? "டிஜிட்டல் பண்ணை" : "Digital Twin", dest: "whatif" as Screen },
     { id: "services", icon: Wrench, label: t("navServices", lang), dest: "services" as Screen },
+    { id: "library", icon: BookOpen, label: lang === "Tamil" ? "நூலகம்" : "Library", dest: "library" as Screen },
     { id: "profile", icon: User, label: t("navProfile", lang), dest: "profile" as Screen },
   ];
 
