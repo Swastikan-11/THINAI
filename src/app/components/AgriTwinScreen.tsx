@@ -423,7 +423,7 @@ export function AgriTwinScreen({
               <h1 className="font-bold text-base sm:text-lg tracking-tight leading-snug truncate">
                 {isTa ? "அக்ரி டிஜிட்டல் ட்வின்" : "Agri Twin Farm"}
               </h1>
-              <p className="text-xs text-emerald-100/90 truncate">
+              <p className="text-xs text-emerald-100/90 leading-snug">
                 {farm ? `${farm.farm_name} • Sample farm (not your field)` : "Loading farm..."}
               </p>
             </div>
@@ -744,7 +744,7 @@ export function AgriTwinScreen({
                       <div className="text-lg font-extrabold text-[#1B5E20]">
                         {formatNumEnIn(selectedZone.moisture * 100, 1)}%
                       </div>
-                      <div className="text-[10px] font-semibold text-gray-500">
+                      <div className="text-[9px] font-semibold text-gray-500 leading-tight break-words">
                         {selectedZone.provenance || "DEFAULT/SAMPLE"}
                       </div>
                     </div>

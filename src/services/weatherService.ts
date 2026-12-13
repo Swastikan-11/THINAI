@@ -93,6 +93,8 @@ export function getCurrentLocationCoordinates(): Promise<{ lat: number; lon: num
  * Fetches live weather from Open-Meteo or reads cached observation from Dexie.
  * Never invents fake live weather data.
  */
+const GEOCODE_CACHE: Record<string, { lat: number; lon: number }> = {};
+
 export async function getLiveWeather(districtOrCoords?: string | { lat: number; lon: number }): Promise<WeatherData> {
   let lat = 11.0168; // Default Coimbatore
   let lon = 76.9558;
@@ -104,12 +106,37 @@ export async function getLiveWeather(districtOrCoords?: string | { lat: number; 
     locationLabel = `GPS (${lat.toFixed(2)}°, ${lon.toFixed(2)}°)`;
   } else if (typeof districtOrCoords === "string" && districtOrCoords.trim()) {
     const trimmed = districtOrCoords.trim();
-    if (DISTRICT_COORDS[trimmed]) {
-      lat = DISTRICT_COORDS[trimmed].lat;
-      lon = DISTRICT_COORDS[trimmed].lon;
+    const matchedKey = Object.keys(DISTRICT_COORDS).find(
+      (k) => k.toLowerCase() === trimmed.toLowerCase()
+    );
+    if (matchedKey) {
+      lat = DISTRICT_COORDS[matchedKey].lat;
+      lon = DISTRICT_COORDS[matchedKey].lon;
+      locationLabel = matchedKey;
+    } else if (GEOCODE_CACHE[trimmed.toLowerCase()]) {
+      lat = GEOCODE_CACHE[trimmed.toLowerCase()].lat;
+      lon = GEOCODE_CACHE[trimmed.toLowerCase()].lon;
       locationLabel = trimmed;
     } else {
       locationLabel = trimmed;
+      if (!syncManager.isOfflineActive()) {
+        try {
+          const geoRes = await fetch(
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(trimmed)}&count=1&countryCode=IN`,
+            { signal: AbortSignal.timeout(4000) }
+          );
+          if (geoRes.ok) {
+            const geoJson = await geoRes.json();
+            if (geoJson?.results?.[0]) {
+              lat = Number(geoJson.results[0].latitude);
+              lon = Number(geoJson.results[0].longitude);
+              GEOCODE_CACHE[trimmed.toLowerCase()] = { lat, lon };
+            }
+          }
+        } catch {
+          // Non-fatal: falls back to cached/default coordinates if geocoding times out
+        }
+      }
     }
   }
 

@@ -273,24 +273,33 @@ def optimize_farm_interventions(
             for w in wx_base
         ])
 
-    def eval_zone_vector(u_vec: np.ndarray, lam: float, mu: float) -> float:
-        losses = np.zeros(n_opt_mc, dtype=float)
+    zone_loss_cache: Dict[Tuple[int, float], np.ndarray] = {}
+
+    def _get_zone_losses(idx: int, u_val: float) -> np.ndarray:
+        key = (idx, round(float(u_val), 3))
+        cached = zone_loss_cache.get(key)
+        if cached is not None:
+            return cached
+        z = zones_state[idx]
+        arr = np.empty(n_opt_mc, dtype=float)
         for m, wx_m in enumerate(mc_weather_sets):
-            zone_losses = []
-            for idx, z in enumerate(zones_state):
-                sched = _zone_daily_schedule(
-                    horizon_days=len(wx_m),
-                    delay_days=0,
-                    interval_days=len(wx_m),
-                    mm_per_event=0.0,
-                    zone_override_total_mm=float(u_vec[idx]),
-                )
-                r = simulate_zone_horizon(
-                    z["moisture"], z["soil_type"], z["crop"], z["stage"],
-                    wx_m, sched, rainfall_multiplier=1.0,
-                )
-                zone_losses.append(r["estimated_loss_inr_ha"])
-            losses[m] = float(np.mean(zone_losses))
+            sched = _zone_daily_schedule(
+                horizon_days=len(wx_m),
+                delay_days=0,
+                interval_days=len(wx_m),
+                mm_per_event=0.0,
+                zone_override_total_mm=float(u_val),
+            )
+            r = simulate_zone_horizon(
+                z["moisture"], z["soil_type"], z["crop"], z["stage"],
+                wx_m, sched, rainfall_multiplier=1.0,
+            )
+            arr[m] = r["estimated_loss_inr_ha"]
+        zone_loss_cache[key] = arr
+        return arr
+
+    def eval_zone_vector(u_vec: np.ndarray, lam: float, mu: float) -> float:
+        losses = np.mean([_get_zone_losses(idx, u_vec[idx]) for idx in range(n_zones)], axis=0)
         exp_l = float(np.mean(losses))
         _, cvar_l = compute_cvar(losses, alpha=alpha)
         water_mean = float(np.mean(u_vec))

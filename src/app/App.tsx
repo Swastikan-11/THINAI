@@ -100,6 +100,7 @@ import { CropGuideScreen } from "./components/CropGuideScreen";
 import { CropHealthLibrary } from "./components/CropHealthLibrary";
 import { FertilizerCalculatorScreen } from "./components/FertilizerCalculatorScreen";
 import { CropDoctorScreen } from "./components/CropDoctorScreen";
+import { UNIFIED_CROP_CATALOG } from "../services/cropCatalog";
 import { CropSelectorDropdown } from "./components/CropSelectorDropdown";
 import { FieldAccuracyScreen } from "./components/FieldAccuracyScreen";
 import { OfficerDashboardScreen } from "./components/OfficerDashboardScreen";
@@ -684,7 +685,7 @@ function HomeScreen({
         <div className="mt-3 grid grid-cols-4 gap-1.5 text-center">
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
             <p className="text-[9px] text-white/70">{t("commodity", lang)}</p>
-            <p className="font-bold text-[11px] text-white mt-0.5 truncate">{user.primaryCrop}</p>
+            <p className="font-bold text-[11px] text-white mt-0.5 truncate">{activeField?.currentCrop || user.primaryCrop}</p>
           </div>
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
             <p className="text-[9px] text-white/70">{t("cropStage", lang)}</p>
@@ -909,6 +910,8 @@ function HomeScreen({
               { id: "calculator", label: "Fertilizer", sub: "NPK dosage", icon: Layers, bg: "bg-amber-50 text-amber-800" },
               { id: "whatif", label: "Digital Twin", sub: "3D & What-If", icon: Sliders, bg: "bg-violet-50 text-violet-700" },
               { id: "market", label: "Mandi Market", sub: "Live prices", icon: Activity, bg: "bg-[#E8F5E9] text-[#1B5E20]" },
+              { id: "ai", label: "AI Advisor", sub: "Chat & What-If", icon: Bot, bg: "bg-indigo-50 text-indigo-700" },
+              { id: "library", label: "Library", sub: "Crops & pests", icon: BookOpen, bg: "bg-lime-50 text-lime-800" },
             ] as const).map((item) => {
               const IconComp = item.icon;
               return (
@@ -2071,15 +2074,9 @@ function EditProfileScreen({
             value={form.primaryCrop}
             onChange={e => setForm(f => ({ ...f, primaryCrop: e.target.value }))}
             className="w-full text-xs p-2.5 rounded-xl border border-gray-200 outline-hidden bg-white">
-            <option value="Paddy (Rice)">Paddy (Rice) / நெல்</option>
-            <option value="Tomato">Tomato / தக்காளி</option>
-            <option value="Maize (Corn)">Maize (Corn) / மக்காச்சோளம்</option>
-            <option value="Cotton">Cotton / பருத்தி</option>
-            <option value="Potato">Potato / உருளைக்கிழங்கு</option>
-            <option value="Chilli">Chilli / மிளகாய்</option>
-            <option value="Banana">Banana / வாழை</option>
-            <option value="Sugarcane">Sugarcane / கரும்பு</option>
-            <option value="Groundnut">Groundnut / நிலக்கடலை</option>
+            {UNIFIED_CROP_CATALOG.map((c) => (
+              <option key={c.id} value={c.name}>{c.emoji} {c.name}</option>
+            ))}
           </select>
         </div>
 
@@ -2148,7 +2145,7 @@ function MarketScreen({ navigate, user }: { navigate: (s: Screen) => void; user:
   const loadPrice = useCallback(async (cropKey: string) => {
     setIsLoading(true);
     try {
-      const res = await fetchLiveAgmarknetPrice(cropKey, user.district || "Coimbatore");
+      const res = await fetchLiveAgmarknetPrice(cropKey, user.district || "Coimbatore", undefined, user.stateName || "Tamil Nadu");
       setPriceData(res);
     } catch {
       setPriceData({
@@ -2361,6 +2358,11 @@ export default function App() {
   const queryParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
   const urlScreen = queryParams?.get("screen") as Screen | null;
   const [screen, setScreen] = useState<Screen>(urlScreen || "splash");
+  const [prevScreen, setPrevScreen] = useState<Screen>("home");
+  const navigateTo = useCallback((next: Screen) => {
+    setPrevScreen((curPrev) => (screen !== next && ["home", "services", "profile", "library", "whatif"].includes(screen) ? screen : curPrev));
+    setScreen(next);
+  }, [screen]);
   const [activeTwinScenario, setActiveTwinScenario] = useState<Partial<ScenarioInput> | null>(null);
   const [user, setUser] = useState<UserState>(() => {
     const persistedLang = getPersistedLanguage();
@@ -2847,7 +2849,7 @@ export default function App() {
 
         {screen === "home" && (
           <HomeScreen
-            navigate={setScreen}
+            navigate={navigateTo}
             user={user}
             weather={weather}
             decisionResult={decisionResult}
@@ -2863,6 +2865,11 @@ export default function App() {
             onUpdateSoilMoisture={handleUpdateSoilMoisture}
             onSelectCrop={(crop: string) => {
               updateUser({ ...user, primaryCrop: crop });
+              if (selectedField) {
+                const updatedField = { ...selectedField, currentCrop: crop };
+                setSelectedField(updatedField);
+                db.fields.put(updatedField).catch(() => {});
+              }
               showToast(user.language === "Tamil" ? `பயிர் மாற்றப்பட்டது: ${crop}` : `Crop switched: ${crop}`, "success");
             }}
             showToast={showToast}
@@ -2956,7 +2963,7 @@ export default function App() {
                 cropVariety={user.cropVariety}
                 farmSize={user.farmSize}
                 soilType={user.soilType}
-                onBack={() => setScreen("home")}
+                onBack={() => setScreen(prevScreen === "services" ? "services" : "home")}
               />
             </div>
           </div>
@@ -2983,7 +2990,7 @@ export default function App() {
           <div className="flex flex-col h-full select-none" style={{ background: BG }}>
             <div style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 24px 24px" }}>
               <SBar light />
-              <BkHdr title="Fertilizer Calculator" navigate={setScreen} light />
+              <BkHdr title="Fertilizer Calculator" navigate={setScreen} dest={prevScreen === "services" ? "services" : "home"} light />
             </div>
             <div className="flex-1 overflow-y-auto p-4" style={{ scrollbarWidth: "none" }}>
               <FertilizerCalculatorScreen
@@ -2998,7 +3005,7 @@ export default function App() {
           <div className="flex flex-col h-full select-none" style={{ background: BG }}>
             <div style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 24px 24px" }}>
               <SBar light />
-              <BkHdr title={t("navSchemes", user.language)} navigate={setScreen} light />
+              <BkHdr title={t("navSchemes", user.language)} navigate={setScreen} dest={prevScreen === "services" ? "services" : "home"} light />
             </div>
             <div className="flex-1 overflow-y-auto p-4" style={{ scrollbarWidth: "none" }}>
               <SchemesScreen
@@ -3020,7 +3027,7 @@ export default function App() {
                 district={user.district}
                 primaryCrop={selectedField?.currentCrop || user.primaryCrop}
                 language={user.language}
-                onNavigateToScreen={setScreen}
+                onNavigateToScreen={navigateTo}
                 onOpenFeedbackModal={() => {
                   if (decisionResult.primaryRecommendation) {
                     setFeedbackTarget(decisionResult.primaryRecommendation);
@@ -3049,7 +3056,7 @@ export default function App() {
 
         {screen === "market" && (
           <MarketScreen
-            navigate={setScreen}
+            navigate={(s) => setScreen(s === "home" && prevScreen === "services" ? "services" : s)}
             user={user}
           />
         )}

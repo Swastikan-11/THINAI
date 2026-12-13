@@ -102,7 +102,23 @@ export function CropDoctorScreen({
   const [savedForExpert, setSavedForExpert] = useState(false);
   const [showPickList, setShowPickList] = useState(false);
   const [selectedActualClass, setSelectedActualClass] = useState("");
-  const [selectedCrop, setSelectedCrop] = useState<string>("Tomato");
+  const resolveInitialCrop = (name?: string) => {
+    if (!name) return "Paddy";
+    const found = registeredCrops.find(
+      (c) =>
+        c.crop_name_en.toLowerCase() === name.toLowerCase() ||
+        c.crop_id.toLowerCase() === name.toLowerCase() ||
+        name.toLowerCase().includes(c.crop_name_en.toLowerCase())
+    );
+    return found ? found.crop_name_en : name;
+  };
+  const [selectedCrop, setSelectedCrop] = useState<string>(() => resolveInitialCrop(primaryCrop));
+
+  React.useEffect(() => {
+    if (primaryCrop) {
+      setSelectedCrop(resolveInitialCrop(primaryCrop));
+    }
+  }, [primaryCrop]);
   const [currentVerdict, setCurrentVerdict] = useState<"YES" | "NO" | "NOT_SURE" | null>(null);
 
   // ─── Crop Registry & Modular Pack State (Phase 2B) ─────────────────────────

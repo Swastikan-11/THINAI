@@ -153,7 +153,11 @@ export function getCropAgronomicProfile(cropName: string): CropAgronomicProfile 
     badCompanions: isTree ? ["Cotton", "Potato"] : ["Same-family monocrop"],
   };
 
-  return { ...defaults, ...specific };
+  const merged = { ...defaults, ...specific };
+  const selfLower = entry.name.toLowerCase();
+  merged.goodCompanions = merged.goodCompanions.filter((c) => c.toLowerCase() !== selfLower);
+  merged.badCompanions = merged.badCompanions.filter((c) => c.toLowerCase() !== selfLower);
+  return merged;
 }
 
 export function getCultivationTasksForCrop(cropName: string): CultivationTaskGuide[] {

@@ -73,12 +73,30 @@ def get_market_price_record(commodity: str = "Paddy (Rice)") -> Dict[str, Any]:
             break
 
     if not matched:
-        matched = BENCHMARK_MARKET_DATA["Paddy (Rice)"]
+        return {
+            "commodity": commodity,
+            "market": "APMC Benchmark Unavailable",
+            "district": "All India",
+            "state": "India",
+            "modal_price": None,
+            "msp_benchmark": None,
+            "min_price": None,
+            "max_price": None,
+            "weekly_trend_percent": None,
+            "recommendation_signal": "PRICE_UNAVAILABLE — No benchmark feed for this crop",
+            "source": "APMC Mandi Feed",
+            "is_benchmark": False,
+            "is_available": False,
+            "status_label": f"Benchmark unavailable for {commodity}",
+            "date": datetime.date.today().isoformat(),
+            "last_updated": datetime.datetime.now(datetime.timezone.utc).isoformat()
+        }
 
     return {
         **matched,
+        "is_available": True,
         "date": datetime.date.today().isoformat(),
-        "last_updated": datetime.datetime.utcnow().isoformat()
+        "last_updated": datetime.datetime.now(datetime.timezone.utc).isoformat()
     }
 
 def get_all_market_prices() -> List[Dict[str, Any]]:

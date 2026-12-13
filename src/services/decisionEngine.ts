@@ -347,24 +347,39 @@ export function generateFarmDecisions(inputs: DecisionInputs): DecisionEngineRes
   // RULE 3: Soil Nitrogen Deficit in Tillering/Vegetative
   // -------------------------------------------------------------
   if (stage.includes("tillering") || stage.includes("vegetative")) {
+    const heavyRain = rain > 5;
     recommendations.push({
       id: "split_nitrogen_application",
       title: "Split Nitrogen Top-Dressing Plan",
-      action: "Prepare 25 kg/acre Urea mixed with 5 kg Zinc Sulphate and neem cake; apply 2 days after rain stops.",
-      when: "2 days after rainfall recedes (apply when soil is moist but free of standing surface runoff).",
-      why: `Active ${inputs.cropStage} demands nitrogen for tiller count. Applying during or before heavy rain (${rain}mm) causes 40% nutrient loss via leaching.`,
+      action: heavyRain
+        ? "Prepare 25 kg/acre Urea mixed with 5 kg Zinc Sulphate and neem cake; apply 2 days after rain stops."
+        : "Apply 25 kg/acre Urea mixed with 5 kg Zinc Sulphate and neem cake in moist soil during cooler morning hours.",
+      when: heavyRain
+        ? "2 days after rainfall recedes (apply when soil is moist but free of standing surface runoff)."
+        : "Tomorrow morning (6:00 AM - 9:00 AM) after light irrigation or morning dew.",
+      why: heavyRain
+        ? `Active ${inputs.cropStage} demands nitrogen for tiller count. Applying during or before rain (${rain}mm) causes nutrient loss via leaching.`
+        : `Active ${inputs.cropStage} demands nitrogen for tiller count; low forecasted rain (${rain}mm) minimizes leaching risk when applied to moist soil.`,
       confidence: 88,
       confidenceLabel: "Nutrient Leaching Dynamics & Crop Phenology Model",
       supportingFactors: [
         `Crop is in vegetative tillering stage requiring peak nitrogen`,
-        `Forecasted rain (${rain}mm) would wash away immediate fertilizer applications`,
+        heavyRain
+          ? `Forecasted rain (${rain}mm) would wash away immediate fertilizer applications`
+          : `Low forecasted rainfall (${rain}mm) allows safe split nitrogen top-dressing on moist soil`,
         `Soil type: ${inputs.soilType || "Clay Loam"} retains nutrients best when moist rather than flooded`
       ],
       risk: "Severe fertilizer wastage, ground water contamination, and vegetative stunting.",
       alternativeAction: "Apply enriched farmyard manure (FYM) or vermicompost along borders if chemical fertilizer is delayed.",
-      feedbackInfluence: "Calibrated to prevent chemical runoff during forecasted precipitation.",
-      recommendation: "Schedule 25 kg/acre Urea top-dressing with 5 kg Zinc Sulphate after rainfall recedes.",
-      reason: "Tillering stage requires peak nitrogen for maximum productive panicle formation. Applying before heavy rain causes leaching.",
+      feedbackInfluence: heavyRain
+        ? "Calibrated to prevent chemical runoff during forecasted precipitation."
+        : "Calibrated for low-rainfall nitrogen retention in moist root zone.",
+      recommendation: heavyRain
+        ? "Schedule 25 kg/acre Urea top-dressing with 5 kg Zinc Sulphate after rainfall recedes."
+        : "Apply 25 kg/acre Urea top-dressing with 5 kg Zinc Sulphate onto moist soil.",
+      reason: heavyRain
+        ? "Tillering stage requires peak nitrogen for maximum productive panicle formation. Applying before heavy rain causes leaching."
+        : "Tillering stage requires peak nitrogen for productive panicle formation; dry weather keeps applied nutrients in the root zone.",
       priority: "Medium",
       category: "Fertilizer",
       recommendedTime: "2 days after rainfall (Soil moist but not waterlogged)",

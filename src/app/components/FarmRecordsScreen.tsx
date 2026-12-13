@@ -270,6 +270,16 @@ export function FarmRecordsScreen({
       <div className="bg-gradient-to-br from-[#1B5E20] to-[#2E7D32] text-white p-4 rounded-b-3xl shadow-sm shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                aria-label="Back"
+                className="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white active:scale-95 transition-all cursor-pointer"
+              >
+                <span className="text-lg leading-none">←</span>
+              </button>
+            )}
             <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-emerald-300">
               <FileSpreadsheet className="w-5 h-5" />
             </div>

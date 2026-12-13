@@ -1139,9 +1139,9 @@ export function FarmServicesScreen({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div className="bg-white p-3 rounded-xl border border-purple-100 shadow-2xs">
-                <div className="font-extrabold text-purple-900">🌾 Kharif / Samba Paddy</div>
-                <div className="text-xl font-black text-purple-700 mt-1">1.5%</div>
-                <div className="text-[10px] text-zinc-500">Max farmer share; remainder 98.5% paid by TN & Central Govt.</div>
+                <div className="font-extrabold text-purple-900">🌾 Kharif / Rabi Paddy</div>
+                <div className="text-xl font-black text-purple-700 mt-1">2.0% / 1.5%</div>
+                <div className="text-[10px] text-zinc-500">Max farmer share (2% Kharif, 1.5% Rabi); remainder paid by TN & Central Govt.</div>
               </div>
 
               <div className="bg-white p-3 rounded-xl border border-purple-100 shadow-2xs">

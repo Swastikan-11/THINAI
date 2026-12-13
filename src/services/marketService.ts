@@ -51,7 +51,8 @@ export function getAgmarknetApiKey(): string {
 export async function fetchLiveAgmarknetPrice(
   commodityKey: string = "paddy",
   district: string = "Coimbatore",
-  customApiKey?: string
+  customApiKey?: string,
+  stateName: string = "Tamil Nadu"
 ): Promise<AgmarknetPriceResult> {
   const selected = COMMODITY_KEYS.find(c => c.id === commodityKey) || COMMODITY_KEYS[0];
   const commodityName = selected.agmarknetName;
@@ -81,7 +82,7 @@ export async function fetchLiveAgmarknetPrice(
 
   // 3. Query real data.gov.in API
   try {
-    const url = `https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=${encodeURIComponent(apiKey)}&format=json&filters%5Bstate%5D=Tamil+Nadu&filters%5Bdistrict%5D=${encodeURIComponent(district)}&filters%5Bcommodity%5D=${encodeURIComponent(commodityName)}&limit=1`;
+    const url = `https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=${encodeURIComponent(apiKey)}&format=json&filters%5Bstate%5D=${encodeURIComponent(stateName)}&filters%5Bdistrict%5D=${encodeURIComponent(district)}&filters%5Bcommodity%5D=${encodeURIComponent(commodityName)}&limit=1`;
     
     const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
     if (!res.ok) {

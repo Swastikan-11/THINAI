@@ -629,7 +629,7 @@ export function AgriTwin3DCanvas({
   return (
     <div className="space-y-2.5">
       {/* Top Toolbar: Quick Crop Switcher & Run Simulation */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="relative z-30 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2 flex-1">
           {onChangeCrop && (
             <div className="flex-1 min-w-[200px]">
@@ -706,7 +706,7 @@ export function AgriTwin3DCanvas({
           </WebGLErrorBoundary>
 
           {/* Real-Time Environmental Telemetry HUD */}
-          <div className="absolute top-3 left-3 bg-gray-900/80 backdrop-blur-xs text-white text-[11px] rounded-xl px-3 py-2 border border-white/15 space-y-0.5 pointer-events-none">
+          <div className="absolute top-3 left-3 right-3 sm:right-auto max-w-full bg-gray-900/80 backdrop-blur-xs text-white text-[11px] rounded-xl px-3 py-2 border border-white/15 space-y-0.5 pointer-events-none">
             <div className="flex items-center gap-2 font-bold text-emerald-300">
               <span>DAY {simDay} / {maxSimDay}</span>
               <span>•</span>
@@ -734,7 +734,7 @@ export function AgriTwin3DCanvas({
             <button
               type="button"
               onClick={() => setIs3DInteractive(false)}
-              className="absolute top-3 right-3 min-h-[44px] px-3.5 py-2 rounded-xl bg-gray-900/90 text-white text-sm font-bold shadow-lg flex items-center gap-1.5 cursor-pointer"
+              className="absolute bottom-3 right-3 min-h-[44px] px-3.5 py-2 rounded-xl bg-gray-900/90 text-white text-sm font-bold shadow-lg flex items-center gap-1.5 cursor-pointer"
             >
               <X size={16} />
               <span>Exit 3D</span>
