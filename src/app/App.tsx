@@ -1976,15 +1976,11 @@ function ProfileScreen({
               </div>
             )}
             {user.phone && (
-              <div className="flex justify-between py-1 border-b border-gray-100">
+              <div className="flex justify-between py-1">
                 <span className="text-gray-500">{t("mobilePhone", lang)}</span>
                 <span className="font-semibold text-gray-900">{user.phone}</span>
               </div>
             )}
-            <div className="flex justify-between py-1">
-              <span className="text-gray-500">{t("securityLabel", lang)}</span>
-              <span className="font-semibold text-emerald-700">Firebase Spark</span>
-            </div>
           </div>
         </Card>
 
