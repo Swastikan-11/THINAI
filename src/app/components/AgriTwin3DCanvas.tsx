@@ -80,9 +80,9 @@ function WeatherParticles({ isRaining, isIrrigating }: { isRaining: boolean; isI
     () =>
       Array.from({ length: 48 }, (_, i) => ({
         x: ((i * 29) % 100) / 100 * 4.4 - 2.2,
-        y: ((i * 41) % 100) / 100 * 0.9 + 0.2,
+        y: 0.06 + ((i * 41) % 100) / 100 * 0.12,
         z: ((i * 61) % 100) / 100 * 4.4 - 2.2,
-        speed: 1.4 + ((i * 13) % 10) * 0.12,
+        speed: 0.35 + ((i * 13) % 10) * 0.04,
       })),
     []
   );
@@ -103,7 +103,7 @@ function WeatherParticles({ isRaining, isIrrigating }: { isRaining: boolean; isI
     if (isIrrigating && irrigRef.current) {
       irrigSeeds.forEach((p, idx) => {
         p.y -= p.speed * delta;
-        if (p.y < 0.08) p.y = 0.95;
+        if (p.y < 0.04) p.y = 0.18;
         dummy.position.set(p.x, p.y, p.z);
         dummy.scale.set(1, 1, 1);
         dummy.updateMatrix();
@@ -574,9 +574,17 @@ export function AgriTwin3DCanvas({
     return () => clearInterval(timer);
   }, [isPlayingSim, simZones, horizonDays]);
 
-  // Reset playback day when new simulation arrives
+  // Auto-play simulation day-by-day when a new simulation arrives so 3D reflects scenario changes
+  const firstSimRef = useRef(true);
   useEffect(() => {
+    if (!simZones || simZones.length === 0) return;
+    if (firstSimRef.current) {
+      firstSimRef.current = false;
+      setSimDay(0);
+      return;
+    }
     setSimDay(0);
+    setIsPlayingSim(true);
   }, [simZones]);
 
   // Compute live zone state at current simDay
@@ -600,7 +608,7 @@ export function AgriTwin3DCanvas({
     const avgS =
       displayZones.reduce((acc, z) => acc + z.stress_index, 0) / Math.max(1, displayZones.length);
     const samplePt = simZones?.[0]?.trajectory?.[simDay];
-    const rainMm = samplePt?.precipitation_mm ?? (rainMult > 1.05 ? rainMult * 4.5 : 0);
+    const rainMm = rainMult <= 0.01 ? 0 : (samplePt?.precipitation_mm ?? (rainMult > 1.05 ? rainMult * 4.5 : 0));
     const irrigMm = samplePt?.irrigation_mm ?? 0;
     const etcMm = samplePt?.et_c_mm ?? 4.8;
     return {
@@ -609,7 +617,7 @@ export function AgriTwin3DCanvas({
       rainMm: Number(rainMm.toFixed(1)),
       irrigMm: Number(irrigMm.toFixed(1)),
       etcMm: Number(etcMm.toFixed(1)),
-      isRaining: rainMm > 0.5 || (!isPlayingSim && rainMult > 1.1),
+      isRaining: rainMult > 0.01 && (rainMm > 0.5 || (!isPlayingSim && rainMult > 1.1)),
       isIrrigating: irrigMm > 0,
     };
   }, [displayZones, simZones, simDay, rainMult, isPlayingSim]);
@@ -655,10 +663,18 @@ export function AgriTwin3DCanvas({
       </div>
 
       {/* 3D Spatial Farm Canvas */}
-      <div className="relative w-full h-[360px] sm:h-[410px] rounded-2xl overflow-hidden bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-50 border border-emerald-900/15">
+      <div
+        className={`relative w-full h-[360px] sm:h-[410px] rounded-2xl overflow-hidden border border-emerald-900/15 transition-colors duration-500 ${
+          rainMult <= 0.01
+            ? "bg-gradient-to-b from-amber-100 via-sky-100 to-emerald-50"
+            : dayTelemetry.isRaining
+            ? "bg-gradient-to-b from-slate-400 via-slate-300 to-sky-200"
+            : "bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-50"
+        }`}
+      >
         <WebGLErrorBoundary fallback={webglFallback}>
             <Canvas camera={{ position: [4.9, 4.3, 5.1], fov: 39 }} shadows>
-              <fog attach="fog" args={["#e0f2fe", 11, 26]} />
+              <fog attach="fog" args={[rainMult <= 0.01 ? "#fef3c7" : dayTelemetry.isRaining ? "#cbd5e1" : "#e0f2fe", 11, 26]} />
               <ambientLight intensity={0.65} />
               <hemisphereLight args={["#bae6fd", "#57534e", 0.55]} />
               <directionalLight position={[6, 11, 5]} intensity={1.25} castShadow shadow-mapSize={[1024, 1024]} />

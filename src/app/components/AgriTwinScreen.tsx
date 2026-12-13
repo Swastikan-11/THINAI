@@ -279,6 +279,15 @@ export function AgriTwinScreen({
     setRainMult(preset.rainMult);
     setWaterBudget(preset.waterBudget);
     setIrrigMm(preset.irrigMm);
+    if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    if (farm) {
+      void runAnalysis(farm.zones, {
+        delayDays: preset.delayDays,
+        rainMult: preset.rainMult,
+        waterBudget: preset.waterBudget,
+        irrigMm: preset.irrigMm,
+      });
+    }
   };
 
   const handleIngestWeather = async () => {
