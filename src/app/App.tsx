@@ -11,7 +11,7 @@ import {
   Microscope, RefreshCw, X, CheckCircle, AlertCircle, Edit3,
   Trash2, MapPin, Landmark, Clock, Plus, ThumbsUp, ThumbsDown, BookOpen, Layers,
   Compass, Share2, Sparkles, Filter, CheckSquare, ShieldAlert, Sliders, Wrench,
-  FileSpreadsheet
+  FileSpreadsheet, MoreVertical
 } from "lucide-react";
 import {
   AreaChart, Area, LineChart, Line, BarChart, Bar,
@@ -238,7 +238,6 @@ function BNav({
     { id: "digitalTwin", icon: Layers, label: t("navDigitalTwin", lang), dest: "whatif" as Screen },
     { id: "services", icon: Wrench, label: t("navServices", lang), dest: "services" as Screen },
     { id: "library", icon: BookOpen, label: t("navLibrary", lang), dest: "library" as Screen },
-    { id: "profile", icon: User, label: t("navProfile", lang), dest: "profile" as Screen },
   ];
 
   return (
@@ -587,6 +586,7 @@ function HomeScreen({
 
   const [showARFIDrawer, setShowARFIDrawer] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showSettingsMenu, setShowSettingsMenu] = useState(false);
   const [diagnosisConfirmed, setDiagnosisConfirmed] = useState(false);
 
   const sprayAdvisory = evaluateSpraySafety(weather);
@@ -611,13 +611,13 @@ function HomeScreen({
         style={{ background: `linear-gradient(160deg, ${PD} 0%, ${P} 100%)`, borderRadius: "0 0 28px 28px" }}>
         <SBar light />
 
-        <div className="flex justify-between items-center mt-1 mb-2">
+        <div className="flex justify-between items-center gap-1.5 mt-1 mb-2">
           <SyncStatusBar onOpenPendingSync={onOpenPendingSync} />
-          <div className="flex gap-2 items-center">
+          <div className="relative flex gap-1.5 items-center shrink-0">
             {/* 1-Tap Instant Language Toggle: [ EN | தமிழ் ] (Plantix/Uzhavan Pattern) */}
             <button
               onClick={onOpenLangModal}
-              className="min-h-[44px] px-3 py-1.5 rounded-full flex items-center justify-center gap-1.5 bg-white/20 hover:bg-white/30 text-white text-xs font-bold active:scale-95 border border-white/30 transition-all cursor-pointer shadow-xs"
+              className="min-h-[44px] px-2.5 py-1.5 rounded-full flex items-center justify-center gap-1 bg-white/20 hover:bg-white/30 text-white text-xs font-bold active:scale-95 border border-white/30 transition-all cursor-pointer shadow-xs"
               title="Select advisory language"
               aria-label="EN | தமிழ் - Toggle language"
             >
@@ -628,10 +628,91 @@ function HomeScreen({
             <button
               onClick={() => setShowNotifications(true)}
               aria-label={lang === "Tamil" ? "அறிவிப்புகள்" : "Notifications"}
-              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center relative bg-white/20 active:scale-95 cursor-pointer">
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center relative bg-white/20 hover:bg-white/30 active:scale-95 transition-all cursor-pointer">
               <Bell size={18} color="#fff" />
-              <div className="absolute top-2 right-2 w-2 h-2 rounded-full" style={{ background: ACC }} />
+              <div className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full" style={{ background: ACC }} />
             </button>
+            <button
+              type="button"
+              onClick={() => navigate("profile")}
+              title={t("navProfile", lang)}
+              aria-label={t("navProfile", lang)}
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center bg-white/20 hover:bg-white/30 border border-white/25 text-white active:scale-95 transition-all cursor-pointer"
+            >
+              <User size={18} color="#fff" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowSettingsMenu((prev) => !prev)}
+              title={t("navSettings", lang)}
+              aria-label={t("navSettings", lang)}
+              aria-expanded={showSettingsMenu}
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center bg-white/20 hover:bg-white/30 text-white active:scale-95 transition-all cursor-pointer"
+            >
+              <MoreVertical size={18} color="#fff" />
+            </button>
+
+            {showSettingsMenu && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setShowSettingsMenu(false)}
+                />
+                <div
+                  role="menu"
+                  aria-label={t("navSettings", lang)}
+                  className="absolute right-0 top-12 z-50 w-56 rounded-2xl bg-white text-gray-800 shadow-2xl border border-emerald-900/10 py-1.5 overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => { setShowSettingsMenu(false); navigate("profile"); }}
+                    className="w-full px-3.5 py-2.5 text-left text-xs font-semibold hover:bg-[#F7FAF5] flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <User size={15} className="text-[#1B5E20]" />
+                    <span>{t("navProfile", lang)}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => { setShowSettingsMenu(false); navigate("editprofile"); }}
+                    className="w-full px-3.5 py-2.5 text-left text-xs font-semibold hover:bg-[#F7FAF5] flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <Edit3 size={15} className="text-[#1B5E20]" />
+                    <span>{t("editProfile", lang)}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => { setShowSettingsMenu(false); onOpenLangModal(); }}
+                    className="w-full px-3.5 py-2.5 text-left text-xs font-semibold hover:bg-[#F7FAF5] flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <Globe size={15} className="text-[#1B5E20]" />
+                    <span>{t("languageSelector", lang)}</span>
+                  </button>
+                  {onOpenPendingSync && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => { setShowSettingsMenu(false); onOpenPendingSync(); }}
+                      className="w-full px-3.5 py-2.5 text-left text-xs font-semibold hover:bg-[#F7FAF5] flex items-center gap-2.5 cursor-pointer"
+                    >
+                      <RefreshCw size={15} className="text-[#1B5E20]" />
+                      <span>Pending Sync Queue</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => { setShowSettingsMenu(false); navigate("fieldAccuracy"); }}
+                    className="w-full px-3.5 py-2.5 text-left text-xs font-semibold hover:bg-[#F7FAF5] flex items-center gap-2.5 border-t border-gray-100 cursor-pointer"
+                  >
+                    <Activity size={15} className="text-amber-700" />
+                    <span>{t("fieldAccuracyTitle", lang)}</span>
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
@@ -1848,11 +1929,21 @@ function ProfileScreen({
     <div className="flex flex-col h-full select-none" style={{ background: BG }}>
       <div className="pb-6" style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 32px 32px" }}>
         <SBar light />
-        <div className="flex justify-between px-5 pt-2">
-          <button onClick={onOpenLangModal} className="px-2.5 py-1 rounded-full bg-white/20 text-white text-xs font-bold flex items-center gap-1 cursor-pointer">
-            <Globe size={13} /> {user.language}
-          </button>
-          <button onClick={() => navigate("editprofile")} className="w-8 h-8 rounded-full flex items-center justify-center bg-white/20 cursor-pointer">
+        <div className="flex justify-between items-center px-5 pt-2">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => navigate("home")}
+              aria-label="Back"
+              className="w-9 h-9 rounded-full flex items-center justify-center bg-white/20 hover:bg-white/30 text-white cursor-pointer"
+            >
+              <ArrowLeft size={16} color="#fff" />
+            </button>
+            <button onClick={onOpenLangModal} className="px-2.5 py-1 rounded-full bg-white/20 text-white text-xs font-bold flex items-center gap-1 cursor-pointer">
+              <Globe size={13} /> {user.language}
+            </button>
+          </div>
+          <button onClick={() => navigate("editprofile")} aria-label={t("editProfile", lang)} className="w-9 h-9 rounded-full flex items-center justify-center bg-white/20 hover:bg-white/30 cursor-pointer">
             <Edit3 size={15} color="#fff" />
           </button>
         </div>
