@@ -83,18 +83,6 @@ export function SyncStatusBar({ onOpenPendingSync }: SyncStatusProps) {
           </>
         )}
       </button>
-
-      {/* Clickable Pending Sync Pill */}
-      {status.pendingCount > 0 && (
-        <button
-          onClick={handleManualSync}
-          title="Click to view pending offline changes"
-          className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[10px] text-amber-200 font-bold flex items-center gap-1 hover:bg-amber-500/30 cursor-pointer active:scale-95 transition-all"
-        >
-          <Clock size={10} className="text-amber-300" />
-          <span>{status.pendingCount} pending • காத்திருக்கிறது</span>
-        </button>
-      )}
     </div>
   );
 }
