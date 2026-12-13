@@ -138,6 +138,7 @@ export interface UserState {
   waterSource: string;
   mainCrops: string;
   language: AppLanguage;
+  avatarDataUrl?: string;
 }
 
 interface ToastState {
@@ -637,9 +638,13 @@ function HomeScreen({
               onClick={() => navigate("profile")}
               title={t("navProfile", lang)}
               aria-label={t("navProfile", lang)}
-              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center bg-white/20 hover:bg-white/30 border border-white/25 text-white active:scale-95 transition-all cursor-pointer"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center bg-white/20 hover:bg-white/30 border border-white/25 text-white active:scale-95 transition-all cursor-pointer overflow-hidden"
             >
-              <User size={18} color="#fff" />
+              {user.avatarDataUrl ? (
+                <img src={user.avatarDataUrl} alt={user.name || "Profile"} className="w-full h-full object-cover" />
+              ) : (
+                <User size={18} color="#fff" />
+              )}
             </button>
             <button
               type="button"
@@ -1873,6 +1878,7 @@ function ProfileScreen({
   onLogout,
   onDeleteAccount,
   onOpenLangModal,
+  onUpdateUser,
   showToast
 }: {
   navigate: (s: Screen) => void;
@@ -1880,6 +1886,7 @@ function ProfileScreen({
   onLogout: () => void;
   onDeleteAccount: () => void;
   onOpenLangModal: () => void;
+  onUpdateUser?: (u: UserState) => void;
   showToast?: (m: string, t?: ToastType) => void;
 }) {
   const lang = user.language;
@@ -1887,6 +1894,37 @@ function ProfileScreen({
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordLoading, setPasswordLoading] = useState(false);
+  const [showPhotoMenu, setShowPhotoMenu] = useState(false);
+  const avatarCameraRef = useRef<HTMLInputElement>(null);
+  const avatarUploadRef = useRef<HTMLInputElement>(null);
+
+  const handleAvatarFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 256;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        const minDim = Math.min(img.width, img.height);
+        const sx = (img.width - minDim) / 2;
+        const sy = (img.height - minDim) / 2;
+        ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+        onUpdateUser?.({ ...user, avatarDataUrl: dataUrl });
+        setShowPhotoMenu(false);
+        showToast?.(lang === "Tamil" ? "சுயவிவரப் படம் புதுப்பிக்கப்பட்டது!" : "Profile photo updated!", "success");
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handlePasswordUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1947,14 +1985,105 @@ function ProfileScreen({
             <Edit3 size={15} color="#fff" />
           </button>
         </div>
-        <div className="flex flex-col items-center mt-1">
-          <div className="w-16 h-16 rounded-full border-2 border-white/40 flex items-center justify-center bg-white/20 text-white font-black text-2xl shadow-md">
-            {user.name.charAt(0) || "F"}
-          </div>
-          <h3 className="font-bold text-lg text-white mt-2">{user.name || "Farmer"}</h3>
+        <div className="flex flex-col items-center mt-1 relative">
+          <input
+            ref={avatarCameraRef}
+            type="file"
+            accept="image/*"
+            capture="user"
+            onChange={handleAvatarFile}
+            className="hidden"
+          />
+          <input
+            ref={avatarUploadRef}
+            type="file"
+            accept="image/*"
+            onChange={handleAvatarFile}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPhotoMenu(true)}
+            aria-label={lang === "Tamil" ? "சுயவிவரப் படத்தை மாற்று" : "Change profile photo"}
+            className="relative w-20 h-20 rounded-full border-2 border-white/50 flex items-center justify-center bg-white/20 text-white font-black text-2xl shadow-md cursor-pointer group active:scale-95 transition-all"
+          >
+            {user.avatarDataUrl ? (
+              <img
+                src={user.avatarDataUrl}
+                alt={user.name || "Farmer"}
+                className="w-full h-full rounded-full object-cover"
+              />
+            ) : (
+              <span>{user.name.charAt(0) || "F"}</span>
+            )}
+            <span className="absolute -bottom-0.5 -right-0.5 w-7 h-7 rounded-full bg-white text-[#1B5E20] shadow-md flex items-center justify-center border border-emerald-900/15">
+              <Camera size={14} />
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowPhotoMenu(true)}
+            className="mt-1.5 text-[11px] font-semibold text-emerald-100 hover:text-white underline underline-offset-2 cursor-pointer"
+          >
+            {lang === "Tamil" ? "படம் எடு / பதிவேற்று" : "Take / Upload Photo"}
+          </button>
+          <h3 className="font-bold text-lg text-white mt-1">{user.name || "Farmer"}</h3>
           <p className="text-xs text-white/80">{user.village ? `${user.village}, ` : ""}{user.district}, {user.stateName}</p>
         </div>
       </div>
+
+      {showPhotoMenu && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={() => setShowPhotoMenu(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl bg-white p-4 shadow-2xl space-y-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h4 className="font-bold text-sm text-gray-900 text-center pb-1 border-b border-gray-100">
+              {lang === "Tamil" ? "சுயவிவரப் படம் (DP)" : "Profile Photo"}
+            </h4>
+            <button
+              type="button"
+              onClick={() => avatarCameraRef.current?.click()}
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#E8F5E9] hover:bg-emerald-100 text-[#1B5E20] font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Camera size={16} />
+              <span>{t("takePhoto", lang)}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => avatarUploadRef.current?.click()}
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#F7FAF5] hover:bg-gray-100 border border-emerald-900/10 text-gray-800 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <ImageIcon size={16} />
+              <span>{t("uploadImage", lang)}</span>
+            </button>
+            {user.avatarDataUrl && (
+              <button
+                type="button"
+                onClick={() => {
+                  onUpdateUser?.({ ...user, avatarDataUrl: undefined });
+                  setShowPhotoMenu(false);
+                  showToast?.(lang === "Tamil" ? "சுயவிவரப் படம் நீக்கப்பட்டது" : "Profile photo removed", "info");
+                }}
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Trash2 size={15} />
+                <span>{lang === "Tamil" ? "படத்தை நீக்கு" : "Remove Photo"}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowPhotoMenu(false)}
+              className="w-full min-h-[44px] px-4 py-2 rounded-xl text-gray-500 font-semibold text-xs hover:bg-gray-50 cursor-pointer"
+            >
+              {t("common.cancel", lang)}
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3" style={{ scrollbarWidth: "none" }}>
         {/* Account Info Card */}
@@ -3155,6 +3284,7 @@ export default function App() {
             onLogout={handleLogout}
             onDeleteAccount={handleDeleteAccount}
             onOpenLangModal={() => setShowLangModal(true)}
+            onUpdateUser={updateUser}
             showToast={showToast}
           />
         )}
