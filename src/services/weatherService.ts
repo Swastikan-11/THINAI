@@ -95,7 +95,34 @@ export function getCurrentLocationCoordinates(): Promise<{ lat: number; lon: num
  */
 const GEOCODE_CACHE: Record<string, { lat: number; lon: number }> = {};
 
-export async function getLiveWeather(districtOrCoords?: string | { lat: number; lon: number }): Promise<WeatherData> {
+async function fetchWithBackoff(
+  url: string,
+  maxRetries = 3,
+  backoffBaseMs = 400
+): Promise<Response> {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(6000) });
+      if (res.ok) return res;
+      if (res.status !== 503 && res.status < 500) {
+        throw new Error(`Open-Meteo HTTP ${res.status}`);
+      }
+      lastErr = new Error(`Open-Meteo HTTP ${res.status}`);
+    } catch (err) {
+      lastErr = err;
+    }
+    if (attempt < maxRetries && backoffBaseMs > 0) {
+      await new Promise((r) => setTimeout(r, backoffBaseMs * Math.pow(2, attempt)));
+    }
+  }
+  throw lastErr;
+}
+
+export async function getLiveWeather(
+  districtOrCoords?: string | { lat: number; lon: number },
+  options?: { maxRetries?: number; backoffBaseMs?: number }
+): Promise<WeatherData> {
   let lat = 11.0168; // Default Coimbatore
   let lon = 76.9558;
   let locationLabel = "Coimbatore";
@@ -148,10 +175,11 @@ export async function getLiveWeather(districtOrCoords?: string | { lat: number; 
   const endpoint = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=auto&forecast_days=7`;
 
   try {
-    const res = await fetch(endpoint, { cache: "no-store", signal: AbortSignal.timeout(6000) });
-    if (!res.ok) {
-      throw new Error(`Open-Meteo HTTP ${res.status}`);
-    }
+    const res = await fetchWithBackoff(
+      endpoint,
+      options?.maxRetries ?? 2,
+      options?.backoffBaseMs ?? 400
+    );
     const data = await res.json();
     const current = data.current || {};
     const wmo = decodeWmoWeather(current.weather_code ?? 0);
@@ -258,8 +286,8 @@ export async function getLiveWeather(districtOrCoords?: string | { lat: number; 
     }
 
     return weatherData;
-  } catch (e) {
-    console.warn("Live weather fetch failed, querying local Dexie cache:", e);
+  } catch {
+    // Silent fallback to Dexie cache (no console.error / console.warn spam on 503/offline)
     return await getCachedOrUnavailableWeather(locationLabel);
   }
 }

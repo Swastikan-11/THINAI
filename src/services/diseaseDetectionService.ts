@@ -1,4 +1,4 @@
-import { runNeuralDiseaseInference, NeuralInferenceResult, COVERED_MODEL_CROPS } from "./litertInferenceService";
+import type { NeuralInferenceResult } from "./litertInferenceService";
 
 export interface VisualFeatureMetrics {
   processedResolution: string; // e.g. "224x224 RGB"
@@ -320,6 +320,7 @@ export async function detectCropDisease(
   }
 
   // 1. EXECUTE LITERT.JS MOBILENETV2 NEURAL INFERENCE
+  const { runNeuralDiseaseInference } = await import("./litertInferenceService");
   const neuralResult = await runNeuralDiseaseInference(imageData, preferredCrop);
 
   // A. Out of Domain Crop Boundary: "limited guidance, expert advice suggested"

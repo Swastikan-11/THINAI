@@ -13,10 +13,6 @@ import {
   Compass, Share2, Sparkles, Filter, CheckSquare, ShieldAlert, Sliders, Wrench,
   FileSpreadsheet, MoreVertical
 } from "lucide-react";
-import {
-  AreaChart, Area, LineChart, Line, BarChart, Bar,
-  XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid
-} from "recharts";
 
 // ─── THINAI Core Services ──────────────────────────────────────────────────────
 import {
@@ -89,22 +85,22 @@ import { PendingSyncModal } from "./components/PendingSyncModal";
 import { LoginScreen, RegisterScreen, OnboardingScreen } from "./components/AuthScreens";
 import { FieldSelector } from "./components/FieldSelector";
 import { ARFIDrawer, ARFIData } from "./components/ARFIDrawer";
-import { WhatIfLabScreen } from "./components/WhatIfLabScreen";
+const WhatIfLabScreen = lazy(() => import("./components/WhatIfLabScreen").then((m) => ({ default: m.WhatIfLabScreen })));
 import { agriTwinClient, ScenarioInput } from "../services/agriTwinService";
 const AgriTwinScreen = lazy(() => import("./components/AgriTwinScreen").then((m) => ({ default: m.AgriTwinScreen })));
 import { DataBadge, DataStatus } from "./components/DataBadge";
 import { CoreEngineCard } from "./components/CoreEngineCard";
-import { SchemesScreen } from "./components/SchemesScreen";
-import { FarmServicesScreen } from "./components/FarmServicesScreen";
-import { CropGuideScreen } from "./components/CropGuideScreen";
-import { CropHealthLibrary } from "./components/CropHealthLibrary";
-import { FertilizerCalculatorScreen } from "./components/FertilizerCalculatorScreen";
-import { CropDoctorScreen } from "./components/CropDoctorScreen";
+const SchemesScreen = lazy(() => import("./components/SchemesScreen").then((m) => ({ default: m.SchemesScreen })));
+const FarmServicesScreen = lazy(() => import("./components/FarmServicesScreen").then((m) => ({ default: m.FarmServicesScreen })));
+const CropGuideScreen = lazy(() => import("./components/CropGuideScreen").then((m) => ({ default: m.CropGuideScreen })));
+const CropHealthLibrary = lazy(() => import("./components/CropHealthLibrary").then((m) => ({ default: m.CropHealthLibrary })));
+const FertilizerCalculatorScreen = lazy(() => import("./components/FertilizerCalculatorScreen").then((m) => ({ default: m.FertilizerCalculatorScreen })));
+const CropDoctorScreen = lazy(() => import("./components/CropDoctorScreen").then((m) => ({ default: m.CropDoctorScreen })));
 import { UNIFIED_CROP_CATALOG } from "../services/cropCatalog";
 import { CropSelectorDropdown } from "./components/CropSelectorDropdown";
-import { FieldAccuracyScreen } from "./components/FieldAccuracyScreen";
-import { OfficerDashboardScreen } from "./components/OfficerDashboardScreen";
-import { FarmRecordsScreen } from "./components/FarmRecordsScreen";
+const FieldAccuracyScreen = lazy(() => import("./components/FieldAccuracyScreen").then((m) => ({ default: m.FieldAccuracyScreen })));
+const OfficerDashboardScreen = lazy(() => import("./components/OfficerDashboardScreen").then((m) => ({ default: m.OfficerDashboardScreen })));
+const FarmRecordsScreen = lazy(() => import("./components/FarmRecordsScreen").then((m) => ({ default: m.FarmRecordsScreen })));
 import { LanguageDropdown } from "./components/LanguageDropdown";
 import { TranslationErrorReportModal } from "./components/TranslationErrorReportModal";
 
@@ -3040,6 +3036,7 @@ export default function App() {
 
       {/* Screen Router */}
       <main className="flex-1 overflow-hidden" role="main">
+        <Suspense fallback={<div className="p-8 text-center text-sm text-gray-600">Loading THINAI farm module, please wait...</div>}>
         {screen === "splash" && (
           <div className="h-full flex flex-col items-center justify-center p-6 text-center select-none"
             style={{ background: `linear-gradient(160deg, ${PD} 0%, ${P} 100%)` }}>
@@ -3315,6 +3312,7 @@ export default function App() {
             showToast={showToast}
           />
         )}
+        </Suspense>
       </main>
 
       {/* Persistent Bottom Navigation */}
