@@ -1567,6 +1567,10 @@ function AIScreen({
         soilMoisture: user.soilMoistureStatus === "dry" ? 25 : user.soilMoistureStatus === "wet" ? 85 : 55,
         weatherCondition: weather.condition,
         rainfallExpected: weather.rainfallMmExpected,
+        rainProbability: weather.rainProbability,
+        windSpeed: weather.windSpeed,
+        forecastTimestamp: weather.lastUpdatedLabel || weather.updatedAt,
+        weatherStatus: weather.status,
         temperature: weather.temperature,
         language: lang,
         nextBestAction: decisionResult.primaryRecommendation
@@ -1672,6 +1676,10 @@ function AIScreen({
         soilMoisture: user.soilMoistureStatus === "dry" ? 25 : user.soilMoistureStatus === "wet" ? 85 : 55,
         weatherCondition: weather.condition,
         rainfallExpected: weather.rainfallMmExpected,
+        rainProbability: weather.rainProbability,
+        windSpeed: weather.windSpeed,
+        forecastTimestamp: weather.lastUpdatedLabel || weather.updatedAt,
+        weatherStatus: weather.status,
         temperature: weather.temperature,
         language: lang,
         nextBestAction: decisionResult.primaryRecommendation
@@ -1823,6 +1831,15 @@ function AIScreen({
                     <span>View in 3D Twin</span>
                   </button>
                 </div>
+              )}
+              {m.from === "ai" && (m.text.includes("extension officer") || m.text.includes("வேளாண் விரிவாக்க அலுவலரிடம்")) && (
+                <a
+                  href="tel:18001801551"
+                  className="mt-2 min-h-[44px] px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-amber-100"
+                >
+                  <Phone size={14} />
+                  <span>{lang === "Tamil" ? "உழவர் உதவி எண்: 1800-180-1551" : "Ask Extension Officer / Kisan Helpline: 1800-180-1551"}</span>
+                </a>
               )}
               <div className="flex justify-between items-center mt-2 pt-1 border-t border-black/10 text-[9px] opacity-70">
                 <span>{m.timestamp}</span>

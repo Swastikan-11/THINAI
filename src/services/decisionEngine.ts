@@ -350,10 +350,10 @@ export function generateFarmDecisions(inputs: DecisionInputs): DecisionEngineRes
     const heavyRain = rain > 5;
     recommendations.push({
       id: "split_nitrogen_application",
-      title: "Split Nitrogen Top-Dressing Plan",
+      title: "Split Nitrogen Top-Dressing Plan (Fertilizer Doses UNVERIFIED)",
       action: heavyRain
-        ? "Prepare 25 kg/acre Urea mixed with 5 kg Zinc Sulphate and neem cake; apply 2 days after rain stops."
-        : "Apply 25 kg/acre Urea mixed with 5 kg Zinc Sulphate and neem cake in moist soil during cooler morning hours.",
+        ? "Hold nitrogen top-dressing until 2 days after rain stops; specific fertilizer doses are UNVERIFIED pending agronomist sign-off."
+        : "Plan split nitrogen top-dressing on moist soil; specific fertilizer doses are UNVERIFIED pending agronomist sign-off — consult your AAO or soil health card.",
       when: heavyRain
         ? "2 days after rainfall recedes (apply when soil is moist but free of standing surface runoff)."
         : "Tomorrow morning (6:00 AM - 9:00 AM) after light irrigation or morning dew.",
@@ -370,13 +370,13 @@ export function generateFarmDecisions(inputs: DecisionInputs): DecisionEngineRes
         `Soil type: ${inputs.soilType || "Clay Loam"} retains nutrients best when moist rather than flooded`
       ],
       risk: "Severe fertilizer wastage, ground water contamination, and vegetative stunting.",
-      alternativeAction: "Apply enriched farmyard manure (FYM) or vermicompost along borders if chemical fertilizer is delayed.",
+      alternativeAction: "Apply enriched farmyard manure (FYM) or vermicompost along borders, or confirm exact NPK dose with your Extension Officer (AAO).",
       feedbackInfluence: heavyRain
         ? "Calibrated to prevent chemical runoff during forecasted precipitation."
         : "Calibrated for low-rainfall nitrogen retention in moist root zone.",
       recommendation: heavyRain
-        ? "Schedule 25 kg/acre Urea top-dressing with 5 kg Zinc Sulphate after rainfall recedes."
-        : "Apply 25 kg/acre Urea top-dressing with 5 kg Zinc Sulphate onto moist soil.",
+        ? "Hold nitrogen top-dressing until rainfall recedes (fertilizer doses UNVERIFIED pending agronomist sign-off)."
+        : "Plan split nitrogen top-dressing onto moist soil per soil health card (fertilizer doses UNVERIFIED pending agronomist sign-off).",
       reason: heavyRain
         ? "Tillering stage requires peak nitrogen for maximum productive panicle formation. Applying before heavy rain causes leaching."
         : "Tillering stage requires peak nitrogen for productive panicle formation; dry weather keeps applied nutrients in the root zone.",

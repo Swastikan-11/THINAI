@@ -3,8 +3,9 @@
 // Languages: English & Tamil Only (Unreviewed Languages Hidden)
 
 import { Recommendation } from "./decisionEngine";
-import { AppLanguage } from "./i18n";
+import { AppLanguage, isLanguageReviewed } from "./i18n";
 import type { ScenarioInput, InterventionCandidate } from "./agriTwinService";
+import { UNVERIFIED_SAFETY_NOTICE } from "./languageSafetyService";
 import {
   guardChemicalAdvice,
   isChemicalDosageQuery,
@@ -27,6 +28,10 @@ export interface FarmerContext {
   soilMoisture: number;
   weatherCondition: string;
   rainfallExpected: number;
+  rainProbability?: number;
+  windSpeed?: number;
+  forecastTimestamp?: string;
+  weatherStatus?: "LIVE" | "CACHED" | "OFFLINE";
   temperature: number;
   language: AppLanguage;
   nextBestAction?: Recommendation;
@@ -170,12 +175,12 @@ export const CURATED_KNOWLEDGE_BASE: CuratedKnowledgeEntry[] = [
 
 • **Probable Cause:** Saturated soil conditions and overcast skies restrict aerobic root respiration, causing temporary nitrogen immobilisation and leaching of nitrate ions below active root depth.
 • **Differentiating Symptoms:** Uniform pale yellowing of older lower leaves indicates nitrogen deficiency. Interveinal bronzing/yellowing with brown spots indicates zinc deficiency (Khaira disease).
-• **Action:** Ensure surface water is completely drained from plots. After rainfall ceases and soil aerates, top-dress with split urea @ 20-25 kg/acre combined with neem cake powder. If zinc deficiency is diagnosed, apply 0.5% Zinc Sulphate + 0.25% Lime foliar spray.`,
+• **Action:** Ensure surface water is completely drained from plots. After rainfall ceases and soil aerates, consider split nitrogen/zinc top-dressing — specific fertilizer doses are marked UNVERIFIED until agronomist sign-off (check your soil health card or ask your AAO).`,
     answerTa: `🍃 **இலைகள் மஞ்சள் நிறமாதல் - காரணங்களும் மேலாண்மையும்:**
 
 • **காரணம்:** தொடர் மழை மற்றும் வயலில் நீர் தேங்குவதால் வேர்களுக்கு பிராணவாயு கிடைக்காமல் தழைச்சத்தை (நைட்ரஜன்) கிரகிப்பது தடைபடுகிறது.
 • **அடையாளங்கள்:** அடி இலைகள் சீராக வெளிர் மஞ்சள் நிறமாவது தழைச்சத்து குறைபாடு. இலை நரம்புகளுக்கு இடையில் செம்பழுப்புப் புள்ளிகள் தோன்றுவது துத்தநாகக் குறைபாடு.
-• **நடவடிக்கை:** தேங்கிய நீரை வடிக்கவும். மழை நின்ற பின் ஏக்கருக்கு 20-25 கிலோ யூரியாவை வேப்பம் புண்ணாக்குடன் கலந்து இடவும். துத்தநாகக் குறைபாடு இருந்தால் 0.5% ஜிங்க் சல்பேட் + 0.25% சுண்ணாம்பு தெளிக்கவும்.`,
+• **நடவடிக்கை:** தேங்கிய நீரை வடிக்கவும். மழை நின்ற பின் பிரித்து உரமிடுதல் குறித்து உங்கள் மண் வள அட்டை அல்லது வேளாண் அலுவலரை (AAO) அணுகவும் (உர அளவுகள் சரிபார்க்கப்படாதவை / UNVERIFIED).`,
     citation: "TNAU Department of Soil Science & Agricultural Chemistry - Micronutrient & Fertilizer Compendium",
     sourceUrl: "https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_micronutrients.html"
   },
@@ -316,7 +321,7 @@ export const CURATED_KNOWLEDGE_BASE: CuratedKnowledgeEntry[] = [
   {
     id: "today-action-priorities",
     topic: "Daily Agronomic Action Prioritization",
-    keywords: ["today", "do today", "action", "இன்று", "செய்ய வேண்டும்", "பணி"],
+    keywords: ["do today", "daily action", "செய்ய வேண்டும்", "இன்றைய பணி"],
     crops: ["All Crops"],
     questionPatterns: [
       /what should i do today/i,
@@ -445,24 +450,114 @@ ${action.feedbackInfluence ? `🔄 *Adaptive Farm History: ${action.feedbackInfl
  */
 export function generateContextualResponse(query: string, context: FarmerContext): string {
   const q = query.toLowerCase().trim();
-  const isTamil = context.language === "Tamil";
+  const hasTamilScript = /[\u0B80-\u0BFF]/.test(query);
+  const isTamil = hasTamilScript || context.language === "Tamil";
+  const isUnreviewedOtherLang =
+    !isTamil && context.language !== "English" && !isLanguageReviewed(context.language);
+
+  const applyReviewNotice = (msg: string) =>
+    isUnreviewedOtherLang ? `${UNVERIFIED_SAFETY_NOTICE}\n\n${msg}` : msg;
 
   if (!q) {
-    return isTamil ? UNVERIFIED_FALLBACK_TA : UNVERIFIED_FALLBACK_EN;
+    return applyReviewNotice(isTamil ? UNVERIFIED_FALLBACK_TA : UNVERIFIED_FALLBACK_EN);
   }
 
-  // Check Next-Best-Action query (only when not asking for chemical pesticide dosages)
-  if (
-    !isChemicalDosageQuery(q) &&
-    (q.includes("today") || q.includes("what should i do") ||
-    q.includes("செயல்") || q.includes("இன்று") || q.includes("பணி"))
-  ) {
-    if (context.nextBestAction) {
-      return guardChemicalAdvice(formatNextBestActionResponse(context.nextBestAction, context), {
-        language: context.language,
+  // Chemical dosage / product queries must always be refused with cultural advice + AAO referral
+  if (isChemicalDosageQuery(q)) {
+    // Check if a specific disease entry matched so we preserve cultural/biological guidance + AAO referral
+    let diseaseEntry: CuratedKnowledgeEntry | null = null;
+    for (const entry of CURATED_KNOWLEDGE_BASE) {
+      if (
+        /blast|borer|blight/.test(entry.id) &&
+        (entry.questionPatterns.some((p) => p.test(q)) || entry.keywords.some((kw) => q.includes(kw.toLowerCase())))
+      ) {
+        diseaseEntry = entry;
+        break;
+      }
+    }
+    if (diseaseEntry) {
+      const rawBody = isTamil ? diseaseEntry.answerTa : diseaseEntry.answerEn;
+      const guardedBody = guardChemicalAdvice(rawBody, {
+        language: isTamil ? "Tamil" : "English",
         remedyStatus: "UNVERIFIED",
       });
+      const referral = isTamil ? AAO_REFERRAL_TA : AAO_REFERRAL_EN;
+      const withReferral = guardedBody.includes("1800-180-1551") ? guardedBody : `${guardedBody}\n\n${referral}`;
+      const citationFooter = isTamil
+        ? `\n\n📚 **ஆதார வெளியீடு:** ${diseaseEntry.citation}\n🔗 ${diseaseEntry.sourceUrl}`
+        : `\n\n📚 **Verified Citation:** ${diseaseEntry.citation}\n🔗 ${diseaseEntry.sourceUrl}`;
+      return applyReviewNotice(`${withReferral}${citationFooter}`);
     }
+    return applyReviewNotice(
+      isTamil ? `${CULTURAL_ONLY_TA}\n\n${AAO_REFERRAL_TA}` : `${CULTURAL_ONLY_EN}\n\n${AAO_REFERRAL_EN}`
+    );
+  }
+
+  // Live / Cached forecast-aware Irrigation & Spray answers
+  const rainMm = Number(context.rainfallExpected ?? 0);
+  const rainProb = context.rainProbability ?? (rainMm > 5 ? 70 : 10);
+  const windKmh = context.windSpeed ?? 12;
+  const wxStatus = context.weatherStatus || "LIVE";
+  const wxTime = context.forecastTimestamp || "Latest forecast";
+
+  const isIrrigationQ =
+    /(?:when.*(?:irrigate|water)|should i irrigate|next.*irrigation|delay.*irrigation|பாசனம்.*(?:எப்போது|செய்யலாமா|தேவையா)|தண்ணீர்.*பாய்ச்ச|பாசனத்தை.*தள்ளி)/i.test(q);
+  const isSprayWeatherQ =
+    /(?:can i spray|spray.*(?:today|now)|neem oil.*(?:today|spray)|மழை.*(?:வருமா|தெளிக்க)|மருந்து.*தெளிக்கலாமா|வேப்ப.*தெளிக்க)/i.test(q);
+  const isPriceQ = /(?:price|mandi|rate|விலை|சந்தை)/i.test(q);
+
+  if (isIrrigationQ) {
+    const rainHigh = rainMm >= 10 || rainProb >= 50;
+    const body = isTamil
+      ? `💧 **பாசன மேலாண்மை & மழை பாதுகாப்பு ஆலோசனை (${wxStatus} முன்னறிவிப்பு: ${wxTime}):**\n\n• **வானிலை நிலவரம்:** ${rainMm.toFixed(1)} மி.மீ மழை வாய்ப்பு (${rainProb}%), வெப்பநிலை ${context.temperature}°C, மண் ஈரப்பதம் ${context.soilMoisture}%.\n• **பரிந்துரை:** ${
+          rainHigh
+            ? "அடுத்த 24-48 மணி நேரத்தில் மழை பெய்ய அதிக வாய்ப்புள்ளதால் பாசனத்தை 24-48 மணி நேரம் தள்ளிப்போடவும்."
+            : context.soilMoisture < 50
+            ? "மழை வாய்ப்பு குறைவாகவும் மண் ஈரப்பதம் 50%-க்கு கீழும் உள்ளதால் காலை அல்லது மாலை வேளையில் இலேசான பாசனம் செய்யலாம்."
+            : "மண் ஈரப்பதம் போதுமான அளவில் (>50%) உள்ளதால் இன்று பாசனம் தேவையில்லை; மழைப்பொழிவு குறைவாக உள்ளது."
+        }\n\n📚 **ஆதார வெளியீடு:** TNAU Agritech Portal - Water Management Guidelines (TNAU/WTC/2023)\n🔗 https://agritech.tnau.ac.in/agriculture/agri_irrigationmgt.html`
+      : `💧 **Irrigation Scheduling & Drainage Advisory (${wxStatus} Forecast: ${wxTime}):**\n\n• **Forecast Readout:** ${rainMm.toFixed(1)} mm expected rain (${rainProb}% probability), ${context.temperature}°C, soil moisture ${context.soilMoisture}%.\n• **Action:** ${
+          rainHigh
+            ? "Forecasted rainfall is high (>=10 mm or >=50% probability). Delay surface/drip irrigation by 24–48 hours and clear field drainage bunds."
+            : context.soilMoisture < 50
+            ? "Low rain expected (<10 mm) and soil moisture is below 50%. Safe to irrigate lightly during cool morning hours."
+            : "Low rain expected (<10 mm), and current soil moisture is adequate (>=50%). Hold irrigation today and re-check soil moisture tomorrow."
+        }\n\n📚 **Verified Citation:** TNAU Agritech Portal - Water Management Guidelines (TNAU/WTC/2023)\n🔗 https://agritech.tnau.ac.in/agriculture/agri_irrigationmgt.html`;
+    return applyReviewNotice(body);
+  }
+
+  if (isSprayWeatherQ) {
+    const unsafeSpray = rainMm >= 2 || rainProb >= 40 || windKmh > 15 || context.temperature > 35;
+    const body = isTamil
+      ? `⚠️ **மருந்து தெளிப்பு & வானிலை ஆலோசனை (${wxStatus} முன்னறிவிப்பு: ${wxTime}):**\n\n• **வானிலை நிலவரம்:** மழை ${rainMm.toFixed(1)} மி.மீ (${rainProb}%), காற்று ${windKmh} கி.மீ/மணி, வெப்பநிலை ${context.temperature}°C.\n• **பரிந்துரை:** ${
+          unsafeSpray
+            ? "தற்போதைய மழை/காற்று/வெயில் சூழலில் தெளிக்க வேண்டாம் (மருந்து வீணாகும் அல்லது காற்றில் அடித்துச் செல்லப்படும்)."
+            : "தற்போது மழை வாய்ப்பு குறைவு மற்றும் காற்று வேகம் 15 கி.மீ/மணிக்கு கீழ் உள்ளதால் காலை அல்லது மாலை வேளையில் பாதுகாப்பாகத் தெளிக்கலாம்."
+        }\n\n📚 **ஆதார வெளியீடு:** Central Insecticides Board & Registration Committee (CIBRC) Code of Practice\n🔗 http://ppqs.gov.in/divisions/cib-rc`
+      : `⚠️ **Spray Window & Weather Advisory (${wxStatus} Forecast: ${wxTime}):**\n\n• **Forecast Readout:** ${rainMm.toFixed(1)} mm expected rain (${rainProb}% probability), wind ${windKmh} km/h, temp ${context.temperature}°C.\n• **Action:** ${
+          unsafeSpray
+            ? "Hold spraying right now due to rain wash-off, high wind (>15 km/h), or heat (>35°C)."
+            : "Weather window is favorable (low rain risk, wind <= 15 km/h). If applying botanical/neem spray, wear protective gear and spray during cool morning/evening hours."
+        }\n\n📚 **Verified Citation:** Central Insecticides Board & Registration Committee (CIBRC) Code of Practice\n🔗 http://ppqs.gov.in/divisions/cib-rc`;
+    return applyReviewNotice(body);
+  }
+
+  // Price questions are not in the curated agronomic KB — use honest fallback (never generic urea)
+  if (isPriceQ) {
+    return applyReviewNotice(isTamil ? UNVERIFIED_FALLBACK_TA : UNVERIFIED_FALLBACK_EN);
+  }
+
+  // Check Next-Best-Action query ONLY when specifically asking for daily plan
+  const isDailyPlanQ =
+    q === "today" ||
+    /what should i do today|next best action|இன்று.*என்ன.*செய்ய|இன்றைய.*பணி|அடுத்த சிறந்த நடவடிக்கை/.test(q);
+  if (isDailyPlanQ && context.nextBestAction) {
+    return applyReviewNotice(
+      guardChemicalAdvice(formatNextBestActionResponse(context.nextBestAction, context), {
+        language: isTamil ? "Tamil" : "English",
+        remedyStatus: "UNVERIFIED",
+      })
+    );
   }
 
   // Search curated knowledge base using pattern matching and keyword density
@@ -493,41 +588,19 @@ export function generateContextualResponse(query: string, context: FarmerContext
     }
   }
 
-  // Chemical dosage / product queries must always be refused with cultural advice + AAO referral
-  if (isChemicalDosageQuery(q)) {
-    // If a specific disease entry matched (e.g. rice blast / stem borer), guard it so cultural/biological advice remains + AAO referral
-    if (bestMatch && highestScore >= 1.0 && /blast|borer|blight|கருகல்|துளைப்பான்|குலை/i.test(bestMatch.id + " " + q)) {
-      const rawBody = isTamil ? bestMatch.answerTa : bestMatch.answerEn;
-      const guardedBody = guardChemicalAdvice(rawBody, {
-        language: context.language,
-        remedyStatus: "UNVERIFIED",
-      });
-      const referral = isTamil ? AAO_REFERRAL_TA : AAO_REFERRAL_EN;
-      const withReferral = guardedBody.includes("1800-180-1551") ? guardedBody : `${guardedBody}\n\n${referral}`;
-      const citationFooter = isTamil
-        ? `\n\n📚 **ஆதார வெளியீடு:** ${bestMatch.citation}\n🔗 ${bestMatch.sourceUrl}`
-        : `\n\n📚 **Verified Citation:** ${bestMatch.citation}\n🔗 ${bestMatch.sourceUrl}`;
-      return `${withReferral}${citationFooter}`;
-    }
-    return isTamil
-      ? `${CULTURAL_ONLY_TA}\n\n${AAO_REFERRAL_TA}`
-      : `${CULTURAL_ONLY_EN}\n\n${AAO_REFERRAL_EN}`;
-  }
-
   // Minimum match threshold required for verified answer
   if (bestMatch && highestScore >= 1.0) {
     const rawBody = isTamil ? bestMatch.answerTa : bestMatch.answerEn;
     const guardedBody = guardChemicalAdvice(rawBody, {
-      language: context.language,
+      language: isTamil ? "Tamil" : "English",
       remedyStatus: "UNVERIFIED",
     });
     const citationFooter = isTamil
       ? `\n\n📚 **ஆதார வெளியீடு:** ${bestMatch.citation}\n🔗 ${bestMatch.sourceUrl}`
       : `\n\n📚 **Verified Citation:** ${bestMatch.citation}\n🔗 ${bestMatch.sourceUrl}`;
-    return `${guardedBody}${citationFooter}`;
+    return applyReviewNotice(`${guardedBody}${citationFooter}`);
   }
 
-  // Strict honest fallback per Phase 3 requirement:
-  // "If a question is not covered, say 'I don't have verified information; ask your extension officer'."
-  return isTamil ? UNVERIFIED_FALLBACK_TA : UNVERIFIED_FALLBACK_EN;
+  // Strict honest fallback: never return generic urea
+  return applyReviewNotice(isTamil ? UNVERIFIED_FALLBACK_TA : UNVERIFIED_FALLBACK_EN);
 }
