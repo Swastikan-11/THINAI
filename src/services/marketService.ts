@@ -66,8 +66,70 @@ export async function fetchLiveAgmarknetPrice(
 
   const apiKey = customApiKey !== undefined ? customApiKey : getAgmarknetApiKey();
 
-  // 2. Missing API Key: transparently inform user without fabricated numbers
+  // 2. When no client API key is present, read the static GitHub-Action-published snapshot (zero key in bundle)
   if (!apiKey) {
+    try {
+      const snapRes = await fetch("./data/mandi_tn.json", { signal: AbortSignal.timeout(4000) });
+      if (snapRes.ok) {
+        const snap = await snapRes.json();
+        const recs = Array.isArray(snap?.records) ? snap.records : [];
+        const match =
+          recs.find(
+            (r: any) =>
+              (r.commodity_id === selected.id ||
+                String(r.commodity || "").toLowerCase() === commodityName.toLowerCase()) &&
+              String(r.district || "").toLowerCase() === district.toLowerCase()
+          ) ||
+          recs.find(
+            (r: any) =>
+              r.commodity_id === selected.id ||
+              String(r.commodity || "").toLowerCase() === commodityName.toLowerCase()
+          );
+
+        if (match && Number(match.modal_price) > 0) {
+          const modal = Number(match.modal_price);
+          const min = Number(match.min_price) || modal;
+          const max = Number(match.max_price) || modal;
+          const fetchedLabel = snap.fetchedAt
+            ? new Date(snap.fetchedAt).toLocaleDateString()
+            : timeStr;
+          const staticResult: AgmarknetPriceResult = {
+            isAvailable: true,
+            status: "CACHED",
+            commodity: match.commodity || selected.labelEn,
+            variety: match.variety || "Local FAQ",
+            market: match.market ? `${match.market} APMC Mandi` : `${match.district || district} APMC Yard`,
+            district: match.district || district,
+            state: match.state || "Tamil Nadu",
+            modalPricePerQuintal: modal,
+            minPricePerQuintal: min,
+            maxPricePerQuintal: max,
+            arrivalDate: match.arrival_date || fetchedLabel,
+            lastUpdatedTime: `${match.arrival_date || fetchedLabel}`,
+            source: snap.source || "Data sourced from Open Government Data (OGD) Platform India - data.gov.in",
+          };
+          try {
+            await db.cachedMarket.put({
+              commodity: selected.id,
+              data: staticResult,
+              source: staticResult.source,
+              fetched_at: snap.fetchedAt || now.toISOString(),
+              expires_at: new Date(now.getTime() + 24 * 3600000).toISOString(),
+              data_version: "v1.0",
+              location: district,
+              isLive: false,
+            });
+          } catch {}
+          return staticResult;
+        }
+      }
+    } catch {
+      // Static snapshot unavailable or offline; fall through to Dexie cache / unavailable notice
+    }
+
+    const cached = await getCachedAgmarknetPrice(selected.id, district);
+    if (cached.isAvailable) return cached;
+
     return {
       isAvailable: false,
       status: "PRICE_UNAVAILABLE",

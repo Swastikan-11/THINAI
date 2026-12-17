@@ -1,0 +1,29 @@
+name: Fetch Tamil Nadu Mandi Prices
+
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-mandi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Fetch Tamil Nadu Agmarknet snapshot
+        env:
+          DATA_GOV_IN_API_KEY: ${{ secrets.DATA_GOV_IN_API_KEY }}
+        run: node scripts/fetch_mandi_tn.mjs
+      - name: Commit updated mandi snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/data/mandi_tn.json
+          git diff --cached --quiet || git commit -m "chore(data): update Tamil Nadu mandi_tn.json snapshot"
+          git push

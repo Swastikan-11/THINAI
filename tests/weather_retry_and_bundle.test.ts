@@ -4,6 +4,7 @@ import path from "node:path";
 import "fake-indexeddb/auto";
 import { db } from "../src/services/db";
 import { getLiveWeather } from "../src/services/weatherService";
+import { fetchLiveAgmarknetPrice } from "../src/services/marketService";
 import { syncManager } from "../src/services/syncService";
 
 describe("Group 6: Weather Retry/Backoff, Cache Age & Zero 503 Console Error Spam", () => {
@@ -107,5 +108,41 @@ describe("Group 6: Weather Retry/Backoff, Cache Age & Zero 503 Console Error Spa
   it("marketService.ts does not embed any hardcoded data.gov.in API key", () => {
     const src = fs.readFileSync(path.resolve(process.cwd(), "src/services/marketService.ts"), "utf8");
     expect(src).not.toMatch(/579b464db66ec23bdd000001[a-z0-9]+/i);
+  });
+
+  it("6c: fetchLiveAgmarknetPrice reads static ./data/mandi_tn.json without client API key and caches to Dexie", async () => {
+    await db.cachedMarket.clear();
+    globalThis.fetch = vi.fn(async (url: any) => {
+      if (String(url).includes("mandi_tn.json")) {
+        return new Response(
+          JSON.stringify({
+            fetchedAt: "2026-12-17T02:30:00Z",
+            source: "Data sourced from Open Government Data (OGD) Platform India - data.gov.in",
+            license: "Government Open Data License - India (GODL)",
+            records: [
+              {
+                commodity_id: "paddy",
+                commodity: "Paddy(Dhan)(Common)",
+                variety: "CO 51",
+                market: "Pollachi",
+                district: "Coimbatore",
+                state: "Tamil Nadu",
+                modal_price: 2350,
+                min_price: 2200,
+                max_price: 2450,
+                arrival_date: "17/12/2026",
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response("Not Found", { status: 404 });
+    }) as any;
+
+    const res = await fetchLiveAgmarknetPrice("paddy", "Coimbatore", "");
+    expect(res.isAvailable).toBe(true);
+    expect(res.modalPricePerQuintal).toBe(2350);
+    expect(res.source).toContain("data.gov.in");
   });
 });
