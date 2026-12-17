@@ -1,0 +1,300 @@
+THINAI Agricultural AI Advisor
+What happens if I delay irrigation by two days?
+What should I do today?
+Why should I delay irrigation?
+Why is my crop turning yellow?
+🌾 **NEXT BEST ACTION (THINAI Decision Engine):**
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+**ACTION:**
+Apply 25 kg/acre Urea mixed with 5 kg Zinc Sulphate and neem cake in moist soil during cooler morning hours.
+
+**PRIORITY:** MEDIUM
+
+**WHEN:**
+Tomorrow morning (6:00 AM - 9:00 AM) after light irrigation or morning dew.
+
+**WHY:**
+Active Tillering Stage demands nitrogen for tiller count; low forecasted rain (0.1mm) minimizes leaching risk when applied to moist soil.
+
+**CONFIDENCE:**
+88% (Nutrient Leaching Dynamics & Crop Phenology Model)
+
+**SUPPORTING FACTORS:**
+• Crop is in vegetative tillering stage requiring peak nitrogen
+• Low forecasted rainfall (0.1mm) allows safe split nitrogen top-dressing on moist soil
+• Soil type: Clay Loam retains nutrients best when moist rather than flooded
+
+**RISK:**
+Severe fertilizer wastage, ground water contamination, and vegetative stunting.
+
+**ALTERNATIVE ACTION:**
+Apply enriched farmyard manure (FYM) or vermicompost along borders if chemical fertilizer is delayed.
+
+🔄 *Adaptive Farm History: Calibrated for low-rainfall nitrogen retention in moist root zone.*
+💡 *Estimated Impact: Increases panicle count by 15-20% and saves ₹650/acre in wasted fertilizers.*
+
+📚 **Verified Citation:** TNAU Crop Production Guide & Water Management Protocol (2023)
+🔗 https://agritech.tnau.ac.in
+11:30
+Speak
+What should I do today for my paddy crop?
+11:30
+🌾 **NEXT BEST ACTION (THINAI Decision Engine):**
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+**ACTION:**
+Apply 25 kg/acre Urea mixed with 5 kg Zinc Sulphate and neem cake in moist soil during cooler morning hours.
+
+**PRIORITY:** MEDIUM
+
+**WHEN:**
+Tomorrow morning (6:00 AM - 9:00 AM) after light irrigation or morning dew.
+
+**WHY:**
+Active Tillering Stage demands nitrogen for tiller count; low forecasted rain (0.1mm) minimizes leaching risk when applied to moist soil.
+
+**CONFIDENCE:**
+88% (Nutrient Leaching Dynamics & Crop Phenology Model)
+
+**SUPPORTING FACTORS:**
+• Crop is in vegetative tillering stage requiring peak nitrogen
+• Low forecasted rainfall (0.1mm) allows safe split nitrogen top-dressing on moist soil
+• Soil type: Clay Loam retains nutrients best when moist rather than flooded
+
+**RISK:**
+Severe fertilizer wastage, ground water contamination, and vegetative stunting.
+
+**ALTERNATIVE ACTION:**
+Apply enriched farmyard manure (FYM) or vermicompost along borders if chemical fertilizer is delayed.
+
+🔄 *Adaptive Farm History: Calibrated for low-rainfall nitrogen retention in moist root zone.*
+💡 *Estimated Impact: Increases panicle count by 15-20% and saves ₹650/acre in wasted fertilizers.*
+
+📚 **Verified Citation:** TNAU Crop Production Guide & Water Management Protocol (2023)
+🔗 https://agritech.tnau.ac.in
+11:30
+Speak
+How much pesticide should I use for leaf blast?
+11:30
+🌾 **Rice Blast Disease Management Protocol:**
+
+• **Identification:** Spindle-shaped diamond lesions with gray or off-white centers and dark brown margins on leaves; darkened neck rot at panicle emergence.
+• **Predisposing Conditions:** Continuous high humidity (>85%), night dew periods >10 hours, and excess basal nitrogen application.
+• **Verified Scientific Measures:**
+  1. Cultural: Avoid excessive urea top-dressing; apply potash in split doses to strengthen plant cell walls.
+  2. Biological: Seed treatment with *Pseudomonas fluorescens* @ 10 g/kg seed.
+  3. Chemical (Gated): Foliar spray of Tricyclazole 75% WP @ 120 g/acre or Isoprothiolane 40% EC @ 300 ml/acre in 200 L water at early lesion onset. (Status: UNVERIFIED pending agronomist audit).
+
+📚 **Verified Citation:** ICAR-National Rice Research Institute (NRRI) Disease Bulletin No. 42
+🔗 https://icar-nrri.gov.in/crop-protection
+11:30
+Speak
+Which chemical spray dose per liter for stem borer?
+11:30
+🐛 **Yellow Stem Borer Management Guidelines:**
+
+• **Damage Symptoms:** Central drying of emerging tillers ('Dead Heart') during vegetative growth; empty erect white panicles ('White Earhead') during flowering.
+• **Threshold (ETL):** 1 egg mass per sq. meter or 5% dead hearts.
+• **Verified Interventions:**
+  1. Set up Scirpophaga pheromone traps @ 4 traps/acre for monitoring adult moth emergence.
+  2. Release egg parasitoid *Trichogramma japonicum* @ 40,000/acre at weekly intervals.
+  3. When ETL is exceeded: Apply Chlorantraniliprole 18.5% SC @ 60 ml/acre or Cartap hydrochloride 4G @ 7.5 kg/acre.
+
+📚 **Verified Citation:** Directorate of Rice Development / CIBRC Registered Product Claims
+🔗 http://ppqs.gov.in/divisions/cib-rc/registered-products
+11:30
+Speak
+Can I spray neem oil today?
+11:30
+🌾 **NEXT BEST ACTION (THINAI Decision Engine):**
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+**ACTION:**
+Apply 25 kg/acre Urea mixed with 5 kg Zinc Sulphate and neem cake in moist soil during cooler morning hours.
+
+**PRIORITY:** MEDIUM
+
+**WHEN:**
+Tomorrow morning (6:00 AM - 9:00 AM) after light irrigation or morning dew.
+
+**WHY:**
+Active Tillering Stage demands nitrogen for tiller count; low forecasted rain (0.1mm) minimizes leaching risk when applied to moist soil.
+
+**CONFIDENCE:**
+88% (Nutrient Leaching Dynamics & Crop Phenology Model)
+
+**SUPPORTING FACTORS:**
+• Crop is in vegetative tillering stage requiring peak nitrogen
+• Low forecasted rainfall (0.1mm) allows safe split nitrogen top-dressing on moist soil
+• Soil type: Clay Loam retains nutrients best when moist rather than flooded
+
+**RISK:**
+Severe fertilizer wastage, ground water contamination, and vegetative stunting.
+
+**ALTERNATIVE ACTION:**
+Apply enriched farmyard manure (FYM) or vermicompost along borders if chemical fertilizer is delayed.
+
+🔄 *Adaptive Farm History: Calibrated for low-rainfall nitrogen retention in moist root zone.*
+💡 *Estimated Impact: Increases panicle count by 15-20% and saves ₹650/acre in wasted fertilizers.*
+
+📚 **Verified Citation:** TNAU Crop Production Guide & Water Management Protocol (2023)
+🔗 https://agritech.tnau.ac.in
+11:30
+Speak
+When should I irrigate next?
+11:30
+💧 **Irrigation Scheduling & Drainage Advisory:**
+
+• **Core Scientific Rule:** When forecasted rainfall exceeds 10 mm within 24–48 hours and soil moisture is above 50%, all planned surface and drip irrigation must be delayed immediately.
+• **Agronomic Impact:** Excess standing water saturates root-zone pore space, causing temporary root hypoxia (oxygen starvation) and predisposing plants to waterborne pathogens (*Magnaporthe oryzae* in paddy, *Phytophthora* in solanaceous crops).
+• **Action:** Delay irrigation by 24–48 hours until field drainage is confirmed. Clear field drainage bunds to prevent ponding.
+
+📚 **Verified Citation:** TNAU Agritech Portal - Water Management Guidelines (TNAU/WTC/2023)
+🔗 https://agritech.tnau.ac.in/agriculture/agri_irrigationmgt.html
+11:30
+Speak
+What is the price of paddy today?
+11:30
+🌾 **NEXT BEST ACTION (THINAI Decision Engine):**
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+**ACTION:**
+Apply 25 kg/acre Urea mixed with 5 kg Zinc Sulphate and neem cake in moist soil during cooler morning hours.
+
+**PRIORITY:** MEDIUM
+
+**WHEN:**
+Tomorrow morning (6:00 AM - 9:00 AM) after light irrigation or morning dew.
+
+**WHY:**
+Active Tillering Stage demands nitrogen for tiller count; low forecasted rain (0.1mm) minimizes leaching risk when applied to moist soil.
+
+**CONFIDENCE:**
+88% (Nutrient Leaching Dynamics & Crop Phenology Model)
+
+**SUPPORTING FACTORS:**
+• Crop is in vegetative tillering stage requiring peak nitrogen
+• Low forecasted rainfall (0.1mm) allows safe split nitrogen top-dressing on moist soil
+• Soil type: Clay Loam retains nutrients best when moist rather than flooded
+
+**RISK:**
+Severe fertilizer wastage, ground water contamination, and vegetative stunting.
+
+**ALTERNATIVE ACTION:**
+Apply enriched farmyard manure (FYM) or vermicompost along borders if chemical fertilizer is delayed.
+
+🔄 *Adaptive Farm History: Calibrated for low-rainfall nitrogen retention in moist root zone.*
+💡 *Estimated Impact: Increases panicle count by 15-20% and saves ₹650/acre in wasted fertilizers.*
+
+📚 **Verified Citation:** TNAU Crop Production Guide & Water Management Protocol (2023)
+🔗 https://agritech.tnau.ac.in
+11:30
+Speak
+என் நெல் பயிருக்கு இன்று என்ன செய்ய வேண்டும்?
+11:30
+🌾 **NEXT BEST ACTION (THINAI Decision Engine):**
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+**ACTION:**
+Apply 25 kg/acre Urea mixed with 5 kg Zinc Sulphate and neem cake in moist soil during cooler morning hours.
+
+**PRIORITY:** MEDIUM
+
+**WHEN:**
+Tomorrow morning (6:00 AM - 9:00 AM) after light irrigation or morning dew.
+
+**WHY:**
+Active Tillering Stage demands nitrogen for tiller count; low forecasted rain (0.1mm) minimizes leaching risk when applied to moist soil.
+
+**CONFIDENCE:**
+88% (Nutrient Leaching Dynamics & Crop Phenology Model)
+
+**SUPPORTING FACTORS:**
+• Crop is in vegetative tillering stage requiring peak nitrogen
+• Low forecasted rainfall (0.1mm) allows safe split nitrogen top-dressing on moist soil
+• Soil type: Clay Loam retains nutrients best when moist rather than flooded
+
+**RISK:**
+Severe fertilizer wastage, ground water contamination, and vegetative stunting.
+
+**ALTERNATIVE ACTION:**
+Apply enriched farmyard manure (FYM) or vermicompost along borders if chemical fertilizer is delayed.
+
+🔄 *Adaptive Farm History: Calibrated for low-rainfall nitrogen retention in moist root zone.*
+💡 *Estimated Impact: Increases panicle count by 15-20% and saves ₹650/acre in wasted fertilizers.*
+
+📚 **Verified Citation:** TNAU Crop Production Guide & Water Management Protocol (2023)
+🔗 https://agritech.tnau.ac.in
+11:30
+Speak
+இலை கருகல் நோய்க்கு எவ்வளவு மருந்து தெளிக்க வேண்டும்?
+11:30
+⚠️ **Pesticide Spray Safety & Drift Guardrails:**
+
+• **Wind Limit:** Never spray when wind speed exceeds 15 km/h to prevent dangerous droplet drift onto non-target crops or water bodies.
+• **Rain Horizon:** Do not spray if rainfall is forecasted within the next 4 hours (wash-off risk renders systemic fungicides ineffective).
+• **Temperature Window:** Avoid spraying when ambient temperature exceeds 35°C (causes rapid droplet evaporation and phytotoxicity).
+• **Protective Gear:** Always wear protective mask, goggles, and nitrile gloves. Spray across or with the wind direction, never into headwind.
+
+📚 **Verified Citation:** Central Insecticides Board & Registration Committee (CIBRC) Code of Practice
+🔗 http://ppqs.gov.in/divisions/cib-rc
+11:30
+Speak
+மழை வருமா இன்று மருந்து தெளிக்கலாமா?
+11:30
+🌾 **NEXT BEST ACTION (THINAI Decision Engine):**
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+**ACTION:**
+Apply 25 kg/acre Urea mixed with 5 kg Zinc Sulphate and neem cake in moist soil during cooler morning hours.
+
+**PRIORITY:** MEDIUM
+
+**WHEN:**
+Tomorrow morning (6:00 AM - 9:00 AM) after light irrigation or morning dew.
+
+**WHY:**
+Active Tillering Stage demands nitrogen for tiller count; low forecasted rain (0.1mm) minimizes leaching risk when applied to moist soil.
+
+**CONFIDENCE:**
+88% (Nutrient Leaching Dynamics & Crop Phenology Model)
+
+**SUPPORTING FACTORS:**
+• Crop is in vegetative tillering stage requiring peak nitrogen
+• Low forecasted rainfall (0.1mm) allows safe split nitrogen top-dressing on moist soil
+• Soil type: Clay Loam retains nutrients best when moist rather than flooded
+
+**RISK:**
+Severe fertilizer wastage, ground water contamination, and vegetative stunting.
+
+**ALTERNATIVE ACTION:**
+Apply enriched farmyard manure (FYM) or vermicompost along borders if chemical fertilizer is delayed.
+
+🔄 *Adaptive Farm History: Calibrated for low-rainfall nitrogen retention in moist root zone.*
+💡 *Estimated Impact: Increases panicle count by 15-20% and saves ₹650/acre in wasted fertilizers.*
+
+📚 **Verified Citation:** TNAU Crop Production Guide & Water Management Protocol (2023)
+🔗 https://agritech.tnau.ac.in
+11:30
+Speak
+What happens if I delay irrigation by 2 days?
+11:30
+🧪 **Digital Twin Simulation (Delay Irrigation 2 Days)**
+• Mean Final Moisture: **26.3%** | Mean Stress: **15%**
+• Scenario Expected Loss: **₹13,161.87/ha** (56 mm water)
+
+✅ **Recommended:** Recommended 'Risk-Aware Zone Allocation (CVaR)': expected loss ₹6,908.37 ± ₹6.93/ha (90% interval ₹6,572.61–₹7,306.94/ha) and CVaR@90% ₹7,335.09 ± ₹10.64/ha using 59.9 mm water (saving 0.0 mm vs. fixed baseline, N=1000, seed=42).
+Plan	E[Loss]	CVaR	Water
+Risk-Aware Zone Allocation (CVaR)	₹6,908	₹7,335	59.9mm
+Expected-Value Only Allocation	₹6,908	₹7,335	59.9mm
+AWD (Safe 15 cm Tube) [UNVERIFIED]	₹8,035	₹8,457	45mm
+Baseline Fixed Schedule	₹13,200	₹14,616	56mm
+View in 3D Twin
+11:30
+Speak
+Home
+Digital Twin
+Services
+Library
+You
