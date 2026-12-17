@@ -272,5 +272,17 @@
   "updatePassword": "ꯄꯥꯁꯋꯥꯔꯗ ꯑꯄꯗꯦꯠ ꯇꯧꯕꯥ꯫",
   "deleteAccount": "ꯐꯥꯔꯃꯔ ꯑꯦꯀꯥꯎꯟꯇ ꯃꯨꯠꯊꯠꯄꯥ꯫",
   "fieldAccuracyTitle": "ꯃꯣꯗꯦꯜ ꯐꯤꯜꯗ ꯑꯦꯛꯌꯨꯔꯦꯁꯤ & ꯚꯦꯂꯤꯗꯦꯁꯟ ꯇꯧꯕꯥ꯫",
-  "verifiedBadge": "ꯚꯦꯔꯤꯐꯥꯏ ꯇꯧꯈ꯭ꯔꯦ꯫"
+  "verifiedBadge": "ꯚꯦꯔꯤꯐꯥꯏ ꯇꯧꯈ꯭ꯔꯦ꯫",
+  "mainPlotNorth": "Main Plot - North",
+  "liveGps": "Live GPS",
+  "sixSubScores": "6 Sub-Scores",
+  "whatIfLab": "What-If Lab",
+  "syncOffline": "Offline",
+  "syncOnline": "Online",
+  "syncSyncing": "Syncing...",
+  "syncSynced": "Synced",
+  "syncPending": "pending",
+  "syncQueue": "Queue",
+  "syncGoOnline": "Go Online",
+  "syncRetry": "Retry"
 }

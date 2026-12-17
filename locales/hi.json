@@ -272,5 +272,17 @@
   "updatePassword": "पासवर्ड अपडेट करें",
   "deleteAccount": "किसान खाता हटाएं",
   "fieldAccuracyTitle": "मॉडल फ़ील्ड सटीकता और सत्यापन",
-  "verifiedBadge": "सत्यापित"
+  "verifiedBadge": "सत्यापित",
+  "mainPlotNorth": "मुख्य खेत - उत्तर",
+  "liveGps": "लाइव GPS",
+  "sixSubScores": "6 उप-स्कोर",
+  "whatIfLab": "व्हाट-इफ लैब",
+  "syncOffline": "ऑफ़लाइन",
+  "syncOnline": "ऑनलाइन",
+  "syncSyncing": "सिंक हो रहा है...",
+  "syncSynced": "सिंक हो गया",
+  "syncPending": "लंबित",
+  "syncQueue": "कतार",
+  "syncGoOnline": "ऑनलाइन जाएं",
+  "syncRetry": "पुनः प्रयास"
 }

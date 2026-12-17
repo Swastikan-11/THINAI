@@ -272,5 +272,17 @@
   "updatePassword": "പാസ്‌വേഡ് അപ്‌ഡേറ്റ് ചെയ്യുക",
   "deleteAccount": "കർഷക അക്കൗണ്ട് ഇല്ലാതാക്കുക",
   "fieldAccuracyTitle": "മോഡൽ ഫീൽഡ് കൃത്യതയും മൂല്യനിർണ്ണയവും",
-  "verifiedBadge": "പരിശോധിച്ചുറപ്പിച്ചു"
+  "verifiedBadge": "പരിശോധിച്ചുറപ്പിച്ചു",
+  "mainPlotNorth": "പ്രധാന പ്ലോട്ട് - വടക്ക്",
+  "liveGps": "ലൈവ് GPS",
+  "sixSubScores": "6 ഉപ-സ്കോറുകൾ",
+  "whatIfLab": "വാട്ട്-ഇഫ് ലാബ്",
+  "syncOffline": "ഓഫ്‌ലൈൻ",
+  "syncOnline": "ഓൺലൈൻ",
+  "syncSyncing": "സിങ്ക് ചെയ്യുന്നു...",
+  "syncSynced": "സിങ്ക് ചെയ്തു",
+  "syncPending": "ബാക്കിയുള്ളവ",
+  "syncQueue": "ക്യൂ",
+  "syncGoOnline": "ഓൺലൈനിലേക്ക്",
+  "syncRetry": "വീണ്ടും ശ്രമിക്കുക"
 }

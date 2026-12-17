@@ -170,14 +170,15 @@ export function PendingSyncModal({
               <h3 className="font-bold text-sm leading-tight">
                 {isTa ? "நிலுவை ஒத்திசைவு வரிசை" : "Pending Sync Queue"}
               </h3>
-              <p className="text-[11px] text-white/80">
+              <p className="text-sm text-white/80">
                 {isTa ? "உள்ளூர் சேமிப்பில் காத்திருக்கும் உருப்படிகள்" : "Local changes waiting for network"}
               </p>
             </div>
           </div>
           <button 
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all cursor-pointer"
+            className="min-w-[44px] min-h-[44px] rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all cursor-pointer"
             aria-label="Close"
           >
             <X size={16} />
@@ -199,7 +200,7 @@ export function PendingSyncModal({
             {items.length > 0 && (
               <button
                 onClick={handleClearAll}
-                className="px-2 py-1 rounded-lg text-[10px] font-bold text-red-700 hover:bg-red-50 transition-all border border-red-200 cursor-pointer"
+                className="px-2 py-1 rounded-lg text-sm font-bold text-red-700 hover:bg-red-50 transition-all border border-red-200 cursor-pointer"
               >
                 {isTa ? "அனைத்தையும் நீக்கு" : "Clear All"}
               </button>
@@ -263,7 +264,7 @@ export function PendingSyncModal({
                         <span className="font-bold text-xs text-zinc-900 leading-none">
                           {meta.title}
                         </span>
-                        <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase ${
+                        <span className={`text-sm font-bold px-1.5 py-0.5 rounded uppercase ${
                           item.status === "failed" 
                             ? "bg-red-100 text-red-800" 
                             : item.status === "syncing"
@@ -273,10 +274,10 @@ export function PendingSyncModal({
                           {item.status === "failed" ? (isTa ? "தோல்வி" : "Failed") : (isTa ? "காத்திருக்கிறது" : "Pending")}
                         </span>
                       </div>
-                      <p className="text-[11px] text-zinc-600 truncate mt-1">
+                      <p className="text-sm text-zinc-600 truncate mt-1">
                         {meta.summary}
                       </p>
-                      <div className="flex items-center gap-2 text-[10px] text-zinc-400 mt-1">
+                      <div className="flex items-center gap-2 text-sm text-zinc-400 mt-1">
                         <span className="flex items-center gap-1">
                           <Clock size={10} />
                           {formattedDate}
@@ -306,7 +307,7 @@ export function PendingSyncModal({
 
         {/* Footer */}
         <div className="p-3 bg-zinc-50 border-t border-zinc-200 text-center">
-          <p className="text-[11px] text-zinc-500">
+          <p className="text-sm text-zinc-500">
             {isTa 
               ? "ஒத்திசைவு தானாகவே பின்னணியில் மீண்டும் முயற்சிக்கப்படும்." 
               : "Sync resumes automatically in the background upon reconnection."}

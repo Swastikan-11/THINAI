@@ -272,5 +272,17 @@
   "updatePassword": "पासवर्ड अद्ययावत करचो",
   "deleteAccount": "शेतकार खातें काडून उडोवप",
   "fieldAccuracyTitle": "मॉडेल क्षेत्र अचूकता आनी प्रमाणीकरण",
-  "verifiedBadge": "सत्यापीत केलां"
+  "verifiedBadge": "सत्यापीत केलां",
+  "mainPlotNorth": "Main Plot - North",
+  "liveGps": "Live GPS",
+  "sixSubScores": "6 Sub-Scores",
+  "whatIfLab": "What-If Lab",
+  "syncOffline": "Offline",
+  "syncOnline": "Online",
+  "syncSyncing": "Syncing...",
+  "syncSynced": "Synced",
+  "syncPending": "pending",
+  "syncQueue": "Queue",
+  "syncGoOnline": "Go Online",
+  "syncRetry": "Retry"
 }

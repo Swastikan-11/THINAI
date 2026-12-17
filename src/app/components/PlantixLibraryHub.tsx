@@ -122,7 +122,7 @@ export function PlantixLibraryHub({
             <h2 className="text-sm font-extrabold uppercase tracking-wider text-gray-800">
               {isTa ? "நூலகம்" : "Library"}
             </h2>
-            <span className="text-[11px] font-semibold text-[#1B5E20] bg-[#E8F5E9] px-2.5 py-0.5 rounded-full">
+            <span className="text-sm font-semibold text-[#1B5E20] bg-[#E8F5E9] px-2.5 py-0.5 rounded-full">
               {UNIFIED_CROP_CATALOG.length} Crops
             </span>
           </div>
@@ -137,7 +137,7 @@ export function PlantixLibraryHub({
               >
                 <div>
                   <div className="font-extrabold text-sm text-[#1B5E20]">Crops</div>
-                  <div className="text-[11px] text-emerald-900/75">{UNIFIED_CROP_CATALOG.length} profiles</div>
+                  <div className="text-sm text-emerald-900/75">{UNIFIED_CROP_CATALOG.length} profiles</div>
                 </div>
                 <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#1B5E20] shadow-xs shrink-0">
                   <Sprout size={20} />
@@ -151,7 +151,7 @@ export function PlantixLibraryHub({
               >
                 <div>
                   <div className="font-extrabold text-sm text-[#1B5E20]">Cultivation Tips</div>
-                  <div className="text-[11px] text-emerald-900/75 mt-1">By task & stage</div>
+                  <div className="text-sm text-emerald-900/75 mt-1">By task & stage</div>
                 </div>
                 <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#1B5E20] shadow-xs shrink-0">
                   <BookOpen size={20} />
@@ -168,7 +168,7 @@ export function PlantixLibraryHub({
               >
                 <div>
                   <div className="font-extrabold text-sm text-[#1B5E20]">Pests & diseases</div>
-                  <div className="text-[11px] text-emerald-900/75 mt-1">By crop stage</div>
+                  <div className="text-sm text-emerald-900/75 mt-1">By crop stage</div>
                 </div>
                 <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#1B5E20] shadow-xs shrink-0">
                   <Bug size={20} />
@@ -182,7 +182,7 @@ export function PlantixLibraryHub({
               >
                 <div>
                   <div className="font-extrabold text-sm text-amber-950">Pests & Disease Alert</div>
-                  <div className="text-[11px] text-amber-900/75">Scouting guides</div>
+                  <div className="text-sm text-amber-900/75">Scouting guides</div>
                 </div>
                 <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-amber-700 shadow-xs shrink-0">
                   <AlertTriangle size={20} />
@@ -245,7 +245,7 @@ export function PlantixLibraryHub({
                 <div className="font-bold text-xs text-gray-900 truncate">
                   {isTa ? c.label_ta : c.name}
                 </div>
-                <div className="text-[10px] text-gray-500 truncate">{c.category}</div>
+                <div className="text-sm text-gray-500 truncate">{c.category}</div>
               </div>
             </button>
           ))}
@@ -312,7 +312,7 @@ export function PlantixLibraryHub({
                 <Thermometer size={16} />
               </div>
               <div>
-                <div className="text-gray-500 text-[11px]">Temperature</div>
+                <div className="text-gray-500 text-sm">Temperature</div>
                 <div className="font-bold text-gray-900">{agroProfile.temperatureC}</div>
               </div>
             </div>
@@ -321,7 +321,7 @@ export function PlantixLibraryHub({
                 <Sun size={16} />
               </div>
               <div>
-                <div className="text-gray-500 text-[11px]">Exposition</div>
+                <div className="text-gray-500 text-sm">Exposition</div>
                 <div className="font-bold text-gray-900">{agroProfile.exposition}</div>
               </div>
             </div>
@@ -330,7 +330,7 @@ export function PlantixLibraryHub({
                 <CloudRain size={16} />
               </div>
               <div>
-                <div className="text-gray-500 text-[11px]">Rainfall</div>
+                <div className="text-gray-500 text-sm">Rainfall</div>
                 <div className="font-bold text-gray-900">{agroProfile.rainfallMmYear}</div>
               </div>
             </div>
@@ -339,7 +339,7 @@ export function PlantixLibraryHub({
                 <Droplets size={16} />
               </div>
               <div>
-                <div className="text-gray-500 text-[11px]">Relative humidity</div>
+                <div className="text-gray-500 text-sm">Relative humidity</div>
                 <div className="font-bold text-gray-900">{agroProfile.relativeHumidityPct}</div>
               </div>
             </div>
@@ -348,7 +348,7 @@ export function PlantixLibraryHub({
                 <Droplets size={16} />
               </div>
               <div>
-                <div className="text-gray-500 text-[11px]">Watering</div>
+                <div className="text-gray-500 text-sm">Watering</div>
                 <div className="font-bold text-gray-900">{agroProfile.watering}</div>
               </div>
             </div>
@@ -364,7 +364,7 @@ export function PlantixLibraryHub({
                 <Clock size={16} />
               </div>
               <div>
-                <div className="text-gray-500 text-[11px]">Life cycle</div>
+                <div className="text-gray-500 text-sm">Life cycle</div>
                 <div className="font-bold text-gray-900">{agroProfile.lifeCycle}</div>
               </div>
             </div>
@@ -373,7 +373,7 @@ export function PlantixLibraryHub({
                 <Layers size={16} />
               </div>
               <div>
-                <div className="text-gray-500 text-[11px]">Labour</div>
+                <div className="text-gray-500 text-sm">Labour</div>
                 <div className="font-bold text-gray-900">{agroProfile.labour}</div>
               </div>
             </div>
@@ -382,7 +382,7 @@ export function PlantixLibraryHub({
                 <Sprout size={16} />
               </div>
               <div>
-                <div className="text-gray-500 text-[11px]">Planting method</div>
+                <div className="text-gray-500 text-sm">Planting method</div>
                 <div className="font-bold text-gray-900">{agroProfile.plantingMethod}</div>
               </div>
             </div>
@@ -394,19 +394,19 @@ export function PlantixLibraryHub({
           <h3 className="text-sm font-extrabold text-gray-900">Soil parameters & Spacing</h3>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <div className="text-gray-500 text-[11px]">Soil</div>
+              <div className="text-gray-500 text-sm">Soil</div>
               <div className="font-bold text-gray-900">{agroProfile.soilType}</div>
             </div>
             <div>
-              <div className="text-gray-500 text-[11px]">pH</div>
+              <div className="text-gray-500 text-sm">pH</div>
               <div className="font-bold text-gray-900">{agroProfile.phRange}</div>
             </div>
             <div>
-              <div className="text-gray-500 text-[11px]">Row to row</div>
+              <div className="text-gray-500 text-sm">Row to row</div>
               <div className="font-bold text-[#1B5E20]">{agroProfile.rowSpacing}</div>
             </div>
             <div>
-              <div className="text-gray-500 text-[11px]">Plant to plant</div>
+              <div className="text-gray-500 text-sm">Plant to plant</div>
               <div className="font-bold text-[#1B5E20]">{agroProfile.plantSpacing}</div>
             </div>
           </div>
@@ -445,7 +445,7 @@ export function PlantixLibraryHub({
               <Handshake size={16} />
             </div>
             <div>
-              <div className="text-gray-500 text-[11px]">Good companions</div>
+              <div className="text-gray-500 text-sm">Good companions</div>
               <div className="font-bold text-gray-900">{agroProfile.goodCompanions.join(", ")}</div>
             </div>
           </div>
@@ -454,11 +454,11 @@ export function PlantixLibraryHub({
               <ShieldAlert size={16} />
             </div>
             <div>
-              <div className="text-gray-500 text-[11px]">Bad companions</div>
+              <div className="text-gray-500 text-sm">Bad companions</div>
               <div className="font-bold text-gray-900">{agroProfile.badCompanions.join(", ")}</div>
             </div>
           </div>
-          <div className="bg-[#F7FAF5] rounded-xl p-3 text-[11px] text-gray-600 flex items-start gap-2">
+          <div className="bg-[#F7FAF5] rounded-xl p-3 text-sm text-gray-600 flex items-start gap-2">
             <Info size={14} className="text-[#1B5E20] shrink-0 mt-0.5" />
             <span>
               Plant good companion crops alongside your main crop to help it grow better or keep pests away.
@@ -519,7 +519,7 @@ export function PlantixLibraryHub({
                   <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-800">
                     {st} Stage
                   </h3>
-                  <span className="text-[11px] font-bold text-[#1B5E20]">{list.length} entries</span>
+                  <span className="text-sm font-bold text-[#1B5E20]">{list.length} entries</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {list.map((item) => (
@@ -530,15 +530,15 @@ export function PlantixLibraryHub({
                       className="p-3 rounded-2xl bg-white border border-emerald-900/10 hover:border-[#1B5E20]/40 text-left shadow-xs space-y-1 cursor-pointer"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#1B5E20]">
+                        <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#1B5E20]">
                           {item.pathogenType || item.type}
                         </span>
-                        <span className="text-[10px] font-bold text-amber-800">{item.remedyStatus}</span>
+                        <span className="text-sm font-bold text-amber-800">{item.remedyStatus}</span>
                       </div>
                       <div className="font-bold text-xs text-gray-900">
                         {isTa ? item.nameTa : item.name}
                       </div>
-                      <div className="text-[10px] italic text-gray-500">{item.scientificName}</div>
+                      <div className="text-sm italic text-gray-500">{item.scientificName}</div>
                     </button>
                   ))}
                 </div>
@@ -556,7 +556,7 @@ export function PlantixLibraryHub({
                   <h3 className="font-extrabold text-sm text-gray-900">
                     {isTa ? selectedDisease.nameTa : selectedDisease.name}
                   </h3>
-                  <div className="text-[11px] italic text-gray-500">{selectedDisease.scientificName}</div>
+                  <div className="text-sm italic text-gray-500">{selectedDisease.scientificName}</div>
                 </div>
                 <button
                   type="button"
@@ -729,7 +729,7 @@ export function PlantixLibraryHub({
       </div>
 
       <div className="bg-white rounded-2xl border border-emerald-900/10 p-4 space-y-2.5 shadow-xs">
-        <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E8F5E9] text-[#1B5E20]">
+        <span className="inline-flex items-center gap-1 text-sm font-bold px-2.5 py-0.5 rounded-full bg-[#E8F5E9] text-[#1B5E20]">
           <CheckCircle2 size={12} /> Prevention Tip
         </span>
         <h3 className="text-base font-extrabold text-gray-900">Field scouting</h3>
@@ -747,7 +747,7 @@ export function PlantixLibraryHub({
       <div className="space-y-2">
         <div className="flex items-center justify-between px-0.5">
           <h3 className="text-sm font-extrabold text-gray-900">Explore guides for pest scouting</h3>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#1B5E20]">New</span>
+          <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#1B5E20]">New</span>
         </div>
 
         <div className="bg-white rounded-2xl border border-emerald-900/10 divide-y divide-gray-100">
@@ -762,7 +762,7 @@ export function PlantixLibraryHub({
                 >
                   <div>
                     <div className="text-xs font-bold text-gray-900">{g.pestName}</div>
-                    <div className="text-[11px] text-gray-500">{g.cropName}</div>
+                    <div className="text-sm text-gray-500">{g.cropName}</div>
                   </div>
                   <ChevronRight
                     size={16}

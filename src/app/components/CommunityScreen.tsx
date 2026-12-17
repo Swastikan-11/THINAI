@@ -326,7 +326,7 @@ export function CommunityScreen({
             <div className="text-xs font-bold text-zinc-800">
               {language === "Tamil" ? "பதிவுகள் எதுவும் இல்லை" : "No community discussions yet"}
             </div>
-            <p className="text-[11px] text-zinc-500 max-w-sm mx-auto">
+            <p className="text-sm text-zinc-500 max-w-sm mx-auto">
               {language === "Tamil"
                 ? "உங்கள் வட்டாரத்தில் உள்ள விவசாயிகளுடன் உங்கள் முதல் பயிர் அனுபவத்தை பகிருங்கள்."
                 : "Be the first farmer to share an agronomic observation or question in your district."}
@@ -348,17 +348,17 @@ export function CommunityScreen({
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <strong className="text-xs font-extrabold text-zinc-900">{post.authorName}</strong>
                       {post.isSample && (
-                        <span className="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-zinc-100 text-zinc-700 border border-zinc-300">
+                        <span className="text-sm font-extrabold px-1.5 py-0.2 rounded bg-zinc-100 text-zinc-700 border border-zinc-300">
                           SAMPLE / மாதிரி
                         </span>
                       )}
                       {post.isOutbreakAlert && (
-                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                        <span className="text-sm font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
                           {language === "Tamil" ? "எச்சரிக்கை" : "Pest Alert"}
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-2 text-[10px] text-zinc-500 mt-0.5">
+                    <div className="flex items-center gap-2 text-sm text-zinc-500 mt-0.5">
                       <span className="flex items-center gap-0.5">
                         <MapPin className="w-3 h-3 text-zinc-400" /> {post.district}
                       </span>
@@ -394,7 +394,7 @@ export function CommunityScreen({
                     <span>{post.likesCount} {language === "Tamil" ? "பயனுள்ளது" : "Helpful"}</span>
                   </button>
 
-                  <div className="text-[10px] text-zinc-400">
+                  <div className="text-sm text-zinc-400">
                     {language === "Tamil" ? "சரிபார்க்கப்பட்ட உழவர்" : "Verified Farmer"}
                   </div>
                 </div>

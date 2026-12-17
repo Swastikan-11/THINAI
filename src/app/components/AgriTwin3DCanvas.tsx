@@ -722,7 +722,7 @@ export function AgriTwin3DCanvas({
           </WebGLErrorBoundary>
 
           {/* Real-Time Environmental Telemetry HUD */}
-          <div className="absolute top-3 left-3 right-3 sm:right-auto max-w-full bg-gray-900/80 backdrop-blur-xs text-white text-[11px] rounded-xl px-3 py-2 border border-white/15 space-y-0.5 pointer-events-none">
+          <div className="absolute top-3 left-3 right-3 sm:right-auto max-w-full bg-gray-900/80 backdrop-blur-xs text-white text-sm rounded-xl px-3 py-2 border border-white/15 space-y-0.5 pointer-events-none">
             <div className="flex items-center gap-2 font-bold text-emerald-300">
               <span>DAY {simDay} / {maxSimDay}</span>
               <span>•</span>

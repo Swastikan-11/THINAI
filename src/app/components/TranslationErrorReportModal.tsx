@@ -112,7 +112,7 @@ export function TranslationErrorReportModal({
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-slate-700">Screen Context:</span>
-                <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-mono text-[10px]">
+                <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-mono text-sm">
                   {screenKey}
                 </span>
               </div>
@@ -158,7 +158,7 @@ export function TranslationErrorReportModal({
               />
             </div>
 
-            <div className="flex items-center gap-1.5 text-[10px] text-slate-500 pt-1">
+            <div className="flex items-center gap-1.5 text-sm text-slate-500 pt-1">
               <Lock className="w-3 h-3 text-slate-400" />
               <span>Feedback is stored anonymously for language improvement under DPDP rules.</span>
             </div>

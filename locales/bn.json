@@ -272,5 +272,17 @@
   "updatePassword": "পাসওয়ার্ড আপডেট করুন",
   "deleteAccount": "কৃষক অ্যাকাউন্ট মুছুন",
   "fieldAccuracyTitle": "মডেল ক্ষেত্র সঠিকতা এবং বৈধতা",
-  "verifiedBadge": "যাচাই করা হয়েছে"
+  "verifiedBadge": "যাচাই করা হয়েছে",
+  "mainPlotNorth": "Main Plot - North",
+  "liveGps": "Live GPS",
+  "sixSubScores": "6 Sub-Scores",
+  "whatIfLab": "What-If Lab",
+  "syncOffline": "Offline",
+  "syncOnline": "Online",
+  "syncSyncing": "Syncing...",
+  "syncSynced": "Synced",
+  "syncPending": "pending",
+  "syncQueue": "Queue",
+  "syncGoOnline": "Go Online",
+  "syncRetry": "Retry"
 }

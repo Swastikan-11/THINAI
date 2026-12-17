@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { Wifi, WifiOff, RefreshCw, CheckCircle2, AlertCircle, CloudOff, Clock } from "lucide-react";
 import { syncManager, SyncStatusInfo } from "../../services/syncService";
+import { AppLanguage, t } from "../../services/i18n";
 
 interface SyncStatusProps {
   onOpenPendingSync?: () => void;
+  language?: AppLanguage;
 }
 
-export function SyncStatusBar({ onOpenPendingSync }: SyncStatusProps) {
+export function SyncStatusBar({ onOpenPendingSync, language = "English" }: SyncStatusProps) {
   const [status, setStatus] = useState<SyncStatusInfo>(syncManager.getStatusInfo());
 
   useEffect(() => {
@@ -57,29 +59,29 @@ export function SyncStatusBar({ onOpenPendingSync }: SyncStatusProps) {
       {/* Persistent Small Bilingual App Bar Badge */}
       <button
         onClick={handleToggleOffline}
-        aria-label={`${isOffline ? "Offline • ஆஃப்லைன்" : "Online • இணைப்பில்"} - Click to toggle mode`}
-        title={isOffline ? "Offline Mode (Click to Toggle) • ஆஃப்லைன் பயன்முறை" : "Online Mode (Click to Toggle) • ஆன்லைன் பயன்முறை"}
-        className={`min-h-[44px] px-3 py-1.5 rounded-full border text-[11px] font-bold flex items-center gap-1.5 transition-all active:scale-95 shadow-xs cursor-pointer ${getBadgeStyle()}`}
+        aria-label={`${isOffline ? t("syncOffline", language) : t("syncOnline", language)} - Click to toggle mode`}
+        title={isOffline ? t("syncOffline", language) : t("syncOnline", language)}
+        className={`min-h-[44px] px-3 py-1.5 rounded-full border text-sm font-bold flex items-center gap-1.5 transition-all active:scale-95 shadow-xs cursor-pointer ${getBadgeStyle()}`}
       >
         {isOffline ? (
           <>
             <CloudOff size={12} className="text-amber-300" />
-            <span>Offline • ஆஃப்லைன்</span>
+            <span>{t("syncOffline", language)}</span>
           </>
         ) : status.state === "SYNCING" ? (
           <>
             <RefreshCw size={12} className="text-blue-300 animate-spin" />
-            <span>Syncing • ஒத்திசைவு...</span>
+            <span>{t("syncSyncing", language)}</span>
           </>
         ) : status.state === "SYNCED" ? (
           <>
             <CheckCircle2 size={12} className="text-emerald-300" />
-            <span>Synced • ஒத்திசைந்தது</span>
+            <span>{t("syncSynced", language)}</span>
           </>
         ) : (
           <>
             <Wifi size={12} className="text-emerald-300" />
-            <span>Online • இணைப்பில்</span>
+            <span>{t("syncOnline", language)}</span>
           </>
         )}
       </button>
@@ -91,7 +93,7 @@ export function SyncStatusBar({ onOpenPendingSync }: SyncStatusProps) {
  * Prominent, sticky banner shown across the app when Offline Mode or disconnected state is active.
  * Bilingual (English + Tamil), displays pending offline queue count, and provides 1-tap retry sync button.
  */
-export function OfflineActiveBanner({ onOpenPendingSync }: SyncStatusProps) {
+export function OfflineActiveBanner({ onOpenPendingSync, language = "English" }: SyncStatusProps) {
   const [status, setStatus] = useState<SyncStatusInfo>(syncManager.getStatusInfo());
 
   useEffect(() => {
@@ -127,17 +129,17 @@ export function OfflineActiveBanner({ onOpenPendingSync }: SyncStatusProps) {
             <CloudOff className="w-3.5 h-3.5 text-zinc-950 shrink-0" />
           )}
           <div className="flex items-center gap-2 flex-wrap min-w-0">
-            <span className="font-black uppercase text-[11px] whitespace-nowrap">
-              {status.state === "SYNCING" ? "Syncing • ஒத்திசைக்கப்படுகிறது" : "Offline • ஆஃப்லைன்"}
+            <span className="font-black uppercase text-sm whitespace-nowrap">
+              {status.state === "SYNCING" ? t("syncSyncing", language) : t("syncOffline", language)}
             </span>
             {status.pendingCount > 0 && (
               <button
                 onClick={onOpenPendingSync}
-                className="px-1.5 py-0.5 rounded bg-zinc-950/20 hover:bg-zinc-950/30 text-zinc-950 text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-all border border-zinc-950/20"
+                className="min-h-[44px] px-2.5 py-1 rounded bg-zinc-950/20 hover:bg-zinc-950/30 text-zinc-950 text-sm font-bold flex items-center gap-1 cursor-pointer transition-all border border-zinc-950/20"
                 title="View and manage pending items"
               >
-                <Clock size={10} />
-                <span>{status.pendingCount} pending • காத்திருக்கிறது</span>
+                <Clock size={12} />
+                <span>{status.pendingCount} {t("syncPending", language)}</span>
               </button>
             )}
           </div>
@@ -147,27 +149,27 @@ export function OfflineActiveBanner({ onOpenPendingSync }: SyncStatusProps) {
           {status.pendingCount > 0 && onOpenPendingSync && (
             <button
               onClick={onOpenPendingSync}
-              className="px-2 py-0.5 rounded bg-zinc-950/10 hover:bg-zinc-950/20 text-zinc-950 text-[10px] font-bold border border-zinc-950/20 cursor-pointer"
+              className="min-h-[44px] px-2.5 py-1 rounded bg-zinc-950/10 hover:bg-zinc-950/20 text-zinc-950 text-sm font-bold border border-zinc-950/20 cursor-pointer"
             >
-              Queue • வரிசை
+              {t("syncQueue", language)}
             </button>
           )}
 
           {status.isManualOffline ? (
             <button
               onClick={() => syncManager.toggleManualOffline(false)}
-              className="px-2 py-0.5 rounded bg-zinc-950 text-amber-300 text-[10px] font-bold hover:bg-zinc-800 active:scale-95 transition-all uppercase whitespace-nowrap shadow-xs cursor-pointer"
+              className="min-h-[44px] px-3 py-1 rounded bg-zinc-950 text-amber-300 text-sm font-bold hover:bg-zinc-800 active:scale-95 transition-all uppercase whitespace-nowrap shadow-xs cursor-pointer"
             >
-              Go Online
+              {t("syncGoOnline", language)}
             </button>
           ) : (
             <button
               onClick={handleRetry}
               disabled={status.state === "SYNCING"}
-              className="px-2 py-0.5 rounded bg-zinc-950 text-amber-300 text-[10px] font-bold hover:bg-zinc-800 active:scale-95 transition-all flex items-center gap-1 whitespace-nowrap shadow-xs disabled:opacity-50 cursor-pointer"
+              className="min-h-[44px] px-3 py-1 rounded bg-zinc-950 text-amber-300 text-sm font-bold hover:bg-zinc-800 active:scale-95 transition-all flex items-center gap-1 whitespace-nowrap shadow-xs disabled:opacity-50 cursor-pointer"
             >
-              <RefreshCw size={10} className={status.state === "SYNCING" ? "animate-spin" : ""} />
-              <span>Retry</span>
+              <RefreshCw size={12} className={status.state === "SYNCING" ? "animate-spin" : ""} />
+              <span>{t("syncRetry", language)}</span>
             </button>
           )}
         </div>

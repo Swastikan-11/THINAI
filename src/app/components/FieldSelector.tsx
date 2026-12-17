@@ -3,6 +3,7 @@ import { Layers, Plus, Check, ChevronDown, MapPin, Sprout, X } from "lucide-reac
 import { db, LocalField } from "../../services/db";
 import { apiClient } from "../../services/apiClient";
 import { getCurrentUserId } from "../../services/authService";
+import { AppLanguage, t } from "../../services/i18n";
 
 interface FieldSelectorProps {
   currentField: LocalField | null;
@@ -10,6 +11,7 @@ interface FieldSelectorProps {
   primaryCrop?: string;
   farmSize?: string;
   soilType?: string;
+  language?: AppLanguage;
 }
 
 export function FieldSelector({
@@ -17,7 +19,8 @@ export function FieldSelector({
   onSelectField,
   primaryCrop = "Paddy (Rice)",
   farmSize = "2.0",
-  soilType = "Clay Loam"
+  soilType = "Clay Loam",
+  language = "English"
 }: FieldSelectorProps) {
   const [fields, setFields] = useState<LocalField[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -31,6 +34,7 @@ export function FieldSelector({
   const [variety, setVariety] = useState("PKM-1");
   const [stage, setStage] = useState("Vegetative");
   const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     loadFields();
@@ -47,7 +51,7 @@ export function FieldSelector({
           id: `field-${uid}-main`,
           farmId: `farm-${uid}-1`,
           userId: uid,
-          name: "Main Plot - North",
+          name: t("mainPlotNorth", language),
           areaAcres: parseFloat(farmSize) || 2.0,
           soilType: soilType || "Clay Loam",
           currentCrop: primaryCrop || "Paddy (Rice)",
@@ -71,15 +75,24 @@ export function FieldSelector({
 
   const handleAddField = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    const trimmedName = name.trim();
+    if (!trimmedName) return;
+    setFormError(null);
     setSaving(true);
     try {
       const uid = getCurrentUserId() || "local-user";
+      const existing = await db.fields.where("userId").equals(uid).toArray();
+      if (existing.some((f) => f.name.trim().toLowerCase() === trimmedName.toLowerCase())) {
+        setFormError("A plot with this name already exists.");
+        setSaving(false);
+        return;
+      }
+
       const newField: LocalField = {
         id: `field-${uid}-${Date.now()}`,
         farmId: `farm-${uid}-1`,
         userId: uid,
-        name: name.trim(),
+        name: trimmedName,
         areaAcres: parseFloat(area) || 1.0,
         soilType: soil,
         currentCrop: crop,
@@ -90,30 +103,33 @@ export function FieldSelector({
       };
 
       await db.fields.put(newField);
-      
-      // Attempt backend creation asynchronously if online
-      try {
-        await apiClient.createField(`farm-${uid}-1`, {
-          farm_id: `farm-${uid}-1`,
-          name: newField.name,
-          area_acres: newField.areaAcres,
-          soil_type: newField.soilType,
-          current_crop: newField.currentCrop,
-          crop_variety: newField.cropVariety,
-          crop_stage: newField.cropStage
-        });
-        await db.fields.update(newField.id, { synced: true });
-      } catch (err) {
-        // Offline / fallback - will be synced by syncService
-      }
 
       const updated = await db.fields.where("userId").equals(uid).toArray();
       setFields(updated);
       onSelectField(newField);
       setShowAddModal(false);
       setName("");
+
+      // Non-blocking background sync only when online; never blocks modal close offline
+      if (typeof navigator === "undefined" || navigator.onLine) {
+        apiClient
+          .createField(`farm-${uid}-1`, {
+            farm_id: `farm-${uid}-1`,
+            name: newField.name,
+            area_acres: newField.areaAcres,
+            soil_type: newField.soilType,
+            current_crop: newField.currentCrop,
+            crop_variety: newField.cropVariety,
+            crop_stage: newField.cropStage
+          })
+          .then(() => db.fields.update(newField.id, { synced: true }))
+          .catch(() => {
+            // Offline / fallback - will be synced by syncService
+          });
+      }
     } catch (err) {
       console.error("Error creating field:", err);
+      setFormError("Could not save plot locally.");
     } finally {
       setSaving(false);
     }
@@ -134,14 +150,14 @@ export function FieldSelector({
           </div>
           <div className="truncate">
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-bold text-white tracking-wide truncate">
+              <span className="text-sm font-bold text-white tracking-wide truncate">
                 {activeField ? activeField.name : "Plot 1 - Main"}
               </span>
-              <span className="text-[9px] px-1.5 py-0.2 bg-emerald-700/70 border border-emerald-400/40 rounded-full font-semibold">
+              <span className="text-sm px-1.5 py-0.2 bg-emerald-700/70 border border-emerald-400/40 rounded-full font-semibold">
                 {activeField?.areaAcres || farmSize} Ac
               </span>
             </div>
-            <p className="text-[10px] text-white/80 truncate">
+            <p className="text-sm text-white/80 truncate">
               {activeField ? `${activeField.currentCrop} (${activeField.cropStage})` : primaryCrop}
             </p>
           </div>
@@ -167,7 +183,7 @@ export function FieldSelector({
           <div className="absolute top-full left-0 right-0 mt-2 z-50 bg-white rounded-2xl shadow-2xl border border-gray-100 p-2.5 max-h-72 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-150">
             <div className="flex items-center justify-between px-2 py-1 mb-1 border-b border-gray-100">
               <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">Your Plots & Fields</span>
-              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+              <span className="text-sm font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
                 {fields.length} {fields.length === 1 ? "Plot" : "Plots"}
               </span>
             </div>
@@ -195,9 +211,9 @@ export function FieldSelector({
                       <div className="truncate">
                         <div className="flex items-center gap-2">
                           <p className="text-xs font-bold truncate">{f.name}</p>
-                          <span className="text-[10px] text-gray-500 font-normal">({f.areaAcres} Acres)</span>
+                          <span className="text-sm text-gray-500 font-normal">({f.areaAcres} Acres)</span>
                         </div>
-                        <p className="text-[11px] text-gray-600 truncate">
+                        <p className="text-sm text-gray-600 truncate">
                           {f.currentCrop} • <span className="text-gray-400">{f.soilType}</span>
                         </p>
                       </div>
@@ -233,18 +249,25 @@ export function FieldSelector({
                 </div>
                 <div>
                   <h3 className="text-sm font-black text-gray-900">Add New Plot / Field</h3>
-                  <p className="text-[11px] text-gray-500">Configure secondary farm plot</p>
+                  <p className="text-sm text-gray-500">Configure secondary farm plot</p>
                 </div>
               </div>
               <button
+                type="button"
+                aria-label="Close"
                 onClick={() => setShowAddModal(false)}
-                className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:text-gray-900"
+                className="min-w-[44px] min-h-[44px] rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:text-gray-900"
               >
                 <X size={16} />
               </button>
             </div>
 
-            <form onSubmit={handleAddField} className="flex flex-col gap-3 mt-4 text-xs">
+            <form onSubmit={handleAddField} className="flex flex-col gap-3 mt-4 text-sm">
+              {formError && (
+                <div role="alert" className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm font-semibold">
+                  {formError}
+                </div>
+              )}
               <div>
                 <label className="block font-bold text-gray-700 mb-1">Plot Name</label>
                 <input

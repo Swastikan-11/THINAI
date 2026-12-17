@@ -338,7 +338,7 @@ export function LoginScreen({
             </div>
             <div>
               <h1 className="font-black text-2xl tracking-wide leading-none">THINAI</h1>
-              <p className="text-[10px] text-white/80 font-medium">Agricultural Decision Intelligence</p>
+              <p className="text-sm text-white/80 font-medium">Agricultural Decision Intelligence</p>
             </div>
           </div>
           {onLanguageChange && (
@@ -394,7 +394,7 @@ export function LoginScreen({
                 <button
                   type="button"
                   onClick={handleForgotPassword}
-                  className="text-[11px] font-semibold text-green-700 hover:underline">
+                  className="text-sm font-semibold text-green-700 hover:underline">
                   {tAuth("forgotPassword", language)}
                 </button>
               </div>
@@ -427,7 +427,7 @@ export function LoginScreen({
               <span>{tAuth("signIn", language)}</span>
             </button>
             {!navigator.onLine && (
-              <div className="text-[11px] font-semibold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200 flex items-center gap-1.5">
+              <div className="text-sm font-semibold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200 flex items-center gap-1.5">
                 <AlertTriangle size={13} className="text-amber-600 shrink-0" />
                 <span>
                   {language === "Tamil"
@@ -468,7 +468,7 @@ export function LoginScreen({
                   <span>{tAuth("sendOtp", language)}</span>
                 </button>
                 {!navigator.onLine && (
-                  <div className="text-[11px] font-semibold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200 flex items-center gap-1.5">
+                  <div className="text-sm font-semibold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200 flex items-center gap-1.5">
                     <AlertTriangle size={13} className="text-amber-600 shrink-0" />
                     <span>
                       {language === "Tamil"
@@ -487,7 +487,7 @@ export function LoginScreen({
                       type="button"
                       disabled={resendCooldown > 0}
                       onClick={handleSendOtp}
-                      className="text-[11px] font-bold text-green-700 disabled:text-gray-400">
+                      className="text-sm font-bold text-green-700 disabled:text-gray-400">
                       {resendCooldown > 0 ? `${tAuth("resendIn", language)} ${resendCooldown}s` : tAuth("resendOtp", language)}
                     </button>
                   </div>
@@ -512,13 +512,13 @@ export function LoginScreen({
               </div>
             )}
 
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-800 flex items-start gap-2">
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-sm text-amber-800 flex items-start gap-2">
               <AlertTriangle size={14} className="shrink-0 mt-0.5 text-amber-600" />
               <span>{tAuth("recaptchaNotice", language)}</span>
             </div>
 
             {import.meta.env.DEV && (
-              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-[11px] text-emerald-900 flex items-start gap-2">
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-sm text-emerald-900 flex items-start gap-2">
                 <Sparkles size={14} className="shrink-0 mt-0.5 text-emerald-700" />
                 <span>
                   {language === "Tamil"
@@ -533,7 +533,7 @@ export function LoginScreen({
         {/* Divider */}
         <div className="flex items-center gap-3 my-1">
           <div className="flex-1 h-px bg-gray-200"></div>
-          <span className="text-[11px] font-semibold text-gray-700 uppercase">{tAuth("orContinueWith", language)}</span>
+          <span className="text-sm font-semibold text-gray-700 uppercase">{tAuth("orContinueWith", language)}</span>
           <div className="flex-1 h-px bg-gray-200"></div>
         </div>
 
@@ -545,7 +545,7 @@ export function LoginScreen({
           className="w-full py-3 px-4 bg-emerald-700 text-white hover:bg-emerald-800 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm active:scale-98 transition-all mb-1.5">
           <User size={16} className="text-emerald-100" />
           <span>{tAuth("continueAsGuest", language)}</span>
-          <span className="text-[10px] bg-emerald-800/90 text-emerald-100 px-2 py-0.5 rounded-full uppercase tracking-wider font-semibold ml-1">Instant</span>
+          <span className="text-sm bg-emerald-800/90 text-emerald-100 px-2 py-0.5 rounded-full uppercase tracking-wider font-semibold ml-1">Instant</span>
         </button>
 
         {/* Google Sign-In Button */}
@@ -576,7 +576,7 @@ export function LoginScreen({
           <span>{tAuth("google", language)}</span>
         </button>
         {!navigator.onLine && (
-          <div className="text-[11px] font-semibold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200 flex items-center gap-1.5">
+          <div className="text-sm font-semibold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200 flex items-center gap-1.5">
             <AlertTriangle size={13} className="text-amber-600 shrink-0" />
             <span>
               {language === "Tamil"
@@ -818,7 +818,7 @@ export function RegisterScreen({
             <span>{tAuth("createAccount", language)}</span>
           </button>
           {!navigator.onLine && (
-            <div className="text-[11px] font-semibold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200 flex items-center gap-1.5 mt-1">
+            <div className="text-sm font-semibold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200 flex items-center gap-1.5 mt-1">
               <AlertTriangle size={13} className="text-amber-600 shrink-0" />
               <span>
                 {language === "Tamil"
@@ -831,7 +831,7 @@ export function RegisterScreen({
 
         <div className="flex items-center gap-3 my-2">
           <div className="flex-1 h-px bg-gray-200"></div>
-          <span className="text-[11px] font-semibold text-gray-500 uppercase">{tAuth("orContinueWith", language)}</span>
+          <span className="text-sm font-semibold text-gray-500 uppercase">{tAuth("orContinueWith", language)}</span>
           <div className="flex-1 h-px bg-gray-200"></div>
         </div>
 
@@ -842,7 +842,7 @@ export function RegisterScreen({
           className="w-full py-3 px-4 bg-emerald-700 text-white hover:bg-emerald-800 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm active:scale-98 transition-all mb-1">
           <User size={16} className="text-emerald-100" />
           <span>{tAuth("continueAsGuest", language)}</span>
-          <span className="text-[10px] bg-emerald-800/90 text-emerald-100 px-2 py-0.5 rounded-full uppercase tracking-wider font-semibold ml-1">Instant</span>
+          <span className="text-sm bg-emerald-800/90 text-emerald-100 px-2 py-0.5 rounded-full uppercase tracking-wider font-semibold ml-1">Instant</span>
         </button>
 
         <p className="text-xs text-center text-gray-700 mt-2">
@@ -956,13 +956,13 @@ export function OnboardingScreen({
         style={{ background: `linear-gradient(160deg, ${PD} 0%, ${P} 100%)`, borderRadius: "0 0 28px 28px" }}>
         <div className="flex items-center gap-1.5 mb-1">
           <Sparkles size={16} className="text-amber-300" />
-          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">Farmer Setup</span>
+          <span className="text-sm font-bold uppercase tracking-wider text-amber-300">Farmer Setup</span>
         </div>
         <h1 className="font-black text-xl tracking-wide">Configure Farm Profile</h1>
       </div>
 
       <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-3" style={{ scrollbarWidth: "none" }}>
-        <p className="text-[11px] text-gray-600">
+        <p className="text-sm text-gray-600">
           Please provide your agro-climatic parameters to calibrate the decision engine.
         </p>
 

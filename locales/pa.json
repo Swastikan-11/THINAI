@@ -272,5 +272,17 @@
   "updatePassword": "ਪਾਸਵਰਡ ਅੱਪਡੇਟ ਕਰੋ",
   "deleteAccount": "ਕਿਸਾਨ ਖਾਤਾ ਮਿਟਾਓ",
   "fieldAccuracyTitle": "ਮਾਡਲ ਫੀਲਡ ਸ਼ੁੱਧਤਾ ਅਤੇ ਪ੍ਰਮਾਣਿਕਤਾ",
-  "verifiedBadge": "ਪ੍ਰਮਾਣਿਤ"
+  "verifiedBadge": "ਪ੍ਰਮਾਣਿਤ",
+  "mainPlotNorth": "Main Plot - North",
+  "liveGps": "Live GPS",
+  "sixSubScores": "6 Sub-Scores",
+  "whatIfLab": "What-If Lab",
+  "syncOffline": "Offline",
+  "syncOnline": "Online",
+  "syncSyncing": "Syncing...",
+  "syncSynced": "Synced",
+  "syncPending": "pending",
+  "syncQueue": "Queue",
+  "syncGoOnline": "Go Online",
+  "syncRetry": "Retry"
 }

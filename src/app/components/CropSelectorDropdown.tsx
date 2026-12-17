@@ -81,7 +81,7 @@ export function CropSelectorDropdown({
               {isTa ? activeCrop.label_ta : activeCrop.name}
             </span>
             {showActiveBadge && (
-              <span className="text-[9px] px-1.5 py-0.5 bg-amber-400 text-emerald-950 rounded-full font-extrabold uppercase tracking-tight shrink-0">
+              <span className="text-sm px-1.5 py-0.5 bg-amber-400 text-emerald-950 rounded-full font-extrabold uppercase tracking-tight shrink-0">
                 {isTa ? "செயலில்" : "Active"}
               </span>
             )}
@@ -149,11 +149,11 @@ export function CropSelectorDropdown({
                         <span className="text-base shrink-0">{c.emoji}</span>
                         <div className="text-left min-w-0">
                           <div className="truncate">{isTa ? c.label_ta : c.name}</div>
-                          <div className="text-[10px] text-gray-500 font-normal truncate">{c.category}</div>
+                          <div className="text-sm text-gray-500 font-normal truncate">{c.category}</div>
                         </div>
                       </div>
                       {isSelected && (
-                        <span className="text-[11px] font-extrabold text-[#1B5E20] bg-emerald-100 px-2 py-0.5 rounded-full shrink-0">
+                        <span className="text-sm font-extrabold text-[#1B5E20] bg-emerald-100 px-2 py-0.5 rounded-full shrink-0">
                           ✓
                         </span>
                       )}

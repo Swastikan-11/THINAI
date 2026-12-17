@@ -272,5 +272,17 @@
   "updatePassword": "ପାସୱାର୍ଡ ଅଦ୍ୟତନ କରନ୍ତୁ |",
   "deleteAccount": "କୃଷକ ଖାତା ବିଲୋପ କରନ୍ତୁ |",
   "fieldAccuracyTitle": "ମଡେଲ୍ ଫିଲ୍ଡ ସଠିକତା ଏବଂ ବ id ଧତା |",
-  "verifiedBadge": "ଯାଞ୍ଚ ହୋଇଛି"
+  "verifiedBadge": "ଯାଞ୍ଚ ହୋଇଛି",
+  "mainPlotNorth": "Main Plot - North",
+  "liveGps": "Live GPS",
+  "sixSubScores": "6 Sub-Scores",
+  "whatIfLab": "What-If Lab",
+  "syncOffline": "Offline",
+  "syncOnline": "Online",
+  "syncSyncing": "Syncing...",
+  "syncSynced": "Synced",
+  "syncPending": "pending",
+  "syncQueue": "Queue",
+  "syncGoOnline": "Go Online",
+  "syncRetry": "Retry"
 }

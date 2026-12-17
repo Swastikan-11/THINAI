@@ -272,5 +272,17 @@
   "updatePassword": "પાસવર્ડ અપડેટ કરો",
   "deleteAccount": "ખેડૂત ખાતું કાઢી નાખો",
   "fieldAccuracyTitle": "મોડલ ફીલ્ડ ચોકસાઈ અને માન્યતા",
-  "verifiedBadge": "ચકાસાયેલ"
+  "verifiedBadge": "ચકાસાયેલ",
+  "mainPlotNorth": "Main Plot - North",
+  "liveGps": "Live GPS",
+  "sixSubScores": "6 Sub-Scores",
+  "whatIfLab": "What-If Lab",
+  "syncOffline": "Offline",
+  "syncOnline": "Online",
+  "syncSyncing": "Syncing...",
+  "syncSynced": "Synced",
+  "syncPending": "pending",
+  "syncQueue": "Queue",
+  "syncGoOnline": "Go Online",
+  "syncRetry": "Retry"
 }

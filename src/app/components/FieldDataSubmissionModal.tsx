@@ -159,7 +159,7 @@ export function FieldDataSubmissionModal({
             {imagePreview && (
               <div className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 max-h-44 flex items-center justify-center">
                 <img src={imagePreview} alt="Crop specimen preview" className="object-cover max-h-44 w-full" />
-                <div className="absolute top-2 left-2 bg-slate-900/80 backdrop-blur-md px-2.5 py-1 rounded-md text-[11px] font-medium text-white flex items-center gap-1.5">
+                <div className="absolute top-2 left-2 bg-slate-900/80 backdrop-blur-md px-2.5 py-1 rounded-md text-sm font-medium text-white flex items-center gap-1.5">
                   <MapPin className="w-3 h-3 text-emerald-400" />
                   {cropName}
                 </div>
@@ -236,7 +236,7 @@ export function FieldDataSubmissionModal({
                     : "In accordance with the Digital Personal Data Protection (DPDP) Act, I explicitly consent to donating this anonymous crop leaf photograph to the extension officer pathology research dataset."}
                 </span>
               </label>
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-500 pt-1 border-t border-slate-200">
+              <div className="flex items-center gap-1.5 text-sm text-slate-500 pt-1 border-t border-slate-200">
                 <Lock className="w-3 h-3 text-slate-400" />
                 <span>{isTa ? "அடையாளம் அல்லது தனிப்பட்ட தகவல்கள் பகிரப்படாது." : "No facial or identifying personal data is stored."}</span>
               </div>

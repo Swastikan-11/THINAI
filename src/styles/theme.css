@@ -2,6 +2,9 @@
 
 :root {
   --font-size: 16px;
+  --text-body-min: 14px;
+  --text-input-min: 16px;
+  --touch-target-min: 44px;
   --background: #F7FAF5;
   --foreground: #1A2E1B;
   --card: #ffffff;
@@ -173,9 +176,15 @@
     line-height: 1.5;
   }
 
-  input {
-    font-size: var(--text-base);
+  input, select, textarea {
+    font-size: max(var(--text-input-min), 16px);
     font-weight: var(--font-weight-normal);
     line-height: 1.5;
+    min-height: var(--touch-target-min);
+  }
+
+  .touch-target {
+    min-width: var(--touch-target-min);
+    min-height: var(--touch-target-min);
   }
 }

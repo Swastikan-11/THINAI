@@ -66,9 +66,9 @@ export function CoreEngineCard({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-extrabold text-sm sm:text-base tracking-wider uppercase">THINAI CORE ENGINE</h3>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-emerald-200 border border-white/10 font-mono">v2.1</span>
+                <span className="text-sm px-1.5 py-0.5 rounded bg-white/10 text-emerald-200 border border-white/10 font-mono">v2.1</span>
               </div>
-              <p className="text-[11px] text-emerald-200/80">Adaptive Agronomic Decision & Fragility Engine</p>
+              <p className="text-sm text-emerald-200/80">Adaptive Agronomic Decision & Fragility Engine</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -86,11 +86,11 @@ export function CoreEngineCard({
         </div>
 
         {/* Farm Context Tagline */}
-        <div className="flex items-center justify-between text-[11px] text-emerald-100/90 bg-emerald-950/60 rounded-lg px-3 py-1.5 border border-emerald-800/40">
+        <div className="flex items-center justify-between text-sm text-emerald-100/90 bg-emerald-950/60 rounded-lg px-3 py-1.5 border border-emerald-800/40">
           <span className="truncate">
             <strong className="text-white">{inputs.location || "Farm"}</strong> • {inputs.farmSize || "2.5"} Acres • <strong>{inputs.crop || "Paddy"}</strong> ({inputs.cropStage || "Vegetative"})
           </span>
-          <span className="shrink-0 font-mono text-[10px] text-emerald-300/80">
+          <span className="shrink-0 font-mono text-sm text-emerald-300/80">
             {new Date(engineResult.generatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </span>
         </div>
@@ -104,18 +104,18 @@ export function CoreEngineCard({
               <Activity className="w-3.5 h-3.5 text-emerald-600" />
               Active Environmental & Agronomic Inputs
             </span>
-            <span className="text-[10px] text-zinc-500 font-mono">6 Factor Vector</span>
+            <span className="text-sm text-zinc-500 font-mono">6 Factor Vector</span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
             {/* Soil */}
             <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-2.5">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[11px] font-medium text-zinc-500">Soil & Moisture</span>
+                <span className="text-sm font-medium text-zinc-500">Soil & Moisture</span>
                 <DataBadge status="USER PROVIDED" size="sm" />
               </div>
               <div className="font-bold text-zinc-900">{inputs.soilType || "Clay Loam"}</div>
-              <div className="text-[11px] text-emerald-700 font-semibold">
+              <div className="text-sm text-emerald-700 font-semibold">
                 {inputs.soilMoisture <= 30 ? "🏜️ Dry (~25%)" : inputs.soilMoisture >= 75 ? "🌊 Wet (~85%)" : "🌱 Just Right (~55%)"}
               </div>
             </div>
@@ -123,40 +123,40 @@ export function CoreEngineCard({
             {/* Rainfall */}
             <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-2.5">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[11px] font-medium text-zinc-500">Precipitation (48h)</span>
+                <span className="text-sm font-medium text-zinc-500">Precipitation (48h)</span>
                 <DataBadge status={weatherStatus} size="sm" />
               </div>
               <div className="font-bold text-zinc-900 flex items-center gap-1">
                 <CloudRain className="w-3.5 h-3.5 text-blue-600" />
                 {inputs.rainfallExpected} mm expected
               </div>
-              <div className="text-[10px] text-zinc-500 truncate" title={weatherSource}>{weatherSource}</div>
+              <div className="text-sm text-zinc-500 truncate" title={weatherSource}>{weatherSource}</div>
             </div>
 
             {/* Temperature & Humidity */}
             <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-2.5">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[11px] font-medium text-zinc-500">Temp / Humidity</span>
+                <span className="text-sm font-medium text-zinc-500">Temp / Humidity</span>
                 <DataBadge status={weatherStatus} size="sm" />
               </div>
               <div className="font-bold text-zinc-900 flex items-center gap-1">
                 <Thermometer className="w-3.5 h-3.5 text-amber-600" />
                 {inputs.temperature}°C • {inputs.humidity}% RH
               </div>
-              <div className="text-[10px] text-zinc-500">Thermal Index</div>
+              <div className="text-sm text-zinc-500">Thermal Index</div>
             </div>
 
             {/* Market Price */}
             <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-2.5">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[11px] font-medium text-zinc-500">Market Rate</span>
+                <span className="text-sm font-medium text-zinc-500">Market Rate</span>
                 <DataBadge status={marketStatus} size="sm" />
               </div>
               <div className="font-bold text-zinc-900 flex items-center gap-1">
                 <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
                 {inputs.marketPrice ? `₹${inputs.marketPrice} / q` : "Price Unavailable"}
               </div>
-              <div className="text-[10px] text-zinc-500 truncate" title={marketSource}>
+              <div className="text-sm text-zinc-500 truncate" title={marketSource}>
                 {inputs.marketPrice ? marketSource : "No mandi feed for this crop"}
               </div>
             </div>
@@ -164,21 +164,21 @@ export function CoreEngineCard({
             {/* Crop Stage */}
             <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-2.5">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[11px] font-medium text-zinc-500">Crop Stage</span>
+                <span className="text-sm font-medium text-zinc-500">Crop Stage</span>
                 <DataBadge status="USER PROVIDED" size="sm" />
               </div>
               <div className="font-bold text-zinc-900">{inputs.cropStage || "Vegetative"}</div>
-              <div className="text-[10px] text-zinc-500">{inputs.cropVariety || "Standard Variety"}</div>
+              <div className="text-sm text-zinc-500">{inputs.cropVariety || "Standard Variety"}</div>
             </div>
 
             {/* Disease Observation */}
             <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-2.5">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[11px] font-medium text-zinc-500">Health Observation</span>
+                <span className="text-sm font-medium text-zinc-500">Health Observation</span>
                 <DataBadge status={inputs.diseaseStatus ? "MODEL GENERATED" : "STATIC REFERENCE"} size="sm" />
               </div>
               <div className="font-bold text-zinc-900 truncate">{inputs.diseaseStatus || "Healthy (No Blight)"}</div>
-              <div className="text-[10px] text-zinc-500">Vision Scanner Status</div>
+              <div className="text-sm text-zinc-500">Vision Scanner Status</div>
             </div>
           </div>
         </div>
@@ -190,7 +190,7 @@ export function CoreEngineCard({
               <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
               Tri-Pillar Risk Synthesis
             </span>
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+            <span className={`text-sm font-bold px-2 py-0.5 rounded-full ${
               overallRisk === "High" ? "bg-rose-100 text-rose-700 border border-rose-200" : "bg-amber-100 text-amber-800 border border-amber-200"
             }`}>
               Overall: {overallRisk} Risk
@@ -199,19 +199,19 @@ export function CoreEngineCard({
 
           <div className="grid grid-cols-3 gap-2 text-center text-xs">
             <div className="bg-white/80 border border-amber-100 rounded-lg p-1.5">
-              <div className="text-[10px] text-zinc-500">Water Risk</div>
+              <div className="text-sm text-zinc-500">Water Risk</div>
               <div className="font-bold text-amber-700">Moderate</div>
-              <div className="text-[9px] text-zinc-500">High Saturation</div>
+              <div className="text-sm text-zinc-500">High Saturation</div>
             </div>
             <div className="bg-white/80 border border-amber-100 rounded-lg p-1.5">
-              <div className="text-[10px] text-zinc-500">Disease Risk</div>
+              <div className="text-sm text-zinc-500">Disease Risk</div>
               <div className="font-bold text-rose-600">High</div>
-              <div className="text-[9px] text-zinc-500">Spore Proliferation</div>
+              <div className="text-sm text-zinc-500">Spore Proliferation</div>
             </div>
             <div className="bg-white/80 border border-amber-100 rounded-lg p-1.5">
-              <div className="text-[10px] text-zinc-500">Market Risk</div>
+              <div className="text-sm text-zinc-500">Market Risk</div>
               <div className="font-bold text-emerald-700">Low</div>
-              <div className="text-[9px] text-zinc-500">Above MSP</div>
+              <div className="text-sm text-zinc-500">Above MSP</div>
             </div>
           </div>
         </div>
@@ -219,7 +219,7 @@ export function CoreEngineCard({
         {/* 4. NEXT-BEST ACTION (Primary Core Recommendation) */}
         <div className="bg-linear-to-br from-emerald-50 via-teal-50 to-emerald-100/50 border-2 border-emerald-500/40 rounded-xl p-4 shadow-xs">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[11px] font-extrabold text-emerald-900 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-sm font-extrabold text-emerald-900 uppercase tracking-wider flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-emerald-600" />
               NEXT-BEST ACTION
             </span>
@@ -249,7 +249,7 @@ export function CoreEngineCard({
             {primary.supportingFactors && primary.supportingFactors.length > 0 && (
               <div className="pt-1.5 border-t border-emerald-100 flex flex-wrap gap-1">
                 {primary.supportingFactors.map((factor, idx) => (
-                  <span key={idx} className="text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-1.5 py-0.5 rounded font-medium">
+                  <span key={idx} className="text-sm bg-emerald-50 text-emerald-800 border border-emerald-200 px-1.5 py-0.5 rounded font-medium">
                     ✓ {factor}
                   </span>
                 ))}
@@ -260,11 +260,11 @@ export function CoreEngineCard({
           {/* Risk Averted & Alternative Recommendation */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1 border-t border-emerald-200/60">
             <div className="bg-white/70 p-2 rounded-lg border border-emerald-100">
-              <span className="text-[10px] font-bold text-zinc-500 uppercase block">Risk Averted</span>
+              <span className="text-sm font-bold text-zinc-500 uppercase block">Risk Averted</span>
               <span className="text-zinc-800 font-medium">{primary.risk || "Prevents root asphyxiation & fungal spread"}</span>
             </div>
             <div className="bg-white/70 p-2 rounded-lg border border-emerald-100">
-              <span className="text-[10px] font-bold text-zinc-500 uppercase block">Alternative Backup Action</span>
+              <span className="text-sm font-bold text-zinc-500 uppercase block">Alternative Backup Action</span>
               <span className="text-zinc-800 font-medium">{primary.alternativeAction || "Apply foliar potassium spray (1%)"}</span>
             </div>
           </div>
@@ -278,11 +278,11 @@ export function CoreEngineCard({
               <span className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full border ${stabilityInfo.bg}`}>
                 {arfiScore}/100 • {stabilityInfo.text}
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+              <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
                 {ARFI_CONFIG.labelEn}
               </span>
             </div>
-            <p className="text-[11px] text-zinc-600">{stabilityInfo.desc}</p>
+            <p className="text-sm text-zinc-600">{stabilityInfo.desc}</p>
           </div>
 
           <div className="flex items-center gap-2">

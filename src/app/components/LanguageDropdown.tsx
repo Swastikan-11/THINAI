@@ -178,7 +178,7 @@ export function LanguageDropdown({
                 aria-label="Filter languages by name or script"
               />
             </div>
-            <div className="flex items-center justify-between text-[10px] text-slate-500 mt-1 px-1">
+            <div className="flex items-center justify-between text-sm text-slate-500 mt-1 px-1">
               <span>22 Scheduled Languages + English</span>
               <span>Default: English</span>
             </div>
@@ -223,9 +223,9 @@ export function LanguageDropdown({
                         {opt.nativeName}
                       </span>
                       <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="text-[10px] text-slate-500">{opt.script}</span>
+                        <span className="text-sm text-slate-500">{opt.script}</span>
                         {opt.rtl && (
-                          <span className="text-[9px] px-1 rounded bg-slate-200 text-slate-700 font-mono">
+                          <span className="text-sm px-1 rounded bg-slate-200 text-slate-700 font-mono">
                             RTL
                           </span>
                         )}
@@ -233,7 +233,7 @@ export function LanguageDropdown({
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-bold uppercase ${
+                      <span className={`text-sm px-1.5 py-0.5 rounded-full font-bold uppercase ${
                         isReviewed
                           ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
                           : "bg-amber-100 text-amber-800 border border-amber-200"

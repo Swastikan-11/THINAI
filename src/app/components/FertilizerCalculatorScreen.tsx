@@ -172,7 +172,7 @@ export function FertilizerCalculatorScreen({
         <div className="bg-zinc-50 rounded-xl p-3.5 border border-zinc-200 text-xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="font-bold text-zinc-800">Soil Fertility Calibration (Soil Health Card)</span>
-            <span className="text-[10px] text-zinc-500 font-mono">Multiplied based on soil test</span>
+            <span className="text-sm text-zinc-500 font-mono">Multiplied based on soil test</span>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
@@ -190,8 +190,8 @@ export function FertilizerCalculatorScreen({
                     : "bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-100"
                 }`}
               >
-                <div className="text-[11px]">{lvl.label.split(" (")[0]}</div>
-                <div className="text-[10px] opacity-80 font-mono">{lvl.factor}</div>
+                <div className="text-sm">{lvl.label.split(" (")[0]}</div>
+                <div className="text-sm opacity-80 font-mono">{lvl.factor}</div>
               </button>
             ))}
           </div>
@@ -205,26 +205,26 @@ export function FertilizerCalculatorScreen({
             <ArrowRight className="w-4 h-4 text-emerald-700" />
             2. Transparent Agronomic Calculation
           </span>
-          <span className="text-[10px] text-zinc-500 font-mono">{area} Acres • {standard.crop}</span>
+          <span className="text-sm text-zinc-500 font-mono">{area} Acres • {standard.crop}</span>
         </div>
 
         <div className="grid grid-cols-3 gap-2 text-center text-xs">
           <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-            <div className="text-[10px] font-bold text-emerald-800 uppercase">Nitrogen (N)</div>
+            <div className="text-sm font-bold text-emerald-800 uppercase">Nitrogen (N)</div>
             <div className="text-lg font-black text-emerald-900">{totalN_needed} kg</div>
-            <div className="text-[10px] text-zinc-500 font-mono">{standard.recommendedN} kg/ac × {area} ac × {soilMultiplier}</div>
+            <div className="text-sm text-zinc-500 font-mono">{standard.recommendedN} kg/ac × {area} ac × {soilMultiplier}</div>
           </div>
 
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-3">
-            <div className="text-[10px] font-bold text-blue-800 uppercase">Phosphorus (P2O5)</div>
+            <div className="text-sm font-bold text-blue-800 uppercase">Phosphorus (P2O5)</div>
             <div className="text-lg font-black text-blue-900">{totalP_needed} kg</div>
-            <div className="text-[10px] text-zinc-500 font-mono">{standard.recommendedP} kg/ac × {area} ac × {soilMultiplier}</div>
+            <div className="text-sm text-zinc-500 font-mono">{standard.recommendedP} kg/ac × {area} ac × {soilMultiplier}</div>
           </div>
 
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
-            <div className="text-[10px] font-bold text-amber-800 uppercase">Potash (K2O)</div>
+            <div className="text-sm font-bold text-amber-800 uppercase">Potash (K2O)</div>
             <div className="text-lg font-black text-amber-900">{totalK_needed} kg</div>
-            <div className="text-[10px] text-zinc-500 font-mono">{standard.recommendedK} kg/ac × {area} ac × {soilMultiplier}</div>
+            <div className="text-sm text-zinc-500 font-mono">{standard.recommendedK} kg/ac × {area} ac × {soilMultiplier}</div>
           </div>
         </div>
       </div>
@@ -237,7 +237,7 @@ export function FertilizerCalculatorScreen({
               <Sparkles className="w-4 h-4 text-emerald-700" />
               3. Recommended Subsidized Fertilizer Bags
             </span>
-            <p className="text-[11px] text-emerald-800">Total requirement for complete crop season across {area} acres</p>
+            <p className="text-sm text-emerald-800">Total requirement for complete crop season across {area} acres</p>
           </div>
           <div className="text-right">
             <div className="text-xs font-bold text-zinc-600">Estimated Total Cost</div>
@@ -250,28 +250,28 @@ export function FertilizerCalculatorScreen({
           <div className="bg-white rounded-xl p-3.5 border border-emerald-200 shadow-xs">
             <div className="flex items-center justify-between mb-1">
               <span className="font-bold text-zinc-900">Neem Coated Urea</span>
-              <span className="text-[10px] text-emerald-700 font-mono">₹266.50/bag</span>
+              <span className="text-sm text-emerald-700 font-mono">₹266.50/bag</span>
             </div>
             <div className="text-2xl font-black text-emerald-800 mb-1">{ureaBags} <span className="text-xs font-normal text-zinc-600">Bags (45 kg)</span></div>
-            <div className="text-[10px] text-zinc-500">Provides {Math.round(ureaBags * 45 * 0.46)} kg Nitrogen</div>
+            <div className="text-sm text-zinc-500">Provides {Math.round(ureaBags * 45 * 0.46)} kg Nitrogen</div>
           </div>
 
           <div className="bg-white rounded-xl p-3.5 border border-emerald-200 shadow-xs">
             <div className="flex items-center justify-between mb-1">
               <span className="font-bold text-zinc-900">DAP (18:46:0)</span>
-              <span className="text-[10px] text-emerald-700 font-mono">₹1,350/bag</span>
+              <span className="text-sm text-emerald-700 font-mono">₹1,350/bag</span>
             </div>
             <div className="text-2xl font-black text-blue-800 mb-1">{dapBags} <span className="text-xs font-normal text-zinc-600">Bags (50 kg)</span></div>
-            <div className="text-[10px] text-zinc-500">Provides full P2O5 + starter N</div>
+            <div className="text-sm text-zinc-500">Provides full P2O5 + starter N</div>
           </div>
 
           <div className="bg-white rounded-xl p-3.5 border border-emerald-200 shadow-xs">
             <div className="flex items-center justify-between mb-1">
               <span className="font-bold text-zinc-900">MOP (Muriate of Potash)</span>
-              <span className="text-[10px] text-emerald-700 font-mono">₹1,650/bag</span>
+              <span className="text-sm text-emerald-700 font-mono">₹1,650/bag</span>
             </div>
             <div className="text-2xl font-black text-amber-800 mb-1">{mopBags} <span className="text-xs font-normal text-zinc-600">Bags (50 kg)</span></div>
-            <div className="text-[10px] text-zinc-500">Provides {Math.round(mopBags * 50 * 0.60)} kg Potash</div>
+            <div className="text-sm text-zinc-500">Provides {Math.round(mopBags * 50 * 0.60)} kg Potash</div>
           </div>
         </div>
 
@@ -304,7 +304,7 @@ export function FertilizerCalculatorScreen({
             </div>
           </div>
 
-          <div className="text-[11px] text-emerald-800 flex items-center gap-1.5 pt-2">
+          <div className="text-sm text-emerald-800 flex items-center gap-1.5 pt-2">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
             <span>Never top-dress urea on saturated or waterlogged soil just before heavy rainfall (prevents nitrogen leaching).</span>
           </div>

@@ -272,5 +272,17 @@
   "updatePassword": "पासवर्ड आपडेट खालाम",
   "deleteAccount": "आबादारि एकाउन्ट खोमोर",
   "fieldAccuracyTitle": "मडेल बारि थार रोखाथि आरो थारमान खालामनाय",
-  "verifiedBadge": "रोखा खालामनाय"
+  "verifiedBadge": "रोखा खालामनाय",
+  "mainPlotNorth": "Main Plot - North",
+  "liveGps": "Live GPS",
+  "sixSubScores": "6 Sub-Scores",
+  "whatIfLab": "What-If Lab",
+  "syncOffline": "Offline",
+  "syncOnline": "Online",
+  "syncSyncing": "Syncing...",
+  "syncSynced": "Synced",
+  "syncPending": "pending",
+  "syncQueue": "Queue",
+  "syncGoOnline": "Go Online",
+  "syncRetry": "Retry"
 }

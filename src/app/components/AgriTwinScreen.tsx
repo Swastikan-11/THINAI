@@ -753,7 +753,7 @@ export function AgriTwinScreen({
                     <span className="text-xs font-bold text-gray-700">
                       N {formatNumEnIn(selectedZone.nitrogen, 0)} • P {formatNumEnIn(selectedZone.phosphorus, 0)} • K{" "}
                       {formatNumEnIn(selectedZone.potassium, 0)} kg/ha{" "}
-                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-200 text-gray-700">
+                      <span className="text-sm font-semibold px-1.5 py-0.5 rounded bg-gray-200 text-gray-700">
                         DEFAULT/SAMPLE
                       </span>
                     </span>
@@ -765,7 +765,7 @@ export function AgriTwinScreen({
                       <div className="text-lg font-extrabold text-[#1B5E20]">
                         {formatNumEnIn(selectedZone.moisture * 100, 1)}%
                       </div>
-                      <div className="text-[9px] font-semibold text-gray-500 leading-tight break-words">
+                      <div className="text-sm font-semibold text-gray-500 leading-tight break-words">
                         {selectedZone.provenance || "DEFAULT/SAMPLE"}
                       </div>
                     </div>
@@ -778,14 +778,14 @@ export function AgriTwinScreen({
                       >
                         {formatNumEnIn(selectedZone.stress_index * 100, 0)}%
                       </div>
-                      <div className="text-[10px] font-semibold text-gray-500">MODEL ESTIMATE</div>
+                      <div className="text-sm font-semibold text-gray-500">MODEL ESTIMATE</div>
                     </div>
                     <div className="bg-white rounded-xl p-2.5 border border-emerald-900/10">
                       <div className="text-xs text-gray-600">Forecast (3 days)</div>
                       <div className="text-lg font-extrabold text-gray-900">
                         {selectedPrediction ? `${formatNumEnIn(selectedPrediction.hybrid_moisture * 100, 1)}%` : "—"}
                       </div>
-                      <div className="text-[10px] font-semibold text-amber-700">SIMULATED ESTIMATE</div>
+                      <div className="text-sm font-semibold text-amber-700">SIMULATED ESTIMATE</div>
                     </div>
                     <div className="bg-white rounded-xl p-2.5 border border-emerald-900/10">
                       <div className="text-xs text-gray-600">Likely range</div>
@@ -797,7 +797,7 @@ export function AgriTwinScreen({
                             )}%`
                           : "—"}
                       </div>
-                      <div className="text-[10px] font-semibold text-amber-700">SIMULATED</div>
+                      <div className="text-sm font-semibold text-amber-700">SIMULATED</div>
                     </div>
                   </div>
 

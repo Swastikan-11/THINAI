@@ -272,5 +272,17 @@
   "updatePassword": "गुप्तशब्द अद्यतन करें",
   "deleteAccount": "कृषक खाता मेटाओ",
   "fieldAccuracyTitle": "मॉडल क्षेत्र सटीकता एवं प्रमाणीकरण",
-  "verifiedBadge": "सत्यापितम्"
+  "verifiedBadge": "सत्यापितम्",
+  "mainPlotNorth": "Main Plot - North",
+  "liveGps": "Live GPS",
+  "sixSubScores": "6 Sub-Scores",
+  "whatIfLab": "What-If Lab",
+  "syncOffline": "Offline",
+  "syncOnline": "Online",
+  "syncSyncing": "Syncing...",
+  "syncSynced": "Synced",
+  "syncPending": "pending",
+  "syncQueue": "Queue",
+  "syncGoOnline": "Go Online",
+  "syncRetry": "Retry"
 }

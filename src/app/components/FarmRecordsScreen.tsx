@@ -71,6 +71,7 @@ export function FarmRecordsScreen({
 
   // Modals
   const [showPlotModal, setShowPlotModal] = useState<boolean>(false);
+  const [plotError, setPlotError] = useState<string | null>(null);
   const [showSprayModal, setShowSprayModal] = useState<boolean>(false);
   const [showExpenseModal, setShowExpenseModal] = useState<boolean>(false);
 
@@ -147,36 +148,45 @@ export function FarmRecordsScreen({
   // Handlers
   const handleCreatePlot = async (e: React.FormEvent) => {
     e.preventDefault();
+    setPlotError(null);
     const area = parseFloat(newPlot.areaAcres);
     if (!newPlot.name.trim() || isNaN(area) || area <= 0) {
-      alert(isTa ? "சரியான நிலப் பரப்பளவை (0-க்கு மேல்) உள்ளிடவும்." : "Please enter a valid plot area greater than 0 acres.");
+      setPlotError(isTa ? "சரியான நிலப் பரப்பளவை (0-க்கு மேல்) உள்ளிடவும்." : "Please enter a valid plot area greater than 0 acres.");
       return;
     }
 
-    await savePlot({
-      userId,
-      farmId: `farm-${userId}`,
-      name: newPlot.name.trim(),
-      areaAcres: area,
-      soilType: newPlot.soilType,
-      currentCrop: newPlot.currentCrop,
-      cropVariety: newPlot.cropVariety,
-      sowingDate: newPlot.sowingDate,
-      cropStage: newPlot.cropStage,
-      status: "ACTIVE"
-    });
+    try {
+      await savePlot({
+        userId,
+        farmId: `farm-${userId}`,
+        name: newPlot.name.trim(),
+        areaAcres: area,
+        soilType: newPlot.soilType,
+        currentCrop: newPlot.currentCrop,
+        cropVariety: newPlot.cropVariety,
+        sowingDate: newPlot.sowingDate,
+        cropStage: newPlot.cropStage,
+        status: "ACTIVE"
+      });
 
-    setShowPlotModal(false);
-    setNewPlot({
-      name: "",
-      areaAcres: "1.0",
-      soilType: "Clay Loam",
-      currentCrop: "Paddy",
-      cropVariety: "CO 51",
-      sowingDate: new Date().toISOString().split("T")[0],
-      cropStage: "Vegetative"
-    });
-    refreshData();
+      setShowPlotModal(false);
+      setNewPlot({
+        name: "",
+        areaAcres: "1.0",
+        soilType: "Clay Loam",
+        currentCrop: "Paddy",
+        cropVariety: "CO 51",
+        sowingDate: new Date().toISOString().split("T")[0],
+        cropStage: "Vegetative"
+      });
+      refreshData();
+    } catch (err: any) {
+      if (err?.message === "DUPLICATE_PLOT") {
+        setPlotError(isTa ? "இந்தப் பெயரில் நிலம் ஏற்கனவே உள்ளது." : "A plot with this name already exists.");
+      } else {
+        setPlotError(isTa ? "நிலத்தைச் சேமிக்க முடியவில்லை." : "Could not save plot.");
+      }
+    }
   };
 
   const handleDeletePlot = async (plotId: string) => {
@@ -275,7 +285,7 @@ export function FarmRecordsScreen({
                 type="button"
                 onClick={onBack}
                 aria-label="Back"
-                className="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white active:scale-95 transition-all cursor-pointer"
+                className="min-w-[44px] min-h-[44px] rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white active:scale-95 transition-all cursor-pointer"
               >
                 <span className="text-lg leading-none">←</span>
               </button>
@@ -287,12 +297,12 @@ export function FarmRecordsScreen({
               <h1 className="text-base font-bold">
                 {isTa ? "பண்ணை பதிவேடு" : "Farm Records"}
               </h1>
-              <p className="text-[11px] text-emerald-200">
+              <p className="text-sm text-emerald-200">
                 {isTa ? "நிலங்கள் • விதைப்பு • தெளிப்பு • செலவுகள்" : "Plots • Sowing • Spray Log • Expenses"}
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-400/30 text-emerald-200">
+          <span className="text-sm font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-400/30 text-emerald-200">
             {isOffline ? "💾 DEXIE OFFLINE" : "🟢 DEXIE SYNC"}
           </span>
         </div>
@@ -341,7 +351,7 @@ export function FarmRecordsScreen({
                 <h2 className="text-sm font-bold text-gray-900">
                   {isTa ? "பண்ணை நிலப் பிரிவுகள்" : "Cultivated Farm Plots"}
                 </h2>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-sm text-gray-500">
                   {isTa ? "விதைப்பு தேதி மற்றும் நில பரப்பு பதிவு" : "Sowing dates, crops & acreage tracking"}
                 </p>
               </div>
@@ -369,10 +379,10 @@ export function FarmRecordsScreen({
                       <div>
                         <span className="text-xs font-bold text-gray-900">{plot.name}</span>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100">
+                          <span className="text-sm font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100">
                             {plot.currentCrop} {plot.cropVariety ? `(${plot.cropVariety})` : ""}
                           </span>
-                          <span className="text-[11px] text-gray-500">
+                          <span className="text-sm text-gray-500">
                             {plot.areaAcres} {isTa ? "ஏக்கர்" : "Acres"} • {plot.soilType}
                           </span>
                         </div>
@@ -389,15 +399,15 @@ export function FarmRecordsScreen({
                       <div className="p-2 rounded-xl bg-slate-50 flex items-center gap-1.5">
                         <Calendar size={13} className="text-emerald-600 shrink-0" />
                         <div>
-                          <span className="text-[10px] text-gray-500 block">{isTa ? "விதைப்பு தேதி" : "Sowing Date"}</span>
-                          <strong className="text-gray-800 text-[11px] font-mono">{plot.sowingDate || "Not recorded"}</strong>
+                          <span className="text-sm text-gray-500 block">{isTa ? "விதைப்பு தேதி" : "Sowing Date"}</span>
+                          <strong className="text-gray-800 text-sm font-mono">{plot.sowingDate || "Not recorded"}</strong>
                         </div>
                       </div>
                       <div className="p-2 rounded-xl bg-slate-50 flex items-center gap-1.5">
                         <Clock size={13} className="text-teal-600 shrink-0" />
                         <div>
-                          <span className="text-[10px] text-gray-500 block">{isTa ? "விதைத்த நாட்கள் (DAS)" : "Days After Sowing"}</span>
-                          <strong className="text-teal-800 text-[11px] font-bold">
+                          <span className="text-sm text-gray-500 block">{isTa ? "விதைத்த நாட்கள் (DAS)" : "Days After Sowing"}</span>
+                          <strong className="text-teal-800 text-sm font-bold">
                             {das !== null ? `${das} ${isTa ? "நாட்கள்" : "Days"}` : "—"}
                           </strong>
                         </div>
@@ -418,7 +428,7 @@ export function FarmRecordsScreen({
                 <h2 className="text-sm font-bold text-gray-900">
                   {isTa ? "மருந்து தெளிப்பு பதிவேடு" : "Spray Application Log"}
                 </h2>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-sm text-gray-500">
                   {isTa ? "பூச்சிக்கொல்லி & உர தெளிப்பு விவரங்கள்" : "Chronological pesticide, fungicide & nutrient log"}
                 </p>
               </div>
@@ -449,7 +459,7 @@ export function FarmRecordsScreen({
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-gray-900">{spray.productName}</span>
-                        <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                        <span className={`text-sm font-black uppercase px-2 py-0.5 rounded-full ${
                           spray.sprayType === "BIO_INPUT" ? "bg-emerald-100 text-emerald-800" :
                           spray.sprayType === "FERTILIZER" ? "bg-blue-100 text-blue-800" :
                           spray.sprayType === "FUNGICIDE" ? "bg-amber-100 text-amber-800" :
@@ -458,7 +468,7 @@ export function FarmRecordsScreen({
                           {spray.sprayType.replace("_", " ")}
                         </span>
                       </div>
-                      <span className="text-[11px] text-gray-500 mt-0.5 block">
+                      <span className="text-sm text-gray-500 mt-0.5 block">
                         Plot: <strong>{spray.plotName}</strong> • {spray.date}
                       </span>
                     </div>
@@ -482,7 +492,7 @@ export function FarmRecordsScreen({
                       </div>
                     )}
                     {spray.notes && (
-                      <div className="text-[11px] text-gray-600 pt-1 border-t border-slate-200">
+                      <div className="text-sm text-gray-600 pt-1 border-t border-slate-200">
                         {spray.notes}
                       </div>
                     )}
@@ -501,7 +511,7 @@ export function FarmRecordsScreen({
                 <h2 className="text-sm font-bold text-gray-900">
                   {isTa ? "பண்ணை செலவு கணக்கு" : "Farm Expense Ledger"}
                 </h2>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-sm text-gray-500">
                   {isTa ? "விதை, உரம், ஆட்கள் கூலி, இயந்திர செலவுகள்" : "Seeds, inputs, labor & machinery expenses"}
                 </p>
               </div>
@@ -516,7 +526,7 @@ export function FarmRecordsScreen({
             {/* Total Expense Card */}
             <div className="p-3.5 rounded-2xl bg-gradient-to-r from-teal-50 to-emerald-50 border border-emerald-200 flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-bold uppercase text-emerald-800 block">
+                <span className="text-sm font-bold uppercase text-emerald-800 block">
                   {isTa ? "மொத்த பண்ணை செலவுகள்" : "Total Cultivation Expenses"}
                 </span>
                 <h3 className="text-2xl font-black text-emerald-950 font-mono mt-0.5">
@@ -541,11 +551,11 @@ export function FarmRecordsScreen({
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-gray-900">{expense.description}</span>
-                      <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                      <span className="text-sm font-bold uppercase px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700">
                         {expense.category}
                       </span>
                     </div>
-                    <span className="text-[11px] text-gray-500 block">
+                    <span className="text-sm text-gray-500 block">
                       {expense.date} {expense.plotName ? `• ${expense.plotName}` : ""}
                     </span>
                   </div>
@@ -573,26 +583,26 @@ export function FarmRecordsScreen({
               <h2 className="text-sm font-bold text-gray-900">
                 {isTa ? "பண்ணை மேலோட்டம்" : "Farm Overview & Analytics"}
               </h2>
-              <p className="text-[11px] text-gray-500">
+              <p className="text-sm text-gray-500">
                 {isTa ? "முக்கிய அளவீடுகள் மற்றும் செலவு பகுப்பாய்வு" : "Key farm health, land and financial metrics"}
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div className="p-3 rounded-2xl bg-white border border-gray-200 shadow-2xs">
-                <span className="text-[10px] text-gray-500 uppercase font-bold block">{isTa ? "மொத்த நிலப்பரப்பு" : "Total Acreage"}</span>
+                <span className="text-sm text-gray-500 uppercase font-bold block">{isTa ? "மொத்த நிலப்பரப்பு" : "Total Acreage"}</span>
                 <span className="text-lg font-black text-gray-900 mt-1 block">
                   {summary.totalAreaAcres} <span className="text-xs font-normal text-gray-400">{isTa ? "ஏக்கர்" : "Acres"}</span>
                 </span>
-                <span className="text-[10px] text-emerald-700 font-semibold">{summary.activePlotsCount} Active Plots</span>
+                <span className="text-sm text-emerald-700 font-semibold">{summary.activePlotsCount} Active Plots</span>
               </div>
 
               <div className="p-3 rounded-2xl bg-white border border-gray-200 shadow-2xs">
-                <span className="text-[10px] text-gray-500 uppercase font-bold block">{isTa ? "மொத்த செலவு" : "Total Input Cost"}</span>
+                <span className="text-sm text-gray-500 uppercase font-bold block">{isTa ? "மொத்த செலவு" : "Total Input Cost"}</span>
                 <span className="text-lg font-black text-emerald-950 font-mono mt-1 block">
                   ₹{summary.totalExpensesRs.toLocaleString("en-IN")}
                 </span>
-                <span className="text-[10px] text-gray-500">{expenses.length} Logged Entries</span>
+                <span className="text-sm text-gray-500">{expenses.length} Logged Entries</span>
               </div>
             </div>
 
@@ -656,7 +666,12 @@ export function FarmRecordsScreen({
               </button>
             </div>
 
-            <form onSubmit={handleCreatePlot} className="space-y-2.5 text-xs">
+            <form onSubmit={handleCreatePlot} className="space-y-2.5 text-sm">
+              {plotError && (
+                <div role="alert" className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm font-semibold">
+                  {plotError}
+                </div>
+              )}
               <div>
                 <label className="block text-gray-700 font-bold mb-1">Plot Name / நிலத்தின் பெயர்</label>
                 <input

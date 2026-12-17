@@ -209,7 +209,7 @@ export function CropGuideScreen({
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
             <span>Active Field Stage: <strong>Stage 4 — Vegetative & Active Tillering</strong></span>
           </div>
-          <span className="text-[11px] bg-emerald-700/60 px-2 py-0.5 rounded font-mono">Day 38 of 125</span>
+          <span className="text-sm bg-emerald-700/60 px-2 py-0.5 rounded font-mono">Day 38 of 125</span>
         </div>
       </div>
 
@@ -220,7 +220,7 @@ export function CropGuideScreen({
             <Layers className="w-3.5 h-3.5 text-emerald-700" />
             8-Stage Crop Lifecycle
           </span>
-          <span className="text-[11px] text-zinc-500 font-mono">Select stage to inspect</span>
+          <span className="text-sm text-zinc-500 font-mono">Select stage to inspect</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -244,15 +244,15 @@ export function CropGuideScreen({
                 }`}
               >
                 {isCurrent && (
-                  <span className="absolute -top-1.5 -right-1.5 bg-emerald-500 text-white text-[9px] font-extrabold px-1.5 py-0.2 rounded-full uppercase tracking-widest shadow-xs">
+                  <span className="absolute -top-1.5 -right-1.5 bg-emerald-500 text-white text-sm font-extrabold px-1.5 py-0.2 rounded-full uppercase tracking-widest shadow-xs">
                     NOW
                   </span>
                 )}
-                <div className={`text-[10px] font-mono mb-0.5 ${isSelected ? "text-emerald-200" : "text-zinc-500"}`}>
+                <div className={`text-sm font-mono mb-0.5 ${isSelected ? "text-emerald-200" : "text-zinc-500"}`}>
                   {stage.durationDays}
                 </div>
                 <div className="text-xs font-bold truncate">{stage.stageName.split(". ")[1] || stage.stageName}</div>
-                <div className={`text-[10px] mt-1 flex items-center gap-1 ${isSelected ? "text-emerald-100" : "text-zinc-400"}`}>
+                <div className={`text-sm mt-1 flex items-center gap-1 ${isSelected ? "text-emerald-100" : "text-zinc-400"}`}>
                   {isCompleted ? "✓ Completed" : isCurrent ? "● Active in field" : "○ Upcoming"}
                 </div>
               </button>
@@ -265,7 +265,7 @@ export function CropGuideScreen({
       <div className="bg-white rounded-2xl border border-zinc-200 p-5 shadow-xs space-y-4">
         <div className="flex items-start justify-between border-b border-zinc-100 pb-3">
           <div>
-            <span className="text-[10px] font-bold text-emerald-700 uppercase bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-mono">
+            <span className="text-sm font-bold text-emerald-700 uppercase bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-mono">
               {selectedStage.durationDays}
             </span>
             <h3 className="font-extrabold text-base text-zinc-900 mt-1">{selectedStage.stageName}</h3>
@@ -285,7 +285,7 @@ export function CropGuideScreen({
         {selectedStage.status === "current" && (
           <div className="bg-linear-to-r from-emerald-900 to-teal-900 text-white rounded-xl p-3.5 shadow-xs">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[10px] font-bold tracking-widest text-emerald-300 uppercase flex items-center gap-1">
+              <span className="text-sm font-bold tracking-widest text-emerald-300 uppercase flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5" />
                 THINAI Core Engine Connected Decision
               </span>
@@ -343,20 +343,20 @@ export function CropGuideScreen({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <span className="text-[11px] font-bold text-zinc-600 block mb-0.5">Common Insect Pests:</span>
+              <span className="text-sm font-bold text-zinc-600 block mb-0.5">Common Insect Pests:</span>
               <div className="flex flex-wrap gap-1">
                 {selectedStage.pests.map((p, i) => (
-                  <span key={i} className="bg-rose-50 text-rose-800 border border-rose-200 px-2 py-0.5 rounded text-[11px]">
+                  <span key={i} className="bg-rose-50 text-rose-800 border border-rose-200 px-2 py-0.5 rounded text-sm">
                     {p}
                   </span>
                 ))}
               </div>
             </div>
             <div>
-              <span className="text-[11px] font-bold text-zinc-600 block mb-0.5">Common Diseases:</span>
+              <span className="text-sm font-bold text-zinc-600 block mb-0.5">Common Diseases:</span>
               <div className="flex flex-wrap gap-1">
                 {selectedStage.diseases.map((d, i) => (
-                  <span key={i} className="bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded text-[11px]">
+                  <span key={i} className="bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded text-sm">
                     {d}
                   </span>
                 ))}
@@ -365,10 +365,10 @@ export function CropGuideScreen({
           </div>
 
           <div className="pt-2 border-t border-zinc-200/80">
-            <span className="text-[11px] font-bold text-zinc-700 block mb-1">Scientific Preventive Action:</span>
+            <span className="text-sm font-bold text-zinc-700 block mb-1">Scientific Preventive Action:</span>
             <ul className="space-y-1 text-zinc-700">
               {selectedStage.preventiveActions.map((act, i) => (
-                <li key={i} className="flex items-start gap-1.5 text-[11px]">
+                <li key={i} className="flex items-start gap-1.5 text-sm">
                   <span className="text-emerald-700 font-bold">✓</span>
                   <span>{act}</span>
                 </li>
@@ -382,7 +382,7 @@ export function CropGuideScreen({
           <CloudRain className="w-4 h-4 text-zinc-600 shrink-0 mt-0.5" />
           <div>
             <strong className="text-zinc-900 block mb-0.5">Microclimate Risks for This Stage:</strong>
-            <p className="text-[11px] leading-relaxed text-zinc-600">{selectedStage.weatherRisks}</p>
+            <p className="text-sm leading-relaxed text-zinc-600">{selectedStage.weatherRisks}</p>
           </div>
         </div>
       </div>

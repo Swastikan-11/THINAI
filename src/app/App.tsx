@@ -256,7 +256,7 @@ function BNav({
               <it.icon size={20} color={active ? P : MU} strokeWidth={active ? 2.5 : 1.8} />
             </div>
             <span
-              className="text-[10px] font-bold tracking-tight leading-tight whitespace-nowrap"
+              className="text-sm font-bold tracking-tight leading-tight whitespace-nowrap"
               style={{ color: active ? P : MU }}
             >
               {it.label}
@@ -406,10 +406,10 @@ function LanguageModal({
             >
               <div className="flex flex-col">
                 <span className="font-semibold text-xs text-gray-900">{opt.nativeName}</span>
-                <span className="text-[10px] text-gray-500">{opt.name} · {opt.script}</span>
+                <span className="text-sm text-gray-500">{opt.name} · {opt.script}</span>
               </div>
               <div className="flex items-center gap-1.5">
-                {opt.rtl && <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold uppercase">RTL</span>}
+                {opt.rtl && <span className="text-sm px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold uppercase">RTL</span>}
                 {currentLang === opt.name && <Check size={16} className="text-emerald-600 shrink-0" />}
               </div>
             </button>
@@ -423,7 +423,7 @@ function LanguageModal({
           <button
             type="button"
             onClick={() => { onClose(); onOpenReportModal(); }}
-            className="mt-1 pt-2.5 border-t border-gray-100 text-[11px] text-emerald-700 hover:text-emerald-800 font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+            className="mt-1 pt-2.5 border-t border-gray-100 text-sm text-emerald-700 hover:text-emerald-800 font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <AlertCircle size={13} />
             <span>Report a translation issue</span>
@@ -603,7 +603,7 @@ function HomeScreen({
             <WifiOff size={14} />
             <span>{t("offlineBanner", lang)}</span>
           </div>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-200">Offline</span>
+          <span className="text-sm px-2 py-0.5 rounded-full bg-amber-200">Offline</span>
         </div>
       )}
 
@@ -613,7 +613,7 @@ function HomeScreen({
         <SBar light />
 
         <div className="flex justify-between items-center gap-1.5 mt-1 mb-2">
-          <SyncStatusBar onOpenPendingSync={onOpenPendingSync} />
+          <SyncStatusBar onOpenPendingSync={onOpenPendingSync} language={lang} />
           <div className="relative flex gap-1.5 items-center shrink-0">
             {/* 1-Tap Instant Language Toggle: [ EN | தமிழ் ] (Plantix/Uzhavan Pattern) */}
             <button
@@ -743,6 +743,7 @@ function HomeScreen({
             primaryCrop={user.primaryCrop}
             farmSize={user.farmSize}
             soilType={user.soilType}
+            language={lang}
           />
         </div>
 
@@ -750,10 +751,10 @@ function HomeScreen({
         {/* Unified Searchable Crop Quick-Switch Dropdown */}
         <div className="mt-2.5 relative z-20">
           <div className="flex items-center justify-between mb-1 px-0.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white/80">
+            <span className="text-sm font-bold uppercase tracking-wider text-white/80">
               {t("doctor.selectCropTitle", lang)}
             </span>
-            <span className="text-[10px] text-emerald-200/90 font-medium">
+            <span className="text-sm text-emerald-200/90 font-medium">
               {lang === "Tamil" ? "விரைவு மாற்றம்" : "Quick Switch"}
             </span>
           </div>
@@ -770,20 +771,20 @@ function HomeScreen({
         {/* FARM STATUS DETAILS */}
         <div className="mt-3 grid grid-cols-4 gap-1.5 text-center">
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
-            <p className="text-[9px] text-white/70">{t("commodity", lang)}</p>
-            <p className="font-bold text-[11px] text-white mt-0.5 truncate">{activeField?.currentCrop || user.primaryCrop}</p>
+            <p className="text-sm text-white/70">{t("commodity", lang)}</p>
+            <p className="font-bold text-sm text-white mt-0.5 truncate">{activeField?.currentCrop || user.primaryCrop}</p>
           </div>
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
-            <p className="text-[9px] text-white/70">{t("cropStage", lang)}</p>
-            <p className="font-bold text-[11px] text-amber-300 mt-0.5 truncate">{user.cropStage}</p>
+            <p className="text-sm text-white/70">{t("cropStage", lang)}</p>
+            <p className="font-bold text-sm text-amber-300 mt-0.5 truncate">{user.cropStage}</p>
           </div>
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
-            <p className="text-[9px] text-white/70">{t("soilType", lang)}</p>
-            <p className="font-bold text-[11px] text-white mt-0.5 truncate">{user.soilType}</p>
+            <p className="text-sm text-white/70">{t("soilType", lang)}</p>
+            <p className="font-bold text-sm text-white mt-0.5 truncate">{user.soilType}</p>
           </div>
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
-            <p className="text-[9px] text-white/70">{t("farmSize", lang)}</p>
-            <p className="font-bold text-[11px] text-white mt-0.5">{user.farmSize} {t("acres", lang)}</p>
+            <p className="text-sm text-white/70">{t("farmSize", lang)}</p>
+            <p className="font-bold text-sm text-white mt-0.5">{user.farmSize} {t("acres", lang)}</p>
           </div>
         </div>
       </div>
@@ -800,7 +801,7 @@ function HomeScreen({
                 <CloudRain size={16} />
               </div>
               <div>
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-gray-700">
+                <div className="text-sm font-extrabold uppercase tracking-wider text-gray-700">
                   {t("weather.sprayAdvisory", lang)} (Open-Meteo ~11 km)
                 </div>
                 <div className="text-xs font-bold text-gray-900">
@@ -808,7 +809,7 @@ function HomeScreen({
                 </div>
               </div>
             </div>
-            <span className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wide flex items-center gap-1 ${
+            <span className={`text-sm font-black px-2.5 py-1 rounded-full uppercase tracking-wide flex items-center gap-1 ${
               sprayAdvisory.badgeColor === "emerald"
                 ? "bg-emerald-200 text-emerald-900 border border-emerald-400"
                 : sprayAdvisory.badgeColor === "amber"
@@ -822,24 +823,24 @@ function HomeScreen({
 
           <div className="grid grid-cols-4 gap-2 my-2 py-2 border-y border-black/5 text-center text-xs">
             <div>
-              <div className="text-[10px] font-semibold text-gray-700">{lang === "Tamil" ? "மழை வாய்ப்பு" : "Rain Prob"}</div>
+              <div className="text-sm font-semibold text-gray-700">{lang === "Tamil" ? "மழை வாய்ப்பு" : "Rain Prob"}</div>
               <div className="font-bold text-gray-900">{weather.rainProbability}%</div>
             </div>
             <div>
-              <div className="text-[10px] font-semibold text-gray-700">{lang === "Tamil" ? "மழை அளவு" : "Rain 48h"}</div>
+              <div className="text-sm font-semibold text-gray-700">{lang === "Tamil" ? "மழை அளவு" : "Rain 48h"}</div>
               <div className="font-bold text-gray-900">{weather.rainfallMmExpected} mm</div>
             </div>
             <div>
-              <div className="text-[10px] font-semibold text-gray-700">{lang === "Tamil" ? "காற்று வேகம்" : "Wind"}</div>
+              <div className="text-sm font-semibold text-gray-700">{lang === "Tamil" ? "காற்று வேகம்" : "Wind"}</div>
               <div className="font-bold text-gray-900">{weather.windSpeed} km/h</div>
             </div>
             <div>
-              <div className="text-[10px] font-semibold text-gray-700">{lang === "Tamil" ? "ஈரப்பதம்" : "Humidity"}</div>
+              <div className="text-sm font-semibold text-gray-700">{lang === "Tamil" ? "ஈரப்பதம்" : "Humidity"}</div>
               <div className="font-bold text-gray-900">{weather.humidity}%</div>
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-[11px] pt-0.5">
+          <div className="flex items-center justify-between text-sm pt-0.5">
             <span className="font-medium text-gray-700 leading-tight">
               💡 {lang === "Tamil" ? sprayAdvisory.reasonTamil : sprayAdvisory.reason}
             </span>
@@ -865,12 +866,12 @@ function HomeScreen({
                 <h3 className="font-bold text-sm text-gray-900 tracking-tight">
                   {lang === "Tamil" ? "3 எளிய படிகளில் பயிர் மருத்துவர்" : "Plant Doctor in 3 Steps"}
                 </h3>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-sm text-gray-500">
                   {lang === "Tamil" ? "மொபைல் நெட் AI மூலம் நேரடி நோயறிதல்" : "On-Device MobileNetV2 Agronomic Diagnosis"}
                 </p>
               </div>
             </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#1B5E20] border border-emerald-200">
+            <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#1B5E20] border border-emerald-200">
               LiteRT WASM
             </span>
           </div>
@@ -881,10 +882,10 @@ function HomeScreen({
               <div className="w-6 h-6 mx-auto rounded-full bg-[#1B5E20] text-white flex items-center justify-center font-black text-xs mb-1">
                 1
               </div>
-              <div className="font-bold text-[11px] text-gray-900">
+              <div className="font-bold text-sm text-gray-900">
                 {lang === "Tamil" ? "படம் எடு" : "Take Photo"}
               </div>
-              <div className="text-[10px] text-gray-500 mt-0.5">
+              <div className="text-sm text-gray-500 mt-0.5">
                 {lang === "Tamil" ? "இலையை படம் பிடி" : "Single leaf"}
               </div>
             </div>
@@ -893,10 +894,10 @@ function HomeScreen({
               <div className="w-6 h-6 mx-auto rounded-full bg-[#1B5E20] text-white flex items-center justify-center font-black text-xs mb-1">
                 2
               </div>
-              <div className="font-bold text-[11px] text-gray-900">
+              <div className="font-bold text-sm text-gray-900">
                 {lang === "Tamil" ? "நோயைக் காண்" : "See Diagnosis"}
               </div>
-              <div className="text-[10px] text-gray-500 mt-0.5">
+              <div className="text-sm text-gray-500 mt-0.5">
                 {lang === "Tamil" ? "துல்லிய சதவீதம்" : "Instant score"}
               </div>
             </div>
@@ -905,10 +906,10 @@ function HomeScreen({
               <div className="w-6 h-6 mx-auto rounded-full bg-[#1B5E20] text-white flex items-center justify-center font-black text-xs mb-1">
                 3
               </div>
-              <div className="font-bold text-[11px] text-gray-900">
+              <div className="font-bold text-sm text-gray-900">
                 {lang === "Tamil" ? "தீர்வு பெறு" : "Get Remedy"}
               </div>
-              <div className="text-[10px] text-gray-500 mt-0.5">
+              <div className="text-sm text-gray-500 mt-0.5">
                 {lang === "Tamil" ? "இயற்கை / ரசாயனம்" : "Organic / Chemical"}
               </div>
             </div>
@@ -981,7 +982,7 @@ function HomeScreen({
                 </h3>
               </div>
             </div>
-            <span className="text-[11px] font-semibold text-[#1B5E20] bg-[#F7FAF5] px-2.5 py-0.5 rounded-full border border-emerald-900/10">
+            <span className="text-sm font-semibold text-[#1B5E20] bg-[#F7FAF5] px-2.5 py-0.5 rounded-full border border-emerald-900/10">
               Decision & Field Tools
             </span>
           </div>
@@ -1014,7 +1015,7 @@ function HomeScreen({
                     <div className="font-bold text-sm text-gray-900 leading-tight group-hover:text-[#1B5E20]">
                       {item.label}
                     </div>
-                    <div className="text-[11px] text-gray-600 leading-tight mt-0.5">{item.sub}</div>
+                    <div className="text-sm text-gray-600 leading-tight mt-0.5">{item.sub}</div>
                   </div>
                 </button>
               );
@@ -1032,17 +1033,17 @@ function HomeScreen({
               </span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
+              <span className="text-sm font-semibold px-2 py-0.5 rounded-full"
                 style={{ background: weather.status === "LIVE" ? "#E8F5E9" : "#FFF3E0", color: weather.status === "LIVE" ? P : "#E65100" }}>
                 {weather.status === "LIVE" ? "Live Open-Meteo" : "Cached Offline Data"}
               </span>
               <button
                 onClick={onDetectGps}
                 title="Detect Real-Time GPS"
-                className="flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 active:scale-95 transition-all"
+                className="flex items-center gap-1 text-sm font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 active:scale-95 transition-all"
               >
                 <MapPin size={10} className="text-emerald-700" />
-                <span>Live GPS</span>
+                <span>{t("liveGps", lang)}</span>
               </button>
               <button onClick={onRefreshWeather} title="Refresh" className="p-1 rounded-full text-gray-500 hover:bg-gray-100">
                 <RefreshCw size={12} />
@@ -1051,7 +1052,7 @@ function HomeScreen({
           </div>
 
           {weather.locationName && (
-            <div className="mb-2 px-1 text-[11px] text-gray-500 flex items-center gap-1">
+            <div className="mb-2 px-1 text-sm text-gray-500 flex items-center gap-1">
               <MapPin size={11} className="text-emerald-600" />
               <span className="truncate">Station / GPS: <strong className="text-gray-700">{weather.locationName}</strong></span>
             </div>
@@ -1060,17 +1061,17 @@ function HomeScreen({
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="p-2 rounded-xl bg-blue-50/70 border border-blue-100">
               <Thermometer size={14} className="mx-auto text-blue-600 mb-0.5" />
-              <span className="text-[10px] text-gray-500 block">Temp</span>
+              <span className="text-sm text-gray-500 block">Temp</span>
               <span className="font-extrabold text-xs text-gray-800">{weather.temperature}°C</span>
             </div>
             <div className="p-2 rounded-xl bg-blue-50/70 border border-blue-100">
               <Droplets size={14} className="mx-auto text-blue-600 mb-0.5" />
-              <span className="text-[10px] text-gray-500 block">Humidity</span>
+              <span className="text-sm text-gray-500 block">Humidity</span>
               <span className="font-extrabold text-xs text-gray-800">{weather.humidity}%</span>
             </div>
             <div className="p-2 rounded-xl bg-indigo-50/70 border border-indigo-100">
               <CloudRain size={14} className="mx-auto text-indigo-600 mb-0.5" />
-              <span className="text-[10px] text-gray-500 block">Rain 48h</span>
+              <span className="text-sm text-gray-500 block">Rain 48h</span>
               <span className="font-extrabold text-xs text-indigo-700">{weather.rainfallMmExpected} mm</span>
             </div>
           </div>
@@ -1080,11 +1081,11 @@ function HomeScreen({
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5">
                 <Activity size={14} className="text-amber-700" />
-                <span className="text-[11px] font-bold text-amber-950">
+                <span className="text-sm font-bold text-amber-950">
                   {lang === "Tamil" ? "மண்ணின் ஈரப்பதம் (தேர்வு செய்க):" : "Soil Moisture (Tap to update):"}
                 </span>
               </div>
-              <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-200/80 text-amber-900 font-semibold">
+              <span className="text-sm font-mono px-1.5 py-0.2 rounded bg-amber-200/80 text-amber-900 font-semibold">
                 {user.soilMoistureStatus === "dry"
                   ? (lang === "Tamil" ? "வறண்டது (~25%)" : "Dry (~25%)")
                   : user.soilMoistureStatus === "wet"
@@ -1133,7 +1134,7 @@ function HomeScreen({
           </div>
           {/* Offline Cache Age Banner */}
           {(weather.status === "CACHED" || weather.isOfflineCached) && (
-            <div className="mt-2.5 p-2 rounded-xl bg-amber-50 border border-amber-300 text-[11px] text-amber-950 flex items-center justify-between">
+            <div className="mt-2.5 p-2 rounded-xl bg-amber-50 border border-amber-300 text-sm text-amber-950 flex items-center justify-between">
               <div className="flex items-center gap-1.5 font-bold">
                 <WifiOff className="w-3.5 h-3.5 text-amber-700" />
                 <span>
@@ -1142,13 +1143,13 @@ function HomeScreen({
                     : `Offline Cached Forecast (Age: ${weather.cacheAgeText || weather.lastUpdatedLabel})`}
                 </span>
               </div>
-              <span className="text-[10px] font-mono font-bold bg-amber-200/80 px-1.5 py-0.5 rounded">
+              <span className="text-sm font-mono font-bold bg-amber-200/80 px-1.5 py-0.5 rounded">
                 Dexie Cache
               </span>
             </div>
           )}
 
-          <div className="mt-2 flex justify-between items-center text-[10px] text-gray-400">
+          <div className="mt-2 flex justify-between items-center text-sm text-gray-400">
             <span>District: {user.district}</span>
             <span>Updated: {weather.updatedAt}</span>
           </div>
@@ -1163,9 +1164,9 @@ function HomeScreen({
               </div>
               <div>
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">ARFI Resilience Index</span>
-                  <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800">28% (Stable)</span>
-                  <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                  <span className="text-sm font-extrabold uppercase tracking-wider text-emerald-700">ARFI Resilience Index</span>
+                  <span className="text-sm font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800">28% (Stable)</span>
+                  <span className="text-sm font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
                     {ARFI_CONFIG.labelEn}
                   </span>
                 </div>
@@ -1174,7 +1175,7 @@ function HomeScreen({
             </div>
           </div>
 
-          <p className="text-[11px] text-gray-600 leading-relaxed">
+          <p className="text-sm text-gray-600 leading-relaxed">
             Decision stress-tested against 6 agro-climatic scenarios (drought, price shock, input inflation). High robustness confirmed across simulations.
           </p>
 
@@ -1184,14 +1185,14 @@ function HomeScreen({
               className="py-2.5 px-3 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-800 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-all"
             >
               <Info size={14} className="text-emerald-700" />
-              <span>6 Sub-Scores</span>
+              <span>{t("sixSubScores", lang)}</span>
             </button>
             <button
               onClick={() => navigate("whatif")}
               className="py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs active:scale-95 transition-all"
             >
               <Sliders size={14} />
-              <span>What-If Lab</span>
+              <span>{t("whatIfLab", lang)}</span>
             </button>
           </div>
         </div>
@@ -1211,7 +1212,7 @@ function HomeScreen({
               <Microscope size={18} />
             </div>
             <span className="font-bold text-xs text-emerald-950 mt-1">{t("scanTitle", lang)}</span>
-            <span className="text-[10px] text-emerald-800">PlantVillage ML Scanner</span>
+            <span className="text-sm text-emerald-800">PlantVillage ML Scanner</span>
           </button>
 
           <button onClick={() => navigate("market")}
@@ -1220,7 +1221,7 @@ function HomeScreen({
               <TrendingUp size={18} />
             </div>
             <span className="font-bold text-xs text-blue-950 mt-1">{t("marketIntelligence", lang)}</span>
-            <span className="text-[10px] text-blue-800">Mandi Price Benchmarks</span>
+            <span className="text-sm text-blue-800">Mandi Price Benchmarks</span>
           </button>
         </div>
 
@@ -1250,13 +1251,13 @@ function HomeScreen({
                     <span className="font-bold text-gray-800">
                       {lang === "Tamil" ? "தெளிப்பு பாதுகாப்பு ஆலோசனை" : "Spray Safety Advisory"}
                     </span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    <span className={`text-sm font-bold px-2 py-0.5 rounded-full ${
                       sprayAdvisory.isSafe ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"
                     }`}>
                       {sprayAdvisory.isSafe ? "SAFE TO SPRAY" : "AVOID SPRAYING"}
                     </span>
                   </div>
-                  <p className="text-[11px] text-gray-600">{lang === "Tamil" ? sprayAdvisory.reasonTamil : sprayAdvisory.reason}</p>
+                  <p className="text-sm text-gray-600">{lang === "Tamil" ? sprayAdvisory.reasonTamil : sprayAdvisory.reason}</p>
                 </div>
 
                 {/* Weather Alert */}
@@ -1265,9 +1266,9 @@ function HomeScreen({
                     <span className="font-bold text-gray-800">
                       {lang === "Tamil" ? "வானிலை முன்னறிவிப்பு" : "Weather Condition"}
                     </span>
-                    <span className="text-[10px] text-gray-500">{weather.locationName || user.district || "Farm"}</span>
+                    <span className="text-sm text-gray-500">{weather.locationName || user.district || "Farm"}</span>
                   </div>
-                  <p className="text-[11px] text-gray-600">
+                  <p className="text-sm text-gray-600">
                     {weather.temperature}°C, {weather.humidity}% humidity, {weather.condition}. Wind: {weather.windSpeed} km/h.
                   </p>
                 </div>
@@ -1432,7 +1433,7 @@ function DiseaseScreen({
             <p className="text-xs text-amber-800/90 leading-relaxed">
               {result.immediateAction}
             </p>
-            <div className="text-[11px] bg-white/70 p-2 rounded-xl border border-amber-200">
+            <div className="text-sm bg-white/70 p-2 rounded-xl border border-amber-200">
               <span className="font-bold block mb-1">Quality Reasons:</span>
               <ul className="list-disc pl-4 space-y-0.5">
                 {result.symptoms.map((s, i) => (
@@ -1455,7 +1456,7 @@ function DiseaseScreen({
             <Card className="border-l-4 border-l-pink-600">
               <div className="flex justify-between items-start">
                 <div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-800">
+                  <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-800">
                     {result.healthyStatus.toUpperCase()}
                   </span>
                   <h3 className="font-black text-lg text-gray-900 mt-1">{result.diseaseName}</h3>
@@ -1463,13 +1464,13 @@ function DiseaseScreen({
                 </div>
                 <div className="text-right">
                   <span className="text-xs font-black text-pink-700 block">{result.confidence}%</span>
-                  <span className="text-[9px] text-gray-400">Calculated Feature Distance</span>
+                  <span className="text-sm text-gray-400">Calculated Feature Distance</span>
                 </div>
               </div>
 
               {/* Measured CV Metrics */}
               {result.extractedMetrics && (
-                <div className="mt-3 p-2.5 rounded-xl bg-gray-50 border border-gray-200 grid grid-cols-3 gap-2 text-center text-[10px]">
+                <div className="mt-3 p-2.5 rounded-xl bg-gray-50 border border-gray-200 grid grid-cols-3 gap-2 text-center text-sm">
                   <div>
                     <span className="text-gray-400 block">Foliage Coverage</span>
                     <span className="font-bold text-gray-800">{result.extractedMetrics.foliageCoveragePercent}%</span>
@@ -1514,7 +1515,7 @@ function DiseaseScreen({
             </Card>
 
             {/* Transparency & Benchmark Dataset Badge (REQUIREMENT 8) */}
-            <div className="p-3 rounded-xl bg-gray-100 border border-gray-200 text-[10px] text-gray-600">
+            <div className="p-3 rounded-xl bg-gray-100 border border-gray-200 text-sm text-gray-600">
               <span className="font-bold text-gray-800 block">Model & Validation Transparency:</span>
               <p>{result.inferenceEngine}</p>
               <p className="mt-0.5 text-gray-500 font-medium">{result.measuredValidationAccuracy}</p>
@@ -1769,7 +1770,7 @@ function AIScreen({
                 : "Offline Mode: Rule-based agronomic advisory active (Cloud AI offline)."}
             </span>
           </div>
-          <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 bg-amber-200/80 text-amber-900 rounded border border-amber-400 shrink-0">
+          <span className="text-sm uppercase font-bold tracking-wider px-1.5 py-0.5 bg-amber-200/80 text-amber-900 rounded border border-amber-400 shrink-0">
             {lang === "Tamil" ? "உள்ளூர்" : "Rule-Based"}
           </span>
         </div>
@@ -1781,7 +1782,7 @@ function AIScreen({
           <button
             key={i}
             onClick={() => handleSend(sq)}
-            className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 whitespace-nowrap active:scale-95 hover:bg-green-50 hover:text-green-800">
+            className="px-2.5 py-1 rounded-full text-sm font-semibold bg-gray-100 text-gray-700 whitespace-nowrap active:scale-95 hover:bg-green-50 hover:text-green-800">
             {sq}
           </button>
         ))}
@@ -1801,7 +1802,7 @@ function AIScreen({
               {m.twinScenarioResult && (
                 <div className="mt-2.5 space-y-2 border-t border-emerald-900/10 pt-2">
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-[10px] border-collapse">
+                    <table className="w-full text-left text-sm border-collapse">
                       <thead>
                         <tr className="text-gray-500 border-b border-gray-200">
                           <th className="py-1 pr-1">Plan</th>
@@ -1825,7 +1826,7 @@ function AIScreen({
                   <button
                     type="button"
                     onClick={() => onOpenTwinWithScenario?.(m.twinScenarioResult!.scenario)}
-                    className="w-full py-2 px-3 rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white font-bold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-2 px-3 rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Layers size={13} />
                     <span>View in 3D Twin</span>
@@ -1841,7 +1842,7 @@ function AIScreen({
                   <span>{lang === "Tamil" ? "உழவர் உதவி எண்: 1800-180-1551" : "Ask Extension Officer / Kisan Helpline: 1800-180-1551"}</span>
                 </a>
               )}
-              <div className="flex justify-between items-center mt-2 pt-1 border-t border-black/10 text-[9px] opacity-70">
+              <div className="flex justify-between items-center mt-2 pt-1 border-t border-black/10 text-sm opacity-70">
                 <span>{m.timestamp}</span>
                 {m.from === "ai" && (
                   <button onClick={() => handleSpeak(m.text)} className="p-1 hover:opacity-100 flex items-center gap-0.5">
@@ -2040,7 +2041,7 @@ function ProfileScreen({
           <button
             type="button"
             onClick={() => setShowPhotoMenu(true)}
-            className="mt-1.5 text-[11px] font-semibold text-emerald-100 hover:text-white underline underline-offset-2 cursor-pointer"
+            className="mt-1.5 text-sm font-semibold text-emerald-100 hover:text-white underline underline-offset-2 cursor-pointer"
           >
             {lang === "Tamil" ? "படம் எடு / பதிவேற்று" : "Take / Upload Photo"}
           </button>
@@ -2110,7 +2111,7 @@ function ProfileScreen({
               <Shield size={14} className="text-emerald-700" />
               {t("accountCredentials", lang)}
             </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+            <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
               {t("verifiedBadge", lang)}
             </span>
           </div>
@@ -2153,7 +2154,7 @@ function ProfileScreen({
               <Activity size={14} className="text-amber-700" />
               {t("fieldAccuracyTitle", lang)}
             </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+            <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
               Gate G4: Pending Field Validation
             </span>
           </div>
@@ -2170,7 +2171,7 @@ function ProfileScreen({
               <span className="text-gray-500">{lang === "Tamil" ? "நிலை 1 வேதியியல் பரிந்துரை" : "Tier 1 Chemical Diagnosis"}</span>
               <span className="font-bold text-red-600">DISABLED (Cultural Only)</span>
             </div>
-            <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">
+            <p className="text-sm text-gray-500 mt-1 leading-relaxed">
               {lang === "Tamil"
                 ? "கள துல்லியம் 25.60% உள்ளதால், நிலை 1 இரசாயன பரிந்துரைகள் முடக்கப்பட்டுள்ளன. அனைத்து ஸ்கேன்களும் விவசாய விரிவாக்க அலுவலரின் (AAO) சரிபார்ப்புக்கு பரிந்துரைக்கப்படுகின்றன."
                 : "Because held-out Indian field accuracy is 25.60% and ECE is 40.49%, Tier 1 chemical diagnoses are strictly disabled. All scans are restricted to cultural advice and routed to extension officers."}
@@ -2189,7 +2190,7 @@ function ProfileScreen({
               <Lock size={15} className="text-emerald-700" />
               <span>{t("changePassword", lang)}</span>
             </div>
-            <span className="text-[11px] text-emerald-700 font-bold">
+            <span className="text-sm text-emerald-700 font-bold">
               {showPasswordSection ? "▲" : "▼"}
             </span>
           </button>
@@ -2197,7 +2198,7 @@ function ProfileScreen({
           {showPasswordSection && (
             <form onSubmit={handlePasswordUpdate} className="mt-3 pt-3 border-t border-gray-100 space-y-2.5">
               <div>
-                <label className="text-[11px] font-semibold text-gray-600 block mb-1">
+                <label className="text-sm font-semibold text-gray-600 block mb-1">
                   {t("newPasswordLabel", lang)}:
                 </label>
                 <input
@@ -2210,7 +2211,7 @@ function ProfileScreen({
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-gray-600 block mb-1">
+                <label className="text-sm font-semibold text-gray-600 block mb-1">
                   {t("confirmPasswordLabel", lang)}:
                 </label>
                 <input
@@ -2354,7 +2355,7 @@ function EditProfileScreen({
               <option key={l.code} value={l.name}>{l.nativeName} ({l.name})</option>
             ))}
           </select>
-          <p className="text-[10px] text-gray-500 mt-1">Chemical remedy safety warnings apply to unreviewed languages.</p>
+          <p className="text-sm text-gray-500 mt-1">Chemical remedy safety warnings apply to unreviewed languages.</p>
         </div>
 
         <PBtn onClick={save}>
@@ -2467,11 +2468,11 @@ function MarketScreen({ navigate, user }: { navigate: (s: Screen) => void; user:
         ) : priceData?.status === "PRICE_UNAVAILABLE" ? (
           <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-300 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 flex items-center gap-1">
+              <span className="text-sm font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 flex items-center gap-1">
                 <AlertCircle size={11} />
                 PRICE UNAVAILABLE
               </span>
-              <span className="text-[10px] text-amber-800 font-medium">{priceData.lastUpdatedTime}</span>
+              <span className="text-sm text-amber-800 font-medium">{priceData.lastUpdatedTime}</span>
             </div>
 
             <div>
@@ -2483,7 +2484,7 @@ function MarketScreen({ navigate, user }: { navigate: (s: Screen) => void; user:
               </p>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-white/70 border border-amber-200 text-[11px] text-gray-600 space-y-1">
+            <div className="p-2.5 rounded-xl bg-white/70 border border-amber-200 text-sm text-gray-600 space-y-1">
               <div className="flex justify-between">
                 <span>Commodity:</span>
                 <span className="font-semibold text-gray-800">{priceData.commodity}</span>
@@ -2494,21 +2495,21 @@ function MarketScreen({ navigate, user }: { navigate: (s: Screen) => void; user:
               </div>
               <div className="flex justify-between">
                 <span>API Endpoint:</span>
-                <span className="font-mono text-[10px] text-gray-500">data.gov.in/resource/9ef84268</span>
+                <span className="font-mono text-sm text-gray-500">data.gov.in/resource/9ef84268</span>
               </div>
             </div>
 
-            <p className="text-[10px] text-amber-900 italic">
+            <p className="text-sm text-amber-900 italic">
               Note: THINAI strictly displays real government mandi arrival records. If no trading arrivals occurred today or the API key is unconfigured, we display this honest state rather than fabricated rates.
             </p>
           </div>
         ) : priceData?.isAvailable ? (
           <Card>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+              <span className="text-sm font-bold uppercase tracking-wider text-zinc-500">
                 {priceData.status === "CACHED" ? "Cached APMC Yard Arrival" : "Live APMC Yard Arrival"}
               </span>
-              <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+              <span className={`text-sm font-black uppercase px-2 py-0.5 rounded-full ${
                 priceData.status === "CACHED" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"
               }`}>
                 {priceData.status === "CACHED" ? "OFFLINE CACHE" : "LIVE AGMARKNET"}
@@ -2522,7 +2523,7 @@ function MarketScreen({ navigate, user }: { navigate: (s: Screen) => void; user:
                   ₹{priceData.modalPricePerQuintal?.toLocaleString("en-IN") || "—"}{" "}
                   <span className="text-xs font-normal text-gray-400">/ quintal</span>
                 </h2>
-                <div className="text-[11px] text-zinc-500 mt-0.5 flex items-center gap-1">
+                <div className="text-sm text-zinc-500 mt-0.5 flex items-center gap-1">
                   <MapPin size={11} className="text-blue-600" />
                   <span>{priceData.market || `${priceData.district} APMC Yard`}</span>
                 </div>
@@ -2533,21 +2534,21 @@ function MarketScreen({ navigate, user }: { navigate: (s: Screen) => void; user:
             {(priceData.minPricePerQuintal !== undefined && priceData.maxPricePerQuintal !== undefined) && (
               <div className="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-zinc-100">
                 <div className="p-2 rounded-lg bg-zinc-50 text-center">
-                  <span className="text-[10px] text-gray-500 block">Minimum Reported</span>
+                  <span className="text-sm text-gray-500 block">Minimum Reported</span>
                   <strong className="text-xs text-gray-800 font-mono">₹{priceData.minPricePerQuintal} / qtl</strong>
                 </div>
                 <div className="p-2 rounded-lg bg-zinc-50 text-center">
-                  <span className="text-[10px] text-gray-500 block">Maximum Reported</span>
+                  <span className="text-sm text-gray-500 block">Maximum Reported</span>
                   <strong className="text-xs text-gray-800 font-mono">₹{priceData.maxPricePerQuintal} / qtl</strong>
                 </div>
               </div>
             )}
 
-            <div className="flex items-center justify-between text-[10px] text-zinc-400 pt-2 border-t border-zinc-100 mt-2">
+            <div className="flex items-center justify-between text-sm text-zinc-400 pt-2 border-t border-zinc-100 mt-2">
               <span>Arrival Date: {priceData.arrivalDate || "Today"}</span>
               <span>Updated: {priceData.lastUpdatedTime}</span>
             </div>
-            <div className="text-[9px] text-zinc-400 mt-1">
+            <div className="text-sm text-zinc-400 mt-1">
               Source: {priceData.source}
             </div>
           </Card>
@@ -2556,11 +2557,11 @@ function MarketScreen({ navigate, user }: { navigate: (s: Screen) => void; user:
         {/* 2. STATUTORY MSP BENCHMARK CARD */}
         <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+            <span className="text-sm font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
               <Landmark size={13} className="text-amber-700" />
               Statutory MSP Benchmark
             </span>
-            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+            <span className="text-sm font-mono font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
               CACP / GoI Gazette
             </span>
           </div>
@@ -2571,7 +2572,7 @@ function MarketScreen({ navigate, user }: { navigate: (s: Screen) => void; user:
                 <span className="text-xs font-semibold text-zinc-700">Official Minimum Support Price:</span>
                 <span className="text-base font-extrabold text-amber-950 font-mono">₹{currentMsp.price.toLocaleString("en-IN")} / quintal</span>
               </div>
-              <div className="text-[11px] text-zinc-600">
+              <div className="text-sm text-zinc-600">
                 {currentMsp.note}
               </div>
             </>
@@ -3035,7 +3036,7 @@ export default function App() {
       </AnimatePresence>
 
       {/* Sticky App-Wide Offline Banner across all active screens */}
-      {screen !== "splash" && <OfflineActiveBanner onOpenPendingSync={() => setShowPendingSyncModal(true)} />}
+      {screen !== "splash" && <OfflineActiveBanner onOpenPendingSync={() => setShowPendingSyncModal(true)} language={user.language} />}
 
       {/* Screen Router */}
       <main className="flex-1 overflow-hidden" role="main">

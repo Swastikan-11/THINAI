@@ -272,5 +272,17 @@
   "updatePassword": "ಪಾಸ್ವರ್ಡ್ ನವೀಕರಿಸಿ",
   "deleteAccount": "ರೈತ ಖಾತೆಯನ್ನು ಅಳಿಸಿ",
   "fieldAccuracyTitle": "ಮಾದರಿ ಕ್ಷೇತ್ರದ ನಿಖರತೆ ಮತ್ತು ಮೌಲ್ಯೀಕರಣ",
-  "verifiedBadge": "ಪರಿಶೀಲಿಸಲಾಗಿದೆ"
+  "verifiedBadge": "ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+  "mainPlotNorth": "ಮುಖ್ಯ ಪ್ಲಾಟ್ - ಉತ್ತರ",
+  "liveGps": "ಲೈವ್ GPS",
+  "sixSubScores": "6 ಉಪ-ಅಂಕಗಳು",
+  "whatIfLab": "ವಾಟ್-ಇಫ್ ಲ್ಯಾಬ್",
+  "syncOffline": "ಆಫ್‌ಲೈನ್",
+  "syncOnline": "ಆನ್‌ಲೈನ್",
+  "syncSyncing": "ಸಿಂಕ್ ಆಗುತ್ತಿದೆ...",
+  "syncSynced": "ಸಿಂಕ್ ಆಗಿದೆ",
+  "syncPending": "ಬಾಕಿ ಇದೆ",
+  "syncQueue": "ಸರತಿ",
+  "syncGoOnline": "ಆನ್‌ಲೈನ್ ಹೋಗಿ",
+  "syncRetry": "ಮರುಪ್ರಯತ್ನಿಸಿ"
 }

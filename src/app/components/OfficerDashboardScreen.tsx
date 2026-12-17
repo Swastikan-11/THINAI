@@ -267,7 +267,7 @@ export function OfficerDashboardScreen({
                 <ShieldCheck size={18} className="text-emerald-300" />
                 {isTa ? "வேளாண் அலுவலர் கட்டுப்பாட்டகம்" : "Extension Officer Dashboard"}
               </h1>
-              <p className="text-[11px] text-emerald-200">
+              <p className="text-sm text-emerald-200">
                 {isTa ? "கள நோய் கண்காணிப்பு & தரவு சரிபார்ப்பு" : "Field Pathology Triage & Ground Truth Validation"}
               </p>
             </div>
@@ -349,7 +349,7 @@ export function OfficerDashboardScreen({
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
               <div>
-                <label className="text-[10px] text-gray-500 font-medium block mb-0.5">Crop</label>
+                <label className="text-sm text-gray-500 font-medium block mb-0.5">Crop</label>
                 <select
                   value={selectedCrop}
                   onChange={(e) => setSelectedCrop(e.target.value)}
@@ -366,7 +366,7 @@ export function OfficerDashboardScreen({
               </div>
 
               <div>
-                <label className="text-[10px] text-gray-500 font-medium block mb-0.5">District</label>
+                <label className="text-sm text-gray-500 font-medium block mb-0.5">District</label>
                 <select
                   value={selectedDistrict}
                   onChange={(e) => setSelectedDistrict(e.target.value)}
@@ -381,7 +381,7 @@ export function OfficerDashboardScreen({
               </div>
 
               <div>
-                <label className="text-[10px] text-gray-500 font-medium block mb-0.5">Evidence Level</label>
+                <label className="text-sm text-gray-500 font-medium block mb-0.5">Evidence Level</label>
                 <select
                   value={selectedEvidence}
                   onChange={(e) => setSelectedEvidence(e.target.value)}
@@ -395,7 +395,7 @@ export function OfficerDashboardScreen({
               </div>
 
               <div>
-                <label className="text-[10px] text-gray-500 font-medium block mb-0.5">Uncertainty</label>
+                <label className="text-sm text-gray-500 font-medium block mb-0.5">Uncertainty</label>
                 <select
                   value={selectedUncertainty}
                   onChange={(e) => setSelectedUncertainty(e.target.value)}
@@ -407,7 +407,7 @@ export function OfficerDashboardScreen({
               </div>
 
               <div>
-                <label className="text-[10px] text-gray-500 font-medium block mb-0.5">Tier</label>
+                <label className="text-sm text-gray-500 font-medium block mb-0.5">Tier</label>
                 <select
                   value={selectedTier}
                   onChange={(e) => setSelectedTier(e.target.value)}
@@ -421,7 +421,7 @@ export function OfficerDashboardScreen({
               </div>
 
               <div>
-                <label className="text-[10px] text-gray-500 font-medium block mb-0.5">Farmer Verdict</label>
+                <label className="text-sm text-gray-500 font-medium block mb-0.5">Farmer Verdict</label>
                 <select
                   value={selectedVerdict}
                   onChange={(e) => setSelectedVerdict(e.target.value)}
@@ -463,7 +463,7 @@ export function OfficerDashboardScreen({
                     <div className="flex items-center justify-between pb-2 border-b border-gray-100 text-xs">
                       <div className="flex items-center gap-2">
                         <span className="font-mono font-bold text-gray-700">ID: {rec.id}</span>
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                        <span className={`px-2 py-0.5 rounded-full text-sm font-black ${
                           priority >= 0.70 ? "bg-rose-100 text-rose-800 border border-rose-300" :
                           priority >= 0.45 ? "bg-amber-100 text-amber-800 border border-amber-300" :
                           "bg-emerald-100 text-emerald-800"
@@ -471,7 +471,7 @@ export function OfficerDashboardScreen({
                           PRIORITY: {(priority * 100).toFixed(0)}%
                         </span>
                       </div>
-                      <span className="text-[11px] text-gray-400">
+                      <span className="text-sm text-gray-400">
                         {new Date(rec.timestamp).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}
                       </span>
                     </div>
@@ -482,26 +482,26 @@ export function OfficerDashboardScreen({
                         <div className="font-bold text-gray-800 text-sm flex items-center gap-1.5">
                           <span>{rec.crop} — {rec.predictedClass.replace(/___/g, " - ")}</span>
                         </div>
-                        <p className="text-[11px] text-gray-500 mt-0.5">
+                        <p className="text-sm text-gray-500 mt-0.5">
                           Location: {rec.village ? `${rec.village}, ` : ""}{rec.district} • Farmer: {rec.farmerName || "Anonymous"}
                         </p>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[10px] px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-mono">
+                        <span className="text-sm px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-mono">
                           Conf: {((rec.calibratedConfidence || 0) * 100).toFixed(1)}%
                         </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-mono">
+                        <span className="text-sm px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-mono">
                           Uncertainty: {((rec.uncertaintyScore || 0) * 100).toFixed(0)}%
                         </span>
-                        <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${
+                        <span className={`text-sm px-2 py-0.5 rounded font-bold ${
                           evidence === "FIELD_VALIDATED" ? "bg-emerald-100 text-emerald-800" :
                           evidence === "LAB_ONLY" ? "bg-amber-100 text-amber-800" :
                           "bg-rose-100 text-rose-800"
                         }`}>
                           {evidence}
                         </span>
-                        <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${
+                        <span className={`text-sm px-2 py-0.5 rounded font-bold ${
                           rec.farmerVerdict === "YES" ? "bg-emerald-50 text-emerald-700" :
                           rec.farmerVerdict === "NO" ? "bg-rose-50 text-rose-700" :
                           "bg-gray-100 text-gray-600"
@@ -517,10 +517,10 @@ export function OfficerDashboardScreen({
                         <div className="flex items-center gap-1.5 text-xs text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg">
                           <CheckCircle2 size={14} className="text-emerald-600" />
                           <span className="font-bold">Verified: {rec.expertLabel}</span>
-                          {rec.expertNotes && <span className="text-gray-500 text-[11px]">({rec.expertNotes})</span>}
+                          {rec.expertNotes && <span className="text-gray-500 text-sm">({rec.expertNotes})</span>}
                         </div>
                       ) : (
-                        <span className="text-[11px] text-amber-700 flex items-center gap-1">
+                        <span className="text-sm text-amber-700 flex items-center gap-1">
                           <AlertCircle size={13} />
                           Pending Officer Review
                         </span>
@@ -554,19 +554,19 @@ export function OfficerDashboardScreen({
           {/* Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
             <div className="bg-white p-3 rounded-xl border border-gray-200">
-              <span className="text-[10px] text-gray-500 block">Total Diseases</span>
+              <span className="text-sm text-gray-500 block">Total Diseases</span>
               <span className="text-lg font-black text-gray-800">{evidenceSummary.total}</span>
             </div>
             <div className="bg-white p-3 rounded-xl border border-emerald-200">
-              <span className="text-[10px] text-emerald-700 block">Field Validated</span>
+              <span className="text-sm text-emerald-700 block">Field Validated</span>
               <span className="text-lg font-black text-emerald-700">{evidenceSummary.fieldValidated} (0%)</span>
             </div>
             <div className="bg-white p-3 rounded-xl border border-amber-200">
-              <span className="text-[10px] text-amber-800 block">Lab Only (PV)</span>
+              <span className="text-sm text-amber-800 block">Lab Only (PV)</span>
               <span className="text-lg font-black text-amber-800">{evidenceSummary.labOnly}</span>
             </div>
             <div className="bg-white p-3 rounded-xl border border-rose-200">
-              <span className="text-[10px] text-rose-800 block">Unsupported</span>
+              <span className="text-sm text-rose-800 block">Unsupported</span>
               <span className="text-lg font-black text-rose-800">{evidenceSummary.unsupported}</span>
             </div>
           </div>
@@ -578,7 +578,7 @@ export function OfficerDashboardScreen({
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-gray-100 text-gray-600 text-[10px] uppercase">
+                <thead className="bg-gray-100 text-gray-600 text-sm uppercase">
                   <tr>
                     <th className="p-2.5">Crop</th>
                     <th className="p-2.5">Pathology Class</th>
@@ -592,9 +592,9 @@ export function OfficerDashboardScreen({
                   {allEvidence.map((e, idx) => (
                     <tr key={idx} className="hover:bg-gray-50">
                       <td className="p-2.5 font-bold text-gray-800">{e.crop}</td>
-                      <td className="p-2.5 font-mono text-[11px] text-gray-700">{e.disease}</td>
+                      <td className="p-2.5 font-mono text-sm text-gray-700">{e.disease}</td>
                       <td className="p-2.5">
-                        <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${
+                        <span className={`text-sm px-2 py-0.5 rounded font-bold ${
                           e.evidenceLevel === "FIELD_VALIDATED" ? "bg-emerald-100 text-emerald-800" :
                           e.evidenceLevel === "LAB_ONLY" ? "bg-amber-100 text-amber-800" :
                           "bg-rose-100 text-rose-800"
@@ -602,9 +602,9 @@ export function OfficerDashboardScreen({
                           {e.evidenceLevel}
                         </span>
                       </td>
-                      <td className="p-2.5 font-mono text-[11px] text-gray-600">{e.allowedAdviceTier}</td>
-                      <td className="p-2.5 text-gray-500 text-[11px]">{e.trainingDataset}</td>
-                      <td className="p-2.5 text-gray-500 text-[11px] max-w-xs truncate">{e.notes}</td>
+                      <td className="p-2.5 font-mono text-sm text-gray-600">{e.allowedAdviceTier}</td>
+                      <td className="p-2.5 text-gray-500 text-sm">{e.trainingDataset}</td>
+                      <td className="p-2.5 text-gray-500 text-sm max-w-xs truncate">{e.notes}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -631,7 +631,7 @@ export function OfficerDashboardScreen({
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-gray-100 text-gray-600 text-[10px] uppercase">
+                <thead className="bg-gray-100 text-gray-600 text-sm uppercase">
                   <tr>
                     <th className="p-2.5">Code</th>
                     <th className="p-2.5">Language</th>
@@ -647,7 +647,7 @@ export function OfficerDashboardScreen({
                       <td className="p-2.5 font-mono text-gray-600">{l.languageCode}</td>
                       <td className="p-2.5 font-bold text-gray-800">{l.languageName}</td>
                       <td className="p-2.5">
-                        <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${
+                        <span className={`text-sm px-2 py-0.5 rounded font-bold ${
                           l.translationStatus === "HUMAN_VERIFIED" ? "bg-emerald-100 text-emerald-800" :
                           l.translationStatus === "PARTIALLY_VERIFIED" ? "bg-amber-100 text-amber-800" :
                           "bg-gray-100 text-gray-700"
@@ -657,17 +657,17 @@ export function OfficerDashboardScreen({
                       </td>
                       <td className="p-2.5">
                         {l.safetyContentVerified ? (
-                          <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold flex items-center gap-1 w-fit">
+                          <span className="text-sm px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold flex items-center gap-1 w-fit">
                             <CheckCircle2 size={12} /> Approved
                           </span>
                         ) : (
-                          <span className="text-[10px] px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold flex items-center gap-1 w-fit">
+                          <span className="text-sm px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold flex items-center gap-1 w-fit">
                             <XCircle size={12} /> Unverified (English Fallback)
                           </span>
                         )}
                       </td>
-                      <td className="p-2.5 text-gray-500 text-[11px]">{l.reviewer || "None (Machine Draft)"}</td>
-                      <td className="p-2.5 font-mono text-gray-600 text-[11px]">{l.fallbackLanguage}</td>
+                      <td className="p-2.5 text-gray-500 text-sm">{l.reviewer || "None (Machine Draft)"}</td>
+                      <td className="p-2.5 font-mono text-gray-600 text-sm">{l.fallbackLanguage}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -703,7 +703,7 @@ export function OfficerDashboardScreen({
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-gray-100 text-gray-600 text-[10px] uppercase">
+                  <thead className="bg-gray-100 text-gray-600 text-sm uppercase">
                     <tr>
                       <th className="p-2.5">Time</th>
                       <th className="p-2.5">Event</th>
@@ -715,19 +715,19 @@ export function OfficerDashboardScreen({
                   <tbody className="divide-y divide-gray-100">
                     {auditLogs.map((log) => (
                       <tr key={log.id} className="hover:bg-gray-50">
-                        <td className="p-2.5 font-mono text-[11px] text-gray-400">
+                        <td className="p-2.5 font-mono text-sm text-gray-400">
                           {new Date(log.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                         </td>
                         <td className="p-2.5 font-bold text-gray-700">
-                          <span className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-800 font-mono text-[10px]">
+                          <span className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-800 font-mono text-sm">
                             {log.eventType}
                           </span>
                         </td>
                         <td className="p-2.5 text-gray-800 font-medium">{log.crop || "—"}</td>
-                        <td className="p-2.5 text-gray-700 font-mono text-[11px]">
+                        <td className="p-2.5 text-gray-700 font-mono text-sm">
                           {log.verifiedPathogen || log.officerAction || log.disease || "—"}
                         </td>
-                        <td className="p-2.5 text-gray-500 text-[11px] max-w-xs truncate">{log.reason || "—"}</td>
+                        <td className="p-2.5 text-gray-500 text-sm max-w-xs truncate">{log.reason || "—"}</td>
                       </tr>
                     ))}
                   </tbody>

@@ -272,5 +272,17 @@
   "updatePassword": "پاس ورڈ اپ ڈیٹ کریں",
   "deleteAccount": "کسان اکاؤنٹ حذف کریں",
   "fieldAccuracyTitle": "ماڈل کی فیلڈ درستگی اور توثیق",
-  "verifiedBadge": "تصدیق شدہ"
+  "verifiedBadge": "تصدیق شدہ",
+  "mainPlotNorth": "مرکزی کھیت - شمال",
+  "liveGps": "لائیو GPS",
+  "sixSubScores": "6 ذیلی اسکور",
+  "whatIfLab": "واٹ اف لیب",
+  "syncOffline": "آف لائن",
+  "syncOnline": "آن لائن",
+  "syncSyncing": "مطابقت پذیری...",
+  "syncSynced": "مطابقت مکمل",
+  "syncPending": "زیر التواء",
+  "syncQueue": "قطار",
+  "syncGoOnline": "آن لائن جائیں",
+  "syncRetry": "دوبارہ کوشش"
 }

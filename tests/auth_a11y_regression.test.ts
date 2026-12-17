@@ -12,8 +12,8 @@ describe("Regression Test: BUG-01 & BUG-02 - AuthScreens Accessibility & Contras
 
   it("should not have low-contrast text-gray-400 for orContinueWith divider", () => {
     // text-gray-400 on light bg fails WCAG AA (2.41:1). Must be text-gray-700 or darker.
-    expect(authSource).not.toContain('text-[11px] font-medium text-gray-400 uppercase');
-    expect(authSource).toContain('text-[11px] font-semibold text-gray-700 uppercase');
+    expect(authSource).not.toContain('font-medium text-gray-400 uppercase');
+    expect(authSource).toContain('text-sm font-semibold text-gray-700 uppercase');
   });
 
   it("should have min 44px touch target on register and sign-in footer navigation links", () => {

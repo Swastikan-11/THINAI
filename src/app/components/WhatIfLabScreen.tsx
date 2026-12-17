@@ -164,19 +164,21 @@ export function WhatIfLabScreen({
       <div className="px-4 py-4 bg-gradient-to-br from-[#1B5E20] to-[#2E7D32] text-white rounded-b-3xl flex items-center justify-between shadow-md">
         <div className="flex items-center gap-2.5">
           <button
+            type="button"
             onClick={onBack}
-            className="w-8 h-8 rounded-full bg-white/20 active:scale-90 flex items-center justify-center transition-all"
+            aria-label="Back"
+            className="min-w-[44px] min-h-[44px] rounded-full bg-white/20 active:scale-90 flex items-center justify-center transition-all"
           >
             <ArrowLeft size={18} />
           </button>
           <div>
             <div className="flex items-center gap-1.5">
               <h1 className="font-black text-base">Digital Twin Farm</h1>
-              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-white/20 text-white">
+              <span className="text-sm font-bold px-1.5 py-0.5 rounded-full bg-white/20 text-white">
                 Live
               </span>
             </div>
-            <p className="text-[10px] text-white/80">
+            <p className="text-sm text-white/80">
               Plot: {activeField?.name || "Main Plot"} • {activeField?.currentCrop || farmerCrop}
             </p>
           </div>
@@ -184,7 +186,7 @@ export function WhatIfLabScreen({
 
         <button
           onClick={handleReset}
-          className="px-2.5 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold flex items-center gap-1 active:scale-95 transition-all"
+          className="px-2.5 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-sm font-bold flex items-center gap-1 active:scale-95 transition-all"
           title="Reset to 0% Baseline"
         >
           <RefreshCw size={12} className={loading ? "animate-spin" : ""} />
@@ -197,7 +199,7 @@ export function WhatIfLabScreen({
         
         {/* Preset Chips */}
         <div>
-          <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block mb-1.5">
+          <span className="text-sm font-bold text-gray-500 uppercase tracking-wider block mb-1.5">
             Quick Stress Presets
           </span>
           <div className="flex gap-1.5 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
@@ -261,7 +263,7 @@ export function WhatIfLabScreen({
               Agro-Climatic & Market Shocks
             </span>
             {loading && (
-              <span className="text-[10px] text-emerald-700 font-bold flex items-center gap-1">
+              <span className="text-sm text-emerald-700 font-bold flex items-center gap-1">
                 <RefreshCw size={10} className="animate-spin" /> Simulating...
               </span>
             )}
@@ -274,7 +276,7 @@ export function WhatIfLabScreen({
                 <CloudRain size={15} className="text-blue-600" />
                 Rainfall Deviation
               </span>
-              <span className={`font-mono font-bold px-2 py-0.5 rounded-md text-[11px] ${
+              <span className={`font-mono font-bold px-2 py-0.5 rounded-md text-sm ${
                 rainDelta === 0 ? "bg-gray-100 text-gray-600" : rainDelta > 0 ? "bg-blue-50 text-blue-700" : "bg-amber-50 text-amber-700"
               }`}>
                 {rainDelta > 0 ? `+${rainDelta}%` : `${rainDelta}%`}
@@ -289,7 +291,7 @@ export function WhatIfLabScreen({
               onChange={(e) => setRainDelta(parseInt(e.target.value))}
               className="w-full accent-blue-600 h-2 bg-gray-200 rounded-lg cursor-pointer"
             />
-            <div className="flex justify-between text-[9px] text-gray-400 mt-0.5 font-medium">
+            <div className="flex justify-between text-sm text-gray-400 mt-0.5 font-medium">
               <span>-40% (Drought)</span>
               <span>0% (Normal)</span>
               <span>+40% (Flood)</span>
@@ -303,7 +305,7 @@ export function WhatIfLabScreen({
                 <Thermometer size={15} className="text-orange-500" />
                 Temperature Shift
               </span>
-              <span className={`font-mono font-bold px-2 py-0.5 rounded-md text-[11px] ${
+              <span className={`font-mono font-bold px-2 py-0.5 rounded-md text-sm ${
                 tempDelta === 0 ? "bg-gray-100 text-gray-600" : tempDelta > 0 ? "bg-rose-50 text-rose-700" : "bg-cyan-50 text-cyan-700"
               }`}>
                 {tempDelta > 0 ? `+${tempDelta}°C` : `${tempDelta}°C`}
@@ -318,7 +320,7 @@ export function WhatIfLabScreen({
               onChange={(e) => setTempDelta(parseFloat(e.target.value))}
               className="w-full accent-orange-500 h-2 bg-gray-200 rounded-lg cursor-pointer"
             />
-            <div className="flex justify-between text-[9px] text-gray-400 mt-0.5 font-medium">
+            <div className="flex justify-between text-sm text-gray-400 mt-0.5 font-medium">
               <span>-2.0°C (Cooling)</span>
               <span>0.0°C</span>
               <span>+5.0°C (Extreme Heat)</span>
@@ -332,7 +334,7 @@ export function WhatIfLabScreen({
                 <TrendingDown size={15} className="text-emerald-600" />
                 Farmgate Price Shock
               </span>
-              <span className={`font-mono font-bold px-2 py-0.5 rounded-md text-[11px] ${
+              <span className={`font-mono font-bold px-2 py-0.5 rounded-md text-sm ${
                 marketDelta === 0 ? "bg-gray-100 text-gray-600" : marketDelta > 0 ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"
               }`}>
                 {marketDelta > 0 ? `+${marketDelta}%` : `${marketDelta}%`}
@@ -347,7 +349,7 @@ export function WhatIfLabScreen({
               onChange={(e) => setMarketDelta(parseInt(e.target.value))}
               className="w-full accent-emerald-600 h-2 bg-gray-200 rounded-lg cursor-pointer"
             />
-            <div className="flex justify-between text-[9px] text-gray-400 mt-0.5 font-medium">
+            <div className="flex justify-between text-sm text-gray-400 mt-0.5 font-medium">
               <span>-30% (Glut / Crash)</span>
               <span>0% (MSP Level)</span>
               <span>+30% (Demand Spike)</span>
@@ -361,7 +363,7 @@ export function WhatIfLabScreen({
                 <DollarSign size={15} className="text-amber-600" />
                 Input Cost Inflation
               </span>
-              <span className={`font-mono font-bold px-2 py-0.5 rounded-md text-[11px] ${
+              <span className={`font-mono font-bold px-2 py-0.5 rounded-md text-sm ${
                 costDelta === 0 ? "bg-gray-100 text-gray-600" : costDelta > 0 ? "bg-amber-50 text-amber-700" : "bg-teal-50 text-teal-700"
               }`}>
                 {costDelta > 0 ? `+${costDelta}%` : `${costDelta}%`}
@@ -376,7 +378,7 @@ export function WhatIfLabScreen({
               onChange={(e) => setCostDelta(parseInt(e.target.value))}
               className="w-full accent-amber-600 h-2 bg-gray-200 rounded-lg cursor-pointer"
             />
-            <div className="flex justify-between text-[9px] text-gray-400 mt-0.5 font-medium">
+            <div className="flex justify-between text-sm text-gray-400 mt-0.5 font-medium">
               <span>-10% (Subsidy)</span>
               <span>0%</span>
               <span>+30% (Fuel/Fertilizer Surge)</span>
@@ -390,7 +392,7 @@ export function WhatIfLabScreen({
             <span className="text-xs font-bold text-gray-800 uppercase tracking-wide">
               Resilience & Economic Impact
             </span>
-            <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+            <span className={`text-sm font-bold px-2.5 py-0.5 rounded-full border ${
               isHealthy ? "bg-emerald-50 text-emerald-800 border-emerald-300" : isFragile ? "bg-rose-50 text-rose-800 border-rose-300" : "bg-amber-50 text-amber-800 border-amber-300"
             }`}>
               {result.fragility_status}
@@ -401,8 +403,8 @@ export function WhatIfLabScreen({
           <div className="p-3 bg-gray-50 rounded-xl border border-gray-100 flex items-center justify-between">
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] text-gray-500 font-semibold block">ARFI Fragility Score</span>
-                <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                <span className="text-sm text-gray-500 font-semibold block">ARFI Fragility Score</span>
+                <span className="text-sm font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
                   {ARFI_CONFIG.labelEn}
                 </span>
               </div>
@@ -412,7 +414,7 @@ export function WhatIfLabScreen({
                 <span className={`text-2xl font-black ${isHealthy ? "text-emerald-700" : isFragile ? "text-rose-700" : "text-amber-700"}`}>
                   {(result.arfi_after * 100).toFixed(0)}%
                 </span>
-                <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
+                <span className={`text-sm font-bold px-1.5 py-0.2 rounded-md ${
                   arfiDelta <= 0 ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"
                 }`}>
                   {arfiDelta >= 0 ? `+${(arfiDelta * 100).toFixed(0)}%` : `${(arfiDelta * 100).toFixed(0)}%`}
@@ -422,13 +424,13 @@ export function WhatIfLabScreen({
 
             {/* Visual Gauge Bar */}
             <div className="w-24 flex flex-col items-end">
-              <span className="text-[9px] text-gray-400 mb-1">Tolerance Zone</span>
+              <span className="text-sm text-gray-400 mb-1">Tolerance Zone</span>
               <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden flex">
                 <div className="w-1/3 bg-emerald-400 h-full" />
                 <div className="w-1/3 bg-amber-400 h-full" />
                 <div className="w-1/3 bg-rose-400 h-full" />
               </div>
-              <span className="text-[9px] font-bold text-gray-600 mt-1">
+              <span className="text-sm font-bold text-gray-600 mt-1">
                 {result.arfi_after < 0.35 ? "STABLE" : result.arfi_after < 0.65 ? "CAUTION" : "FRAGILE"}
               </span>
             </div>
@@ -437,21 +439,21 @@ export function WhatIfLabScreen({
           {/* Profit Impact */}
           <div className="grid grid-cols-2 gap-2">
             <div className="p-3 rounded-xl bg-gray-50 border border-gray-100">
-              <span className="text-[10px] text-gray-500 font-semibold block">Projected Profit Impact</span>
+              <span className="text-sm text-gray-500 font-semibold block">Projected Profit Impact</span>
               <p className={`text-base font-black mt-0.5 ${
                 result.profit_impact_rs >= 0 ? "text-emerald-700" : "text-rose-700"
               }`}>
                 {result.profit_impact_rs >= 0 ? `+₹${result.profit_impact_rs.toLocaleString()}` : `-₹${Math.abs(result.profit_impact_rs).toLocaleString()}`}
               </p>
-              <span className="text-[9px] text-gray-400 block mt-0.5">Across {farmerArea} acres plot</span>
+              <span className="text-sm text-gray-400 block mt-0.5">Across {farmerArea} acres plot</span>
             </div>
 
             <div className="p-3 rounded-xl bg-gray-50 border border-gray-100">
-              <span className="text-[10px] text-gray-500 font-semibold block">Crop Adaptation</span>
+              <span className="text-sm text-gray-500 font-semibold block">Crop Adaptation</span>
               <p className="text-xs font-bold text-gray-800 mt-1 truncate">
                 {result.modified_crop}
               </p>
-              <span className={`text-[9px] font-semibold block mt-0.5 ${
+              <span className={`text-sm font-semibold block mt-0.5 ${
                 result.recommendation_changed ? "text-amber-700" : "text-emerald-700"
               }`}>
                 {result.recommendation_changed ? "⚠️ Switch Crop" : "✓ Retain Crop"}
@@ -465,11 +467,11 @@ export function WhatIfLabScreen({
               <Sparkles size={14} />
               <span>Algorithmic Insight</span>
             </div>
-            <p className="text-[11px] text-gray-700 leading-relaxed mb-1.5">
+            <p className="text-sm text-gray-700 leading-relaxed mb-1.5">
               {result.risk_impact_summary}
             </p>
             {result.reason_changed && (
-              <p className="text-[10px] text-emerald-800 font-medium bg-white/70 p-2 rounded-lg border border-emerald-200/50">
+              <p className="text-sm text-emerald-800 font-medium bg-white/70 p-2 rounded-lg border border-emerald-200/50">
                 {result.reason_changed}
               </p>
             )}

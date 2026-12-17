@@ -655,7 +655,7 @@ export function CropDoctorScreen({
           <Activity className="w-4 h-4" />
           <span>{language === "Tamil" ? "ஸ்கேன் வரலாறு" : "Scan History"}</span>
           {historyScans.length > 0 && (
-            <span className="bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.2 rounded-full font-bold">
+            <span className="bg-emerald-100 text-emerald-800 text-sm px-1.5 py-0.2 rounded-full font-bold">
               {historyScans.length}
             </span>
           )}
@@ -685,10 +685,10 @@ export function CropDoctorScreen({
             }`}>
               1
             </div>
-            <span className="text-[11px] font-bold text-zinc-900 mt-1">
+            <span className="text-sm font-bold text-zinc-900 mt-1">
               {language === "Tamil" ? "1. படம் எடுங்கள்" : "1. Take Picture"}
             </span>
-            <span className="text-[9px] text-zinc-500">
+            <span className="text-sm text-zinc-500">
               {language === "Tamil" ? "இலை புகைப்படம்" : "Leaf Photo"}
             </span>
           </div>
@@ -702,10 +702,10 @@ export function CropDoctorScreen({
             }`}>
               2
             </div>
-            <span className="text-[11px] font-bold text-zinc-900 mt-1">
+            <span className="text-sm font-bold text-zinc-900 mt-1">
               {language === "Tamil" ? "2. நோயறிதல்" : "2. Diagnosis"}
             </span>
-            <span className="text-[9px] text-zinc-500">
+            <span className="text-sm text-zinc-500">
               {language === "Tamil" ? "கலிப்ரேஷன் கணிப்பு" : "Calibrated CV"}
             </span>
           </div>
@@ -719,10 +719,10 @@ export function CropDoctorScreen({
             }`}>
               3
             </div>
-            <span className="text-[11px] font-bold text-zinc-900 mt-1">
+            <span className="text-sm font-bold text-zinc-900 mt-1">
               {language === "Tamil" ? "3. தீர்வு பெறுங்கள்" : "3. Gated Remedy"}
             </span>
-            <span className="text-[9px] text-zinc-500">
+            <span className="text-sm text-zinc-500">
               {language === "Tamil" ? "பாதுகாப்பான தீர்வு" : "Tiered Safety"}
             </span>
           </div>
@@ -736,17 +736,17 @@ export function CropDoctorScreen({
             <span className="text-sm font-black text-zinc-900">
               {language === "Tamil" ? "பயிரைத் தேர்ந்தெடுக்கவும்" : "Select Crop Before Scanning"}
             </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+            <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
               {language === "Tamil" ? "கட்டாயம்" : "Required"}
             </span>
           </div>
-          <span className="text-[10px] text-zinc-500">
+          <span className="text-sm text-zinc-500">
             {language === "Tamil" ? "தேர்வு:" : "Active:"} <strong className="text-emerald-700">{selectedCropEntry.crop_name_en} ({language === "Tamil" ? selectedCropEntry.crop_name_ta : selectedCropEntry.crop_name_en})</strong>
           </span>
         </div>
 
         {/* Status Filter Chips */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-[11px]">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-sm">
           {[
             { id: "ALL", label: "All Crops", labelTa: "அனைத்தும்", count: registeredCrops.length },
             { id: "A", label: "Status A (Field Validated)", labelTa: "நிலை A (கள சரிபார்ப்பு)", count: registeredCrops.filter(c => c.model_status === "A").length },
@@ -795,10 +795,10 @@ export function CropDoctorScreen({
                   }`}
                 >
                   <span className="text-xl mb-0.5">{icon}</span>
-                  <span className={`text-[10px] font-bold leading-tight truncate w-full ${isSelected ? "text-emerald-900" : "text-slate-800"}`}>
+                  <span className={`text-sm font-bold leading-tight truncate w-full ${isSelected ? "text-emerald-900" : "text-slate-800"}`}>
                     {language === "Tamil" ? crop.crop_name_ta : crop.crop_name_en}
                   </span>
-                  <span className={`text-[8px] font-bold mt-1 px-1 rounded-sm ${
+                  <span className={`text-sm font-bold mt-1 px-1 rounded-sm ${
                     isStatusA
                       ? "text-emerald-800 bg-emerald-100"
                       : isStatusB
@@ -823,7 +823,7 @@ export function CropDoctorScreen({
                     ? `நிலை C: ${selectedCropEntry.crop_name_ta} பயிருக்கு பார்வை மாதிரி இல்லை` 
                     : `Status C: No Calibrated Vision Model for ${selectedCropEntry.crop_name_en}`}
                 </strong>
-                <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                <p className="text-sm text-slate-600 mt-0.5 leading-relaxed">
                   {language === "Tamil"
                     ? "ஆபத்தான ரசாயன மருந்து தவறுகளைத் தவிர்க்க, தானியங்கி கணிப்பு நிறுத்தப்பட்டுள்ளது. உங்கள் வட்டார வேளாண் உதவி அலுவலர் (AAO) அல்லது கிசான் உதவி மையத்தை (1800-180-1551) தொடர்பு கொள்ளவும்."
                     : "To prevent hazardous chemical misapplication, automated computer-vision diagnosis is unavailable for this crop. Please refer directly to your Assistant Agricultural Officer (AAO) or Kisan Helpline (1800-180-1551)."}
@@ -864,7 +864,7 @@ export function CropDoctorScreen({
             </div>
 
             {/* Pack Download and Integrity Status */}
-            <div className="flex items-center justify-between pt-1 border-t border-amber-200/80 text-[11px]">
+            <div className="flex items-center justify-between pt-1 border-t border-amber-200/80 text-sm">
               {installedPackIds.includes(selectedCropEntry.crop_id.toLowerCase()) ? (
                 <span className="flex items-center gap-1 text-emerald-700 font-bold">
                   <CheckCircle className="w-3.5 h-3.5" />
@@ -899,7 +899,7 @@ export function CropDoctorScreen({
             )}
           </div>
         ) : (
-          <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900 flex items-center gap-2">
+          <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 flex items-center gap-2">
             <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
             <div>
               <strong>{language === "Tamil" ? "நிலை A: கள சரிபார்ப்பு நிறைவுற்றது." : "Status A: Field-Validated Model."} </strong>
@@ -933,31 +933,31 @@ export function CropDoctorScreen({
           {/* PHOTO-QUALITY GUIDELINES (PHASE 3) */}
           <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3.5 text-xs text-left space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-emerald-950 flex items-center gap-1.5 text-[11px]">
+              <span className="font-bold text-emerald-950 flex items-center gap-1.5 text-sm">
                 <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
                 {language === "Tamil" ? "துல்லியமான புகைப்பட வழிகாட்டி" : "Photo-Quality Guidelines for Vision Accuracy"}
               </span>
-              <span className="text-[9px] font-bold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-full">
+              <span className="text-sm font-bold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-full">
                 {language === "Tamil" ? "சிறந்த துல்லியம்" : "Key Tips"}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px]">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
               <div className="bg-white p-2 rounded-lg border border-emerald-100">
                 <div className="font-bold text-emerald-900">📏 {language === "Tamil" ? "தூரம்" : "Distance"}</div>
-                <div className="text-zinc-600 text-[9px] mt-0.5">10 - 15 cm from leaf.</div>
+                <div className="text-zinc-600 text-sm mt-0.5">10 - 15 cm from leaf.</div>
               </div>
               <div className="bg-white p-2 rounded-lg border border-emerald-100">
                 <div className="font-bold text-emerald-900">☀️ {language === "Tamil" ? "ஒளி" : "Light"}</div>
-                <div className="text-zinc-600 text-[9px] mt-0.5">Natural daytime shade.</div>
+                <div className="text-zinc-600 text-sm mt-0.5">Natural daytime shade.</div>
               </div>
               <div className="bg-white p-2 rounded-lg border border-emerald-100">
                 <div className="font-bold text-emerald-900">🍃 {language === "Tamil" ? "ஒரே இலை" : "Single Leaf"}</div>
-                <div className="text-zinc-600 text-[9px] mt-0.5">1 blade in clear focus.</div>
+                <div className="text-zinc-600 text-sm mt-0.5">1 blade in clear focus.</div>
               </div>
               <div className="bg-white p-2 rounded-lg border border-emerald-100">
                 <div className="font-bold text-emerald-900">🚫 {language === "Tamil" ? "மண் இல்லை" : "No Soil/Bags"}</div>
-                <div className="text-zinc-600 text-[9px] mt-0.5">No clutter behind leaf.</div>
+                <div className="text-zinc-600 text-sm mt-0.5">No clutter behind leaf.</div>
               </div>
             </div>
           </div>
@@ -980,7 +980,7 @@ export function CropDoctorScreen({
             </button>
           </div>
 
-          <div className="text-[11px] text-zinc-400 pt-1">
+          <div className="text-sm text-zinc-400 pt-1">
             Rear camera auto-engagement • On-device CV lesion morphology
           </div>
         </div>
@@ -992,7 +992,7 @@ export function CropDoctorScreen({
               <FileCheck className="w-4 h-4 text-emerald-600" />
               Photo Preview
             </span>
-            <span className="text-[10px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
+            <span className="text-sm text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
               Image Captured
             </span>
           </div>
@@ -1004,7 +1004,7 @@ export function CropDoctorScreen({
               {analyzing && (
                 <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-white p-2">
                   <div className="w-8 h-8 rounded-full border-3 border-emerald-400 border-t-transparent animate-spin mb-2" />
-                  <span className="text-[10px] font-bold uppercase tracking-wider animate-pulse">Analyzing...</span>
+                  <span className="text-sm font-bold uppercase tracking-wider animate-pulse">Analyzing...</span>
                 </div>
               )}
             </div>
@@ -1024,7 +1024,7 @@ export function CropDoctorScreen({
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-zinc-500 font-medium">Analysis Pipeline:</span>
-                  <span className="text-zinc-700 font-mono text-[10px]">224x224 RGB Segmentation</span>
+                  <span className="text-zinc-700 font-mono text-sm">224x224 RGB Segmentation</span>
                 </div>
               </div>
 
@@ -1064,7 +1064,7 @@ export function CropDoctorScreen({
                 <strong className="font-extrabold text-xs uppercase tracking-wide block text-emerald-900">
                   {language === "Tamil" ? "நிலை 1: உறுதியான நோய் கண்டறிதல்" : "Tier 1: High Confidence Diagnosis"}
                 </strong>
-                <p className="text-[11px] text-emerald-900/80 leading-relaxed mt-0.5">
+                <p className="text-sm text-emerald-900/80 leading-relaxed mt-0.5">
                   {language === "Tamil" 
                     ? "கணக்கிடப்பட்ட துல்லியம் >= 78% (இடர் <= 2.1%). குறிப்பிட்ட நோய் அடையாளம் காணப்பட்டு ஆய்வுக்குட்பட்ட சிகிச்சைகள் வழங்கப்பட்டுள்ளன." 
                     : "Calibrated confidence >= 78% (Selective risk <= 2.1%). High-certainty diagnosis with pilot-gated remedies enabled."}
@@ -1080,7 +1080,7 @@ export function CropDoctorScreen({
                 <strong className="font-extrabold text-xs uppercase tracking-wide block text-amber-900">
                   {language === "Tamil" ? "நிலை 2: சாத்தியமான நோய், உறுதிப்படுத்தப்படவில்லை" : "Tier 2: Possible Diagnosis, Not Sure"}
                 </strong>
-                <p className="text-[11px] text-amber-900/80 leading-relaxed mt-0.5">
+                <p className="text-sm text-amber-900/80 leading-relaxed mt-0.5">
                   {language === "Tamil" 
                     ? "நம்பகத்தன்மை 45% முதல் 78% வரம்பில் உள்ளது. தவறான மருந்து தெளிப்பைத் தடுக்க ரசாயன மருந்துகள் கண்டிப்பாக வழங்கப்படாது. இயற்கை முறை மற்றும் 48 மணி நேர கண்காணிப்பு மட்டும்." 
                     : "Confidence in moderate band (45% - 78%). No chemical names or doses are given. Practice cultural sanitation and monitor for 48h."}
@@ -1096,7 +1096,7 @@ export function CropDoctorScreen({
                 <strong className="font-extrabold text-xs uppercase tracking-wide block text-blue-900">
                   {language === "Tamil" ? "நிலை 3: தெளிவற்ற முடிவு (உறுதிப்படுத்த முடியவில்லை)" : "Tier 3: Inconclusive Detection (Cannot Tell)"}
                 </strong>
-                <p className="text-[11px] text-blue-900/80 leading-relaxed mt-0.5">
+                <p className="text-sm text-blue-900/80 leading-relaxed mt-0.5">
                   {language === "Tamil" 
                     ? "நம்பகத்தன்மை குறைந்தபட்ச வரம்பிற்கு (< 45%) கீழ் உள்ளது. எந்த நோயும் அறிவிக்கப்படவில்லை, ரசாயன அறிவுரை இல்லை. வேளாண் அலுவலரை அணுகவும்." 
                     : "Confidence below optical gate (< 45%). No diagnosis claimed, no chemical advice. Stored for extension officer inspection."}
@@ -1108,7 +1108,7 @@ export function CropDoctorScreen({
           {/* DIAGNOSIS SECTION */}
           <div className="border-b border-zinc-200 pb-3">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-900">
+              <span className="text-sm font-extrabold uppercase tracking-widest text-emerald-900">
                 DIAGNOSIS REPORT
               </span>
               
@@ -1116,7 +1116,7 @@ export function CropDoctorScreen({
               <button
                 onClick={handleToggleSpeech}
                 aria-label={isSpeaking ? "Stop speech" : "Read aloud"}
-                className={`py-1 px-2.5 rounded-lg flex items-center gap-1.5 font-bold text-[11px] transition-all shadow-xs ${
+                className={`py-1 px-2.5 rounded-lg flex items-center gap-1.5 font-bold text-sm transition-all shadow-xs ${
                   isSpeaking 
                     ? "bg-rose-100 text-rose-800 border border-rose-300 animate-pulse" 
                     : "bg-emerald-100 text-emerald-900 border border-emerald-300 hover:bg-emerald-200"
@@ -1130,7 +1130,7 @@ export function CropDoctorScreen({
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h3 className="text-lg font-black text-zinc-900 leading-snug">{diagnosis.diseaseName}</h3>
-                <p className="text-zinc-500 italic text-[11px]">{diagnosis.scientificName}</p>
+                <p className="text-zinc-500 italic text-sm">{diagnosis.scientificName}</p>
               </div>
               <span className={`text-xs font-extrabold px-3 py-1 rounded-full whitespace-nowrap border shadow-xs ${
                 diagnosis.severity === "Critical" 
@@ -1143,7 +1143,7 @@ export function CropDoctorScreen({
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 mt-2.5 font-mono text-[11px]">
+            <div className="flex flex-wrap items-center gap-3 mt-2.5 font-mono text-sm">
               <div>
                 <span className="text-zinc-500">Calibrated Conf: </span>
                 <strong className="text-emerald-700">{diagnosis.confidence}%</strong>
@@ -1166,7 +1166,7 @@ export function CropDoctorScreen({
             {diagnosis.statusLabel === "basic colour check, low reliability" && (
               <div className="mt-2.5 p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-                <div className="text-[10px]">
+                <div className="text-sm">
                   <strong className="font-bold uppercase tracking-wider block">basic colour check, low reliability</strong>
                   <span className="text-zinc-600">{language === "Tamil" ? "அடிப்படை நிறச் சரிபார்ப்பு — நரம்பியல் பார்வை மாதிரி இணைக்கப்படவில்லை" : "Heuristic chromatic fallback. MobileNetV2 neural weights uncalibrated."}</span>
                 </div>
@@ -1177,7 +1177,7 @@ export function CropDoctorScreen({
             {(selectedCropEntry.model_status === "B" || diagnosis.statusLabel?.includes("UNVERIFIED")) && (
               <div className="mt-2.5 p-2.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
-                <div className="text-[11px]">
+                <div className="text-sm">
                   <strong className="font-bold uppercase tracking-wider block text-amber-900">
                     {language === "Tamil" ? "UNVERIFIED (பொது மாதிரி - கள மதிப்பீடு நிலுவை)" : "UNVERIFIED: Status B Public Model (Pending Field Pilot)"}
                   </strong>
@@ -1198,7 +1198,7 @@ export function CropDoctorScreen({
                 <RotateCcw className="w-3.5 h-3.5 text-amber-700" />
                 {language === "Tamil" ? "துல்லியமான முடிவுக்கு புகைப்படம் எடுக்கும் குறிப்புகள்" : "Tips for Accurate Photo Retake"}
               </span>
-              <ul className="space-y-1 text-zinc-700 text-[11px]">
+              <ul className="space-y-1 text-zinc-700 text-sm">
                 {diagnosis.tipsForRetake.map((tip, idx) => (
                   <li key={idx} className="flex items-start gap-1.5">
                     <span className="text-amber-700 font-bold">•</span>
@@ -1244,7 +1244,7 @@ export function CropDoctorScreen({
 
             {/* TIER 1: SPECIFIC CHEMICAL REMEDY ALLOWED WITH PILOT SAFEGUARDS */}
             {diagnosis.tier === "TIER_1_CONFIDENT" && diagnosis.chemicalTreatment && diagnosis.chemicalTreatment.length > 0 && (
-              <div className="pt-1.5 text-[11px] text-zinc-700 bg-white p-2.5 rounded-lg border border-emerald-200 space-y-2">
+              <div className="pt-1.5 text-sm text-zinc-700 bg-white p-2.5 rounded-lg border border-emerald-200 space-y-2">
                 <div>
                   <strong className="text-emerald-900 block font-bold mb-0.5">
                     {language === "Tamil" ? "பரிந்துரைக்கப்பட்ட ரசாயன அளவு (ஆய்வில் உள்ளது - உறுதிப்படுத்தப்படவில்லை):" : "Prescribed Chemical Formulation (UNVERIFIED - Awaiting Agronomist Sign-Off):"}
@@ -1252,7 +1252,7 @@ export function CropDoctorScreen({
                   <span>{diagnosis.chemicalTreatment.join("; ")}</span>
                 </div>
 
-                <div className="bg-amber-50 border border-amber-200 rounded p-2 text-[10px] text-amber-900 space-y-1">
+                <div className="bg-amber-50 border border-amber-200 rounded p-2 text-sm text-amber-900 space-y-1">
                   <div className="font-semibold flex items-center justify-between">
                     <span>{language === "Tamil" ? "ஆய்வு நிலை: UNVERIFIED" : "Status: UNVERIFIED (Pending Agronomist Sign-Off)"}</span>
                     <span className="text-amber-700 italic">{diagnosis.reviewerName ? `Signed: ${diagnosis.reviewerName}` : "(Awaiting agronomist signature)"}</span>
@@ -1278,7 +1278,7 @@ export function CropDoctorScreen({
 
             {/* TIER 2: STRICT CHEMICAL WITHHOLD NOTICE */}
             {diagnosis.tier === "TIER_2_MODERATE" && (
-              <div className="p-2.5 rounded-lg bg-amber-100/90 border border-amber-300 text-amber-950 text-[11px] space-y-1">
+              <div className="p-2.5 rounded-lg bg-amber-100/90 border border-amber-300 text-amber-950 text-sm space-y-1">
                 <div className="font-bold flex items-center gap-1.5 text-amber-900">
                   <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0" />
                   <span>{language === "Tamil" ? "ரசாயன மருந்துகள் நிறுத்தி வைக்கப்பட்டுள்ளன (பாதுகாப்பு விதி)" : "Chemical Remedies Strictly Withheld (Tier 2)"}</span>
@@ -1298,7 +1298,7 @@ export function CropDoctorScreen({
                   <Info className="w-4 h-4 text-blue-700 shrink-0" />
                   <span>{language === "Tamil" ? "அருகிலுள்ள வேளாண் விரிவாக்க அலுவலர் உதவி" : "Agricultural Extension Officer Consultation Required"}</span>
                 </div>
-                <p className="text-[11px] text-blue-900/90 leading-relaxed">
+                <p className="text-sm text-blue-900/90 leading-relaxed">
                   {language === "Tamil"
                     ? "படம் தெளிவற்றதாக உள்ளது. தவறான மருந்து தெளிப்பதை தவிர்க்க, உங்கள் வட்டார வேளாண் அலுவலர் (AAO) அல்லது KVK மையத்தை தொடர்பு கொள்ளவும்."
                     : "Lesion pattern is inconclusive. To avoid inappropriate spraying, contact your local Assistant Agricultural Officer (AAO) or nearest KVK center."}
@@ -1340,11 +1340,11 @@ export function CropDoctorScreen({
 
           {/* THINAI CORE ENGINE LINK */}
           <div className="bg-linear-to-r from-emerald-950 to-teal-950 text-white p-3 rounded-xl shadow-xs text-xs space-y-1">
-            <span className="text-[10px] font-bold tracking-widest text-emerald-300 uppercase flex items-center gap-1">
+            <span className="text-sm font-bold tracking-widest text-emerald-300 uppercase flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5" />
               THINAI CORE ENGINE INTEGRATION
             </span>
-            <p className="text-[11px] text-emerald-100 leading-relaxed">
+            <p className="text-sm text-emerald-100 leading-relaxed">
               This detection has updated today's farm risk synthesis. Nitrogen top-dressing is deferred to arrest spore germination, and alternate wetting & drying is triggered.
             </p>
           </div>
@@ -1356,12 +1356,12 @@ export function CropDoctorScreen({
                 <FileCheck className="w-4 h-4 text-amber-700" />
                 {language === "Tamil" ? "விவசாயி கள சரிபார்ப்பு (Farmer Verdict)" : "Farmer Field Verdict (Active Learning)"}
               </span>
-              <span className="text-[10px] font-semibold text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded-full">
+              <span className="text-sm font-semibold text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded-full">
                 {language === "Tamil" ? "மறுபயிற்சி தரவு" : "Weak-Label Feedback"}
               </span>
             </div>
 
-            <p className="text-[11px] text-zinc-700 leading-relaxed">
+            <p className="text-sm text-zinc-700 leading-relaxed">
               {language === "Tamil"
                 ? "இந்த கணிப்பு உங்கள் பயிரின் உண்மையான நிலைக்கு ஒத்துப்போகிறதா? உங்கள் சரிபார்ப்பு கள மாதிரியின் துல்லியத்தையும் கலிப்ரேஷன் மாற்றங்களையும் கண்காணிக்க உதவுகிறது."
                 : "Does this diagnosis match your crop's real field condition? Your feedback tracks deployment accuracy and calibration drift."}
@@ -1380,7 +1380,7 @@ export function CropDoctorScreen({
                   </span>
                 </div>
 
-                <div className="text-[10px] text-zinc-500 italic bg-white/70 p-2 rounded-lg border border-amber-200/50">
+                <div className="text-sm text-zinc-500 italic bg-white/70 p-2 rounded-lg border border-amber-200/50">
                   {language === "Tamil"
                     ? "குறிப்பு: விவசாயிகளின் சரிபார்ப்புகள் 'ஒலியுள்ள பலவீனமான லேபிள்கள்' (noisy weak labels) ஆக பதிவு செய்யப்படுகின்றன; 10-க்கும் குறைவான பதிவுகள் இருக்கும் போது துல்லிய மதிப்பீடு காட்டப்படாது."
                     : "Notice: Farmer verdicts are recorded as noisy weak labels. Minimum 10 verdicts per class are strictly required before estimating field accuracy."}
@@ -1463,7 +1463,7 @@ export function CropDoctorScreen({
           </div>
 
           {/* DATA STATUS & MODEL PROVENANCE (AS REQUESTED) */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-zinc-200 text-[10px] text-zinc-500">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-zinc-200 text-sm text-zinc-500">
             <div className="flex items-center gap-2">
               <span>DATA STATUS:</span>
               <DataBadge status={dataStatus} detail="Device Vision Engine" size="sm" />
@@ -1496,7 +1496,7 @@ export function CropDoctorScreen({
                 <h3 className="font-extrabold text-sm text-zinc-900">
                   {language === "Tamil" ? "சேமிக்கப்பட்ட ஸ்கேன் வரலாறு" : "Saved Field Scan History"}
                 </h3>
-                <p className="text-[11px] text-zinc-500">
+                <p className="text-sm text-zinc-500">
                   {language === "Tamil" ? "ஆஃப்லைன் டெக்ஸி தரவுத்தளத்திலிருந்து" : "Local Dexie IndexedDB Offline Archive"}
                 </p>
               </div>
@@ -1604,10 +1604,10 @@ export function CropDoctorScreen({
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-1.5 mb-1">
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-800 border border-zinc-200">
+                            <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-800 border border-zinc-200">
                               {scan.cropName}
                             </span>
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                            <span className={`text-sm font-bold px-2 py-0.5 rounded-full border ${
                               scanTier === "TIER_1_CONFIDENT"
                                 ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                                 : scanTier === "TIER_2_MODERATE"
@@ -1619,7 +1619,7 @@ export function CropDoctorScreen({
                           </div>
                           <h4 className="font-bold text-sm text-zinc-900">{scan.diseaseName}</h4>
                           {scan.scientificName && (
-                            <p className="text-[11px] text-zinc-500 italic">{scan.scientificName}</p>
+                            <p className="text-sm text-zinc-500 italic">{scan.scientificName}</p>
                           )}
                         </div>
 
@@ -1638,7 +1638,7 @@ export function CropDoctorScreen({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px] text-zinc-500 pt-1 border-t border-zinc-100">
+                      <div className="flex items-center justify-between text-sm text-zinc-500 pt-1 border-t border-zinc-100">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3 h-3 text-zinc-400" />
                           {new Date(scan.scannedAt).toLocaleDateString()} {new Date(scan.scannedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
@@ -1660,7 +1660,7 @@ export function CropDoctorScreen({
               <div className="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 shadow-2xl space-y-4 text-xs">
                 <div className="flex items-start justify-between border-b border-zinc-100 pb-3">
                   <div>
-                    <span className="text-[10px] font-bold uppercase text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                    <span className="text-sm font-bold uppercase text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                       {selectedHistoryScan.cropName}
                     </span>
                     <h3 className="font-extrabold text-base text-zinc-900 mt-1">{selectedHistoryScan.diseaseName}</h3>
@@ -1677,7 +1677,7 @@ export function CropDoctorScreen({
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                <div className="grid grid-cols-2 gap-2 text-sm">
                   <div className="bg-zinc-50 p-2.5 rounded-lg border border-zinc-200">
                     <span className="text-zinc-500 block">Calibrated Confidence:</span>
                     <strong className="text-sm font-black text-emerald-800">{Math.round(selectedHistoryScan.confidence)}%</strong>
@@ -1709,7 +1709,7 @@ export function CropDoctorScreen({
                 )}
 
                 {/* Verified Source & UNVERIFIED Status Disclaimer */}
-                <div className="bg-zinc-50 border border-zinc-200 p-2.5 rounded-xl space-y-1 text-[10px] text-zinc-600">
+                <div className="bg-zinc-50 border border-zinc-200 p-2.5 rounded-xl space-y-1 text-sm text-zinc-600">
                   <div className="flex items-center justify-between">
                     <span>Remedy Review Status:</span>
                     <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">
@@ -1721,7 +1721,7 @@ export function CropDoctorScreen({
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-zinc-100 text-[10px] text-zinc-500">
+                <div className="flex items-center justify-between pt-2 border-t border-zinc-100 text-sm text-zinc-500">
                   <span>Scanned on {new Date(selectedHistoryScan.scannedAt).toLocaleString()}</span>
                   <button
                     type="button"

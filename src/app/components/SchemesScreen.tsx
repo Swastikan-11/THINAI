@@ -156,12 +156,12 @@ export function SchemesScreen({
           >
             <div className="flex items-start justify-between gap-2 mb-2">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 inline-block mb-1">
+                <span className="text-sm font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 inline-block mb-1">
                   {scheme.category.toUpperCase()}
                 </span>
                 <h3 className="font-bold text-sm text-zinc-900 leading-snug">{scheme.name}</h3>
               </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 whitespace-nowrap">
+              <span className="text-sm font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 whitespace-nowrap">
                 Potentially Eligible
               </span>
             </div>
@@ -169,11 +169,11 @@ export function SchemesScreen({
             <p className="text-xs text-zinc-600 line-clamp-2 mb-3">{scheme.benefit}</p>
 
             <div className="bg-zinc-50 rounded-lg p-2 text-xs border border-zinc-100 space-y-1 mb-3">
-              <div className="flex items-center justify-between text-[11px]">
+              <div className="flex items-center justify-between text-sm">
                 <span className="text-zinc-500 font-medium">Max Benefit / Subsidy:</span>
                 <span className="font-bold text-emerald-800">{scheme.maxSubsidy}</span>
               </div>
-              <div className="flex items-center justify-between text-[10px] text-zinc-500">
+              <div className="flex items-center justify-between text-sm text-zinc-500">
                 <span>Verified: {scheme.verifiedDate}</span>
                 <span>{scheme.department.slice(0, 30)}...</span>
               </div>
@@ -188,7 +188,7 @@ export function SchemesScreen({
                 target="_blank"
                 rel="noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1 text-[11px] text-zinc-500 hover:text-emerald-700 underline"
+                className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-emerald-700 underline"
               >
                 Official Portal <ExternalLink className="w-3 h-3" />
               </a>
@@ -203,7 +203,7 @@ export function SchemesScreen({
           <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4">
             <div className="flex items-start justify-between">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                <span className="text-sm font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                   {selectedScheme.category.toUpperCase()}
                 </span>
                 <h3 className="font-bold text-base text-zinc-900 mt-1">{selectedScheme.name}</h3>
@@ -247,7 +247,7 @@ export function SchemesScreen({
               </ul>
             </div>
 
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 space-y-1">
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-900 space-y-1">
               <div className="font-bold flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-amber-700" />
                 Official Application Protocol
@@ -255,7 +255,7 @@ export function SchemesScreen({
               <p>
                 Applications must be submitted through the official government portal or via the nearest Block Agricultural Extension Center (e-Seva Center).
               </p>
-              <div className="text-[10px] text-zinc-500 pt-1">
+              <div className="text-sm text-zinc-500 pt-1">
                 Static Reference Data • Last Verified: {selectedScheme.verifiedDate}
               </div>
             </div>

@@ -272,5 +272,17 @@
   "updatePassword": "పాస్‌వర్డ్‌ను అప్‌డేట్ చేయండి",
   "deleteAccount": "రైతు ఖాతాను తొలగించండి",
   "fieldAccuracyTitle": "మోడల్ క్షేత్ర ఖచ్చితత్వం & ధృవీకరణ",
-  "verifiedBadge": "ధృవీకరించబడింది"
+  "verifiedBadge": "ధృవీకరించబడింది",
+  "mainPlotNorth": "ప్రధాన ప్లాట్ - ఉత్తరం",
+  "liveGps": "లైవ్ GPS",
+  "sixSubScores": "6 ఉప-స్కోర్లు",
+  "whatIfLab": "వాట్-ఇఫ్ ల్యాబ్",
+  "syncOffline": "ఆఫ్‌లైన్",
+  "syncOnline": "ఆన్‌లైన్",
+  "syncSyncing": "సింక్ అవుతోంది...",
+  "syncSynced": "సింక్ అయింది",
+  "syncPending": "పెండింగ్",
+  "syncQueue": "క్యూ",
+  "syncGoOnline": "ఆన్‌లైన్ వెళ్ళండి",
+  "syncRetry": "మళ్ళీ ప్రయత్నించండి"
 }

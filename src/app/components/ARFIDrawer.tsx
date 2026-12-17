@@ -179,16 +179,18 @@ export function ARFIDrawer({
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
                 <h3 className="text-sm font-black text-gray-900">ARFI Explainability Engine</h3>
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                <span className="text-sm px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-900 border border-amber-300">
                   {ARFI_CONFIG.labelEn}
                 </span>
               </div>
-              <p className="text-[11px] text-gray-500">Agri Recommendation Fragility Index</p>
+              <p className="text-sm text-gray-500">Agri Recommendation Fragility Index</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:text-gray-900 active:scale-95"
+            aria-label="Close"
+            className="min-w-[44px] min-h-[44px] rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:text-gray-900 active:scale-95"
           >
             <X size={16} />
           </button>
@@ -200,7 +202,7 @@ export function ARFIDrawer({
           {/* Main ARFI Score Banner */}
           <div className={`p-4 rounded-2xl border ${statusColors.border} ${statusColors.light} flex items-center justify-between`}>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-gray-600">Overall Fragility</span>
+              <span className="text-sm font-bold uppercase tracking-wider text-gray-600">Overall Fragility</span>
               <div className="flex items-baseline gap-2 mt-0.5">
                 <span className="text-2xl font-black text-gray-900">
                   {(data.fragility_score * 100).toFixed(0)}%
@@ -209,7 +211,7 @@ export function ARFIDrawer({
                   {data.fragility_label}
                 </span>
               </div>
-              <p className="text-[11px] text-gray-600 mt-1 max-w-xs leading-relaxed">
+              <p className="text-sm text-gray-600 mt-1 max-w-xs leading-relaxed">
                 {data.assessment_summary || "Recommendation demonstrates high resilience to adverse climate shifts."}
               </p>
             </div>
@@ -217,7 +219,7 @@ export function ARFIDrawer({
             <div className="shrink-0 text-center pl-2">
               <div className="w-14 h-14 rounded-2xl bg-white shadow-xs border border-gray-200 flex flex-col items-center justify-center">
                 <ShieldCheck size={24} className={statusColors.text} />
-                <span className="text-[9px] font-bold text-gray-600 mt-0.5">Verified</span>
+                <span className="text-sm font-bold text-gray-600 mt-0.5">Verified</span>
               </div>
             </div>
           </div>
@@ -249,15 +251,15 @@ export function ARFIDrawer({
           {/* TAB 1: 6 Sub-Score Components */}
           {activeTab === "components" && (
             <div className="flex flex-col gap-2.5">
-              <div className="bg-amber-50/70 p-2.5 rounded-xl border border-amber-200 text-[11px] text-amber-950">
+              <div className="bg-amber-50/70 p-2.5 rounded-xl border border-amber-200 text-sm text-amber-950">
                 <div className="font-bold mb-1 flex items-center justify-between">
                   <span>ARFI Formulation (Heuristic Index):</span>
-                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-200/80 text-amber-900 font-bold">Not trained on yield data</span>
+                  <span className="text-sm px-1.5 py-0.2 rounded bg-amber-200/80 text-amber-900 font-bold">Not trained on yield data</span>
                 </div>
-                <p className="font-mono text-[10px] text-amber-900/90 leading-relaxed">
+                <p className="font-mono text-sm text-amber-900/90 leading-relaxed">
                   ARFI = {ARFI_CONFIG.weights.dataReliability}·R<sub>data</sub> + {ARFI_CONFIG.weights.modelConfidence}·C<sub>model</sub> + {ARFI_CONFIG.weights.predictionUncertainty}·U<sub>pred</sub> + {ARFI_CONFIG.weights.sensitivityShift}·S<sub>sens</sub> + {ARFI_CONFIG.weights.weatherStress}·R<sub>stress</sub> + {ARFI_CONFIG.weights.economicRisk}·D<sub>risk</sub>
                 </p>
-                <p className="text-[10px] text-amber-800/80 mt-1 italic">
+                <p className="text-sm text-amber-800/80 mt-1 italic">
                   {ARFI_CONFIG.descriptionEn}
                 </p>
               </div>
@@ -272,7 +274,7 @@ export function ARFIDrawer({
                     <div className="flex justify-between items-center mb-1">
                       <div className="flex items-center gap-1.5">
                         <span className="font-bold text-gray-800 text-xs">{sub.name}</span>
-                        <span className="text-[10px] text-gray-400 font-semibold">({sub.weight})</span>
+                        <span className="text-sm text-gray-400 font-semibold">({sub.weight})</span>
                       </div>
                       <span className="font-mono font-bold text-xs text-gray-700">{pct}%</span>
                     </div>
@@ -285,7 +287,7 @@ export function ARFIDrawer({
                       />
                     </div>
 
-                    <p className="text-[10px] text-gray-500 leading-snug">{sub.desc}</p>
+                    <p className="text-sm text-gray-500 leading-snug">{sub.desc}</p>
                   </div>
                 );
               })}
@@ -295,7 +297,7 @@ export function ARFIDrawer({
           {/* TAB 2: 6 Stress Testing Scenarios */}
           {activeTab === "scenarios" && (
             <div className="flex flex-col gap-2">
-              <p className="text-[11px] text-gray-500">
+              <p className="text-sm text-gray-500">
                 Simulated shock performance across 6 extreme agro-climatic stress events:
               </p>
 
@@ -312,26 +314,26 @@ export function ARFIDrawer({
                   <div key={idx} className="p-3 bg-white border border-gray-100 rounded-xl shadow-2xs">
                     <div className="flex justify-between items-start mb-1">
                       <span className="font-bold text-gray-800 text-xs">{sc.scenario_name}</span>
-                      <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${badgeColor}`}>
+                      <span className={`text-sm font-bold px-2 py-0.5 rounded-full border ${badgeColor}`}>
                         {sc.fragility_status}
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-4 gap-1 mt-2 text-[10px] text-gray-500 bg-gray-50 p-1.5 rounded-lg text-center">
+                    <div className="grid grid-cols-4 gap-1 mt-2 text-sm text-gray-500 bg-gray-50 p-1.5 rounded-lg text-center">
                       <div>
-                        <span className="text-gray-400 block text-[9px]">Rain</span>
+                        <span className="text-gray-400 block text-sm">Rain</span>
                         <span className="font-semibold text-gray-700">{sc.rainfall_delta_percent > 0 ? `+${sc.rainfall_delta_percent}` : sc.rainfall_delta_percent}%</span>
                       </div>
                       <div>
-                        <span className="text-gray-400 block text-[9px]">Temp</span>
+                        <span className="text-gray-400 block text-sm">Temp</span>
                         <span className="font-semibold text-gray-700">{sc.temp_delta_celsius > 0 ? `+${sc.temp_delta_celsius}` : sc.temp_delta_celsius}°C</span>
                       </div>
                       <div>
-                        <span className="text-gray-400 block text-[9px]">Price</span>
+                        <span className="text-gray-400 block text-sm">Price</span>
                         <span className="font-semibold text-gray-700">{sc.market_price_delta_percent}%</span>
                       </div>
                       <div>
-                        <span className="text-gray-400 block text-[9px]">Rank Shift</span>
+                        <span className="text-gray-400 block text-sm">Rank Shift</span>
                         <span className={`font-bold ${sc.crop_rank_change === 0 ? "text-emerald-700" : "text-amber-700"}`}>
                           {sc.crop_rank_change === 0 ? "None (0)" : `±${sc.crop_rank_change}`}
                         </span>

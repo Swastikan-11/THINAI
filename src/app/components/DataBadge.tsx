@@ -71,7 +71,7 @@ export function DataBadge({ status, detail, source, className = "", size = "sm" 
 
   if (size === "sm") {
     return (
-      <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide border shadow-xs ${style.bg} ${className}`}>
+      <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-sm font-semibold tracking-wide border shadow-xs ${style.bg} ${className}`}>
         <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
         <span>{style.label}</span>
         {detail && <span className="opacity-80 font-normal border-l border-current/20 pl-1.5">{detail}</span>}
@@ -90,7 +90,7 @@ export function DataBadge({ status, detail, source, className = "", size = "sm" 
         </div>
       </div>
       {source && (
-        <span className="text-[11px] opacity-75 font-mono truncate max-w-[140px]">{source}</span>
+        <span className="text-sm opacity-75 font-mono truncate max-w-[140px]">{source}</span>
       )}
     </div>
   );

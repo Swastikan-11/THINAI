@@ -272,5 +272,17 @@
   "updatePassword": "கடவுச்சொல்லைப் புதுப்பிக்கவும்",
   "deleteAccount": "விவசாயி கணக்கை நீக்கவும்",
   "fieldAccuracyTitle": "மாதிரி களத் துல்லியம் & சரிபார்ப்பு",
-  "verifiedBadge": "சரிபார்க்கப்பட்டது"
+  "verifiedBadge": "சரிபார்க்கப்பட்டது",
+  "mainPlotNorth": "முதன்மை நிலம் - வடக்கு",
+  "liveGps": "நேரடி GPS",
+  "sixSubScores": "6 துணை மதிப்பெண்கள்",
+  "whatIfLab": "என்ன-செய்தால் ஆய்வகம்",
+  "syncOffline": "ஆஃப்லைன்",
+  "syncOnline": "இணைப்பில்",
+  "syncSyncing": "ஒத்திசைவு...",
+  "syncSynced": "ஒத்திசைந்தது",
+  "syncPending": "காத்திருக்கிறது",
+  "syncQueue": "வரிசை",
+  "syncGoOnline": "ஆன்லைன் செல்",
+  "syncRetry": "மீண்டும் முயற்சி"
 }

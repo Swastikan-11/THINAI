@@ -272,5 +272,17 @@
   "updatePassword": "পাছৱৰ্ড আপডেইট কৰক",
   "deleteAccount": "কৃষকৰ একাউণ্ট মচি পেলাওক",
   "fieldAccuracyTitle": "মডেল ফিল্ডৰ সঠিকতা আৰু বৈধকৰণ",
-  "verifiedBadge": "পৰীক্ষা কৰা হৈছে"
+  "verifiedBadge": "পৰীক্ষা কৰা হৈছে",
+  "mainPlotNorth": "Main Plot - North",
+  "liveGps": "Live GPS",
+  "sixSubScores": "6 Sub-Scores",
+  "whatIfLab": "What-If Lab",
+  "syncOffline": "Offline",
+  "syncOnline": "Online",
+  "syncSyncing": "Syncing...",
+  "syncSynced": "Synced",
+  "syncPending": "pending",
+  "syncQueue": "Queue",
+  "syncGoOnline": "Go Online",
+  "syncRetry": "Retry"
 }

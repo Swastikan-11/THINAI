@@ -272,5 +272,17 @@
   "updatePassword": "پاس وَرڈ اَپڈیٹ کٔرِو",
   "deleteAccount": "زَمیٖندار اَکاؤنٹ خَتٕم کٔرِو",
   "fieldAccuracyTitle": "ماڈَلٕچ فیٖلڈ دُرُستگی تہٕ تَصدیٖق",
-  "verifiedBadge": "تَصدیٖق شُدٕ"
+  "verifiedBadge": "تَصدیٖق شُدٕ",
+  "mainPlotNorth": "Main Plot - North",
+  "liveGps": "Live GPS",
+  "sixSubScores": "6 Sub-Scores",
+  "whatIfLab": "What-If Lab",
+  "syncOffline": "Offline",
+  "syncOnline": "Online",
+  "syncSyncing": "Syncing...",
+  "syncSynced": "Synced",
+  "syncPending": "pending",
+  "syncQueue": "Queue",
+  "syncGoOnline": "Go Online",
+  "syncRetry": "Retry"
 }

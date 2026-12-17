@@ -155,7 +155,7 @@ export function FarmServicesScreen({
             <Sparkles className="w-4 h-4 text-emerald-600" />
             {language === "Tamil" ? "வேளாண் சேவைகள் பலகை" : "Farmer Services Grid"}
           </span>
-          <span className="text-[10px] text-zinc-500 font-mono">
+          <span className="text-sm text-zinc-500 font-mono">
             {language === "Tamil" ? "8 நேரடி சேவைகள்" : "8 Direct Services"}
           </span>
         </div>
@@ -167,7 +167,7 @@ export function FarmServicesScreen({
             className="min-h-[64px] p-2 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50 border border-emerald-900/10 flex flex-col items-center justify-center gap-1 active:scale-95 transition-all"
           >
             <CloudSun className="w-5 h-5 text-[#1B5E20]" />
-            <span className="text-[10px] font-extrabold text-gray-900 leading-tight">
+            <span className="text-sm font-extrabold text-gray-900 leading-tight">
               {language === "Tamil" ? "வானிலை" : "Weather"}
             </span>
           </button>
@@ -178,7 +178,7 @@ export function FarmServicesScreen({
             className="min-h-[64px] p-2 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50 border border-emerald-900/10 flex flex-col items-center justify-center gap-1 active:scale-95 transition-all"
           >
             <TrendingUp className="w-5 h-5 text-[#1B5E20]" />
-            <span className="text-[10px] font-extrabold text-gray-900 leading-tight">
+            <span className="text-sm font-extrabold text-gray-900 leading-tight">
               {language === "Tamil" ? "சந்தை விலை" : "Mandi"}
             </span>
           </button>
@@ -189,7 +189,7 @@ export function FarmServicesScreen({
             className="min-h-[64px] p-2 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50 border border-emerald-900/10 flex flex-col items-center justify-center gap-1 active:scale-95 transition-all"
           >
             <Calculator className="w-5 h-5 text-[#1B5E20]" />
-            <span className="text-[10px] font-extrabold text-gray-900 leading-tight">
+            <span className="text-sm font-extrabold text-gray-900 leading-tight">
               {language === "Tamil" ? "உரக் கணக்கீடு" : "Fertilizer"}
             </span>
           </button>
@@ -204,7 +204,7 @@ export function FarmServicesScreen({
             }`}
           >
             <Wrench className={`w-5 h-5 ${activeTab === "machinery" ? "text-white" : "text-[#1B5E20]"}`} />
-            <span className="text-[10px] font-extrabold leading-tight">
+            <span className="text-sm font-extrabold leading-tight">
               {language === "Tamil" ? "உபகரணங்கள்" : "Equipment"}
             </span>
           </button>
@@ -219,7 +219,7 @@ export function FarmServicesScreen({
             }`}
           >
             <Droplets className={`w-5 h-5 ${activeTab === "water" ? "text-white" : "text-[#1B5E20]"}`} />
-            <span className="text-[10px] font-extrabold leading-tight">
+            <span className="text-sm font-extrabold leading-tight">
               {language === "Tamil" ? "நீர்த்தேக்கம்" : "Reservoirs"}
             </span>
           </button>
@@ -234,7 +234,7 @@ export function FarmServicesScreen({
             }`}
           >
             <UserCheck className={`w-5 h-5 ${activeTab === "officers" ? "text-white" : "text-[#1B5E20]"}`} />
-            <span className="text-[10px] font-extrabold leading-tight">
+            <span className="text-sm font-extrabold leading-tight">
               {language === "Tamil" ? "அலுவலர்கள்" : "Officers/KVK"}
             </span>
           </button>
@@ -249,7 +249,7 @@ export function FarmServicesScreen({
             }`}
           >
             <ShieldCheck className={`w-5 h-5 ${activeTab === "insurance" ? "text-white" : "text-[#1B5E20]"}`} />
-            <span className="text-[10px] font-extrabold leading-tight">
+            <span className="text-sm font-extrabold leading-tight">
               {language === "Tamil" ? "காப்பீடு" : "Insurance"}
             </span>
           </button>
@@ -260,7 +260,7 @@ export function FarmServicesScreen({
             className="min-h-[64px] p-2 rounded-xl bg-[#F7FAF5] hover:bg-emerald-50 border border-emerald-900/10 flex flex-col items-center justify-center gap-1 active:scale-95 transition-all"
           >
             <MessageSquareHeart className="w-5 h-5 text-[#1B5E20]" />
-            <span className="text-[10px] font-extrabold text-gray-900 leading-tight">
+            <span className="text-sm font-extrabold text-gray-900 leading-tight">
               {language === "Tamil" ? "கருத்துகள்" : "Feedback"}
             </span>
           </button>
@@ -270,13 +270,13 @@ export function FarmServicesScreen({
         <div className="pt-2 border-t border-zinc-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Activity className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span className="text-[11px] font-bold text-zinc-800">
+            <span className="text-sm font-bold text-zinc-800">
               {language === "Tamil" ? "கள துல்லியம் & கலிப்ரேஷன் பலகை" : "Field Accuracy & Calibration Drift"}
             </span>
           </div>
           <button
             onClick={() => onNavigateToScreen?.("fieldAccuracy")}
-            className="px-3 py-1.5 rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white text-[11px] font-semibold flex items-center gap-1 transition-colors"
+            className="px-3 py-1.5 rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white text-sm font-semibold flex items-center gap-1 transition-colors"
           >
             <span>{language === "Tamil" ? "பலகை காண்க" : "View Monitor"}</span>
             <ArrowRight className="w-3 h-3" />
@@ -287,13 +287,13 @@ export function FarmServicesScreen({
         <div className="pt-2 border-t border-zinc-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
-            <span className="text-[11px] font-bold text-zinc-800">
+            <span className="text-sm font-bold text-zinc-800">
               {language === "Tamil" ? "வேளாண் அலுவலர் கட்டுப்பாட்டகம்" : "Extension Officer Dashboard (AAO)"}
             </span>
           </div>
           <button
             onClick={() => onNavigateToScreen?.("officerDashboard")}
-            className="px-3 py-1.5 rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white text-[11px] font-semibold flex items-center gap-1 transition-colors"
+            className="px-3 py-1.5 rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white text-sm font-semibold flex items-center gap-1 transition-colors"
           >
             <span>{language === "Tamil" ? "கட்டுப்பாட்டகம் காண்க" : "Open Dashboard"}</span>
             <ArrowRight className="w-3 h-3" />
@@ -411,7 +411,7 @@ export function FarmServicesScreen({
                 <div className="flex items-start justify-between mb-2">
                   <div>
                     <h4 className="font-bold text-sm text-zinc-900">{dam.name}</h4>
-                    <p className="text-[11px] text-zinc-500">{dam.river}</p>
+                    <p className="text-sm text-zinc-500">{dam.river}</p>
                   </div>
                   <span className={`text-xs font-extrabold px-2 py-0.5 rounded-full ${
                     dam.storagePercent > 70 
@@ -434,29 +434,29 @@ export function FarmServicesScreen({
 
                 <div className="grid grid-cols-2 gap-2 text-xs bg-zinc-50 p-2.5 rounded-lg border border-zinc-100 mb-2 font-mono">
                   <div>
-                    <span className="text-zinc-500 text-[10px] block font-sans">Water Level</span>
+                    <span className="text-zinc-500 text-sm block font-sans">Water Level</span>
                     <strong>{dam.currentLevelFt} ft</strong> <span className="text-zinc-400">/ {dam.fullLevelFt} ft</span>
                   </div>
                   <div>
-                    <span className="text-zinc-500 text-[10px] block font-sans">Storage</span>
+                    <span className="text-zinc-500 text-sm block font-sans">Storage</span>
                     <strong>{dam.storageTmc} TMC</strong> <span className="text-zinc-400">/ {dam.capacityTmc}</span>
                   </div>
                   <div>
-                    <span className="text-zinc-500 text-[10px] block font-sans">Inflow</span>
+                    <span className="text-zinc-500 text-sm block font-sans">Inflow</span>
                     <span className="text-emerald-700 font-bold">{dam.inflowCusecs} cusecs</span>
                   </div>
                   <div>
-                    <span className="text-zinc-500 text-[10px] block font-sans">Outflow</span>
+                    <span className="text-zinc-500 text-sm block font-sans">Outflow</span>
                     <span className="text-blue-700 font-bold">{dam.outflowCusecs} cusecs</span>
                   </div>
                 </div>
 
-                <div className="text-[11px] text-zinc-700 font-medium flex items-center gap-1.5 pt-1">
+                <div className="text-sm text-zinc-700 font-medium flex items-center gap-1.5 pt-1">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   <span className="truncate">{dam.canalStatus}</span>
                 </div>
 
-                <div className="text-[10px] text-zinc-500 flex items-center justify-between pt-2 border-t border-zinc-100 mt-2">
+                <div className="text-sm text-zinc-500 flex items-center justify-between pt-2 border-t border-zinc-100 mt-2">
                   <span>Source: {dam.source}</span>
                   <span>{dam.lastUpdated}</span>
                 </div>
@@ -526,7 +526,7 @@ export function FarmServicesScreen({
                   <h4 className="text-xs font-bold text-zinc-800">
                     {language === "Tamil" ? "பதிவு செய்யப்பட்ட கருவிகள் எதுவும் இல்லை" : "No Peer Equipment Registered in This Block"}
                   </h4>
-                  <p className="text-[11px] text-zinc-500 max-w-sm mx-auto leading-relaxed">
+                  <p className="text-sm text-zinc-500 max-w-sm mx-auto leading-relaxed">
                     {language === "Tamil"
                       ? "உங்கள் டிராக்டர் அல்லது கருவிகளை சக விவசாயிகளுடன் பகிர்ந்துகொள்ள மேலே உள்ள '+ கருவியை பதிவு செய்க' பொத்தானை அழுத்தவும்."
                       : "Share your tractor or implements with fellow farmers by tapping '+ Post Equipment' above, or view Government Custom Hiring Centres (CHC) above."}
@@ -544,7 +544,7 @@ export function FarmServicesScreen({
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 <h4 className="font-bold text-sm text-zinc-900 leading-snug">{item.equipmentName}</h4>
                               </div>
-                              <span className="text-[11px] text-zinc-500 font-medium">Model: {item.model}</span>
+                              <span className="text-sm text-zinc-500 font-medium">Model: {item.model}</span>
                             </div>
                           </div>
                           <span className="text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded whitespace-nowrap">
@@ -557,7 +557,7 @@ export function FarmServicesScreen({
                             <MapPin className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                             <span>{item.village}, {item.district}</span>
                           </div>
-                          <div className="flex items-center gap-1.5 text-zinc-500 text-[11px]">
+                          <div className="flex items-center gap-1.5 text-zinc-500 text-sm">
                             <Calendar className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                             <span>Available: {item.availableDates}</span>
                           </div>
@@ -567,7 +567,7 @@ export function FarmServicesScreen({
                       <div>
                         <div className="bg-zinc-50 rounded-lg p-2.5 border border-zinc-200 text-xs flex items-center justify-between mt-2">
                           <div>
-                            <span className="text-[10px] text-zinc-500 block">
+                            <span className="text-sm text-zinc-500 block">
                               {language === "Tamil" ? "உரிமையாளர்" : "Farmer Owner"}
                             </span>
                             <strong className="text-zinc-800">{item.ownerName}</strong>
@@ -581,13 +581,13 @@ export function FarmServicesScreen({
                               <span>{language === "Tamil" ? "அழைக்க" : "Call Farmer"}</span>
                             </a>
                           ) : (
-                            <span className="text-[10px] font-semibold text-zinc-500 bg-zinc-200/80 px-2 py-1 rounded-md">
+                            <span className="text-sm font-semibold text-zinc-500 bg-zinc-200/80 px-2 py-1 rounded-md">
                               {language === "Tamil" ? "உள்நுழைந்து அழைக்கவும்" : "Sign in to call"}
                             </span>
                           )}
                         </div>
 
-                        <div className="text-[10px] text-zinc-400 pt-2 flex items-center justify-between border-t border-zinc-100 mt-2">
+                        <div className="text-sm text-zinc-400 pt-2 flex items-center justify-between border-t border-zinc-100 mt-2">
                           <span>Direct Farmer Rental</span>
                           <span>Verified Mobile</span>
                         </div>
@@ -666,12 +666,12 @@ export function FarmServicesScreen({
                         <MapPin className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                         <span>{mach.centre} ({mach.location})</span>
                       </div>
-                      <p className="text-[11px] text-zinc-500 pl-5">{mach.fuelPolicy}</p>
+                      <p className="text-sm text-zinc-500 pl-5">{mach.fuelPolicy}</p>
                     </div>
 
                     <div className="bg-zinc-50 rounded-lg p-2.5 border border-zinc-200 text-xs flex items-center justify-between">
                       <div>
-                        <span className="text-[10px] text-zinc-500 block">Contact In-charge</span>
+                        <span className="text-sm text-zinc-500 block">Contact In-charge</span>
                         <strong className="text-zinc-800">{mach.incharge}</strong>
                       </div>
                       <a
@@ -682,7 +682,7 @@ export function FarmServicesScreen({
                       </a>
                     </div>
 
-                    <div className="text-[10px] text-zinc-500 pt-2 border-t border-zinc-100 mt-2">
+                    <div className="text-sm text-zinc-500 pt-2 border-t border-zinc-100 mt-2">
                       Source: {mach.source}
                     </div>
                   </div>
@@ -839,7 +839,7 @@ export function FarmServicesScreen({
                       onChange={(e) => setNewEquipment({ ...newEquipment, consentPhoneShare: e.target.checked })}
                       className="mt-0.5 w-4 h-4 text-emerald-600 rounded border-zinc-300 focus:ring-emerald-500 cursor-pointer"
                     />
-                    <label htmlFor="consentPhone" className="text-[11px] text-emerald-950 font-medium leading-tight cursor-pointer">
+                    <label htmlFor="consentPhone" className="text-sm text-emerald-950 font-medium leading-tight cursor-pointer">
                       {language === "Tamil"
                         ? "உள்நுழைந்த சக விவசாயிகளுக்கு மட்டுமே எனது தொடர்பு தொலைபேசி எண்ணைக் காட்ட சம்மதிக்கிறேன்."
                         : "I consent to share my contact mobile number exclusively with signed-in farmers."}
@@ -931,7 +931,7 @@ export function FarmServicesScreen({
               <div key={idx} className="bg-white rounded-xl border border-zinc-200 p-4 shadow-xs">
                 <div className="flex items-start justify-between gap-2 mb-1.5">
                   <div>
-                    <span className="text-[10px] font-bold uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 inline-block mb-1">
+                    <span className="text-sm font-bold uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 inline-block mb-1">
                       {item.type}
                     </span>
                     <h4 className="font-bold text-sm text-zinc-900">{item.commodity}</h4>
@@ -947,13 +947,13 @@ export function FarmServicesScreen({
                     {item.stockStatus}
                   </div>
                   <div className="text-zinc-600">{item.society}</div>
-                  <div className="text-[11px] text-zinc-500 flex items-center gap-1">
+                  <div className="text-sm text-zinc-500 flex items-center gap-1">
                     <MapPin className="w-3 h-3" /> {item.address}
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between text-xs pt-1 border-t border-zinc-100">
-                  <span className="text-[10px] text-zinc-500">{item.verifiedDate}</span>
+                  <span className="text-sm text-zinc-500">{item.verifiedDate}</span>
                   <a
                     href={`tel:${item.contact}`}
                     className="flex items-center gap-1 font-bold text-emerald-700 hover:text-emerald-800"
@@ -1023,7 +1023,7 @@ export function FarmServicesScreen({
                     <h4 className="font-bold text-sm text-zinc-900">{off.name}</h4>
                     <p className="text-xs font-semibold text-emerald-800">{off.designation}</p>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="text-sm font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                     Official
                   </span>
                 </div>
@@ -1035,13 +1035,13 @@ export function FarmServicesScreen({
                   <div>
                     <strong className="text-zinc-800">Jurisdiction:</strong> {off.jurisdiction}
                   </div>
-                  <div className="text-[11px] text-zinc-500">
+                  <div className="text-sm text-zinc-500">
                     <strong className="text-zinc-700">Visiting Schedule:</strong> {off.officeHours}
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between text-xs pt-1 border-t border-zinc-100">
-                  <span className="text-[11px] text-zinc-500 truncate max-w-[200px]" title={off.specialization}>
+                  <span className="text-sm text-zinc-500 truncate max-w-[200px]" title={off.specialization}>
                     {off.specialization}
                   </span>
                   <a
@@ -1097,10 +1097,10 @@ export function FarmServicesScreen({
             ].map((news, idx) => (
               <div key={idx} className="bg-white rounded-xl border border-zinc-200 p-4 shadow-xs">
                 <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                  <span className="text-sm font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                     {news.category}
                   </span>
-                  <span className="text-[11px] text-zinc-500 flex items-center gap-1 font-mono">
+                  <span className="text-sm text-zinc-500 flex items-center gap-1 font-mono">
                     <Calendar className="w-3 h-3" /> {news.date}
                   </span>
                 </div>
@@ -1110,7 +1110,7 @@ export function FarmServicesScreen({
                   {news.summary}
                 </p>
 
-                <div className="flex items-center justify-between text-[11px] text-zinc-500 pt-2 border-t border-zinc-100">
+                <div className="flex items-center justify-between text-sm text-zinc-500 pt-2 border-t border-zinc-100">
                   <span>Source: {news.source}</span>
                   <span className="font-medium text-emerald-800">{news.region}</span>
                 </div>
@@ -1141,19 +1141,19 @@ export function FarmServicesScreen({
               <div className="bg-white p-3 rounded-xl border border-purple-100 shadow-2xs">
                 <div className="font-extrabold text-purple-900">🌾 Kharif / Rabi Paddy</div>
                 <div className="text-xl font-black text-purple-700 mt-1">2.0% / 1.5%</div>
-                <div className="text-[10px] text-zinc-500">Max farmer share (2% Kharif, 1.5% Rabi); remainder paid by TN & Central Govt.</div>
+                <div className="text-sm text-zinc-500">Max farmer share (2% Kharif, 1.5% Rabi); remainder paid by TN & Central Govt.</div>
               </div>
 
               <div className="bg-white p-3 rounded-xl border border-purple-100 shadow-2xs">
                 <div className="font-extrabold text-purple-900">🌱 Pulses & Oilseeds</div>
                 <div className="text-xl font-black text-purple-700 mt-1">1.5% - 2%</div>
-                <div className="text-[10px] text-zinc-500">Black gram, green gram, groundnut under notified blocks.</div>
+                <div className="text-sm text-zinc-500">Black gram, green gram, groundnut under notified blocks.</div>
               </div>
 
               <div className="bg-white p-3 rounded-xl border border-purple-100 shadow-2xs">
                 <div className="font-extrabold text-purple-900">🍅 Horticulture & Fruit</div>
                 <div className="text-xl font-black text-purple-700 mt-1">5.0%</div>
-                <div className="text-[10px] text-zinc-500">Tomato, banana, chilli, turmeric, onion.</div>
+                <div className="text-sm text-zinc-500">Tomato, banana, chilli, turmeric, onion.</div>
               </div>
             </div>
 

@@ -29,6 +29,15 @@ export async function getPlots(userId: string): Promise<LocalPlot[]> {
 export async function savePlot(
   plot: Omit<LocalPlot, "id" | "createdAt" | "updatedAt" | "synced"> & { id?: string }
 ): Promise<LocalPlot> {
+  const normalizedName = plot.name.trim().toLowerCase();
+  if (!plot.id) {
+    const existing = await db.plots.where("userId").equals(plot.userId).toArray();
+    const dup = existing.find((p) => p.name.trim().toLowerCase() === normalizedName);
+    if (dup) {
+      throw new Error("DUPLICATE_PLOT");
+    }
+  }
+
   const now = new Date().toISOString();
   const id = plot.id || `plot-${plot.userId}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   
