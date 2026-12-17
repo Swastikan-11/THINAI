@@ -5,6 +5,7 @@
 
 import { InterventionCandidate, OptimizeResponse, ZoneState } from "./agriTwinService";
 import { getLanguageReviewStatus, UNVERIFIED_SAFETY_NOTICE } from "./languageSafetyService";
+import { guardChemicalAdvice } from "./chemicalSafetyGuard";
 
 export function formatInrEnIn(amount: number): string {
   const rounded = Math.round(amount / 100) * 100;
@@ -141,7 +142,10 @@ export function buildWhyThisPlanExplainer(
   if (isTa) {
     return {
       title: "ஏன் இந்த திட்டம்?",
-      summary: `${budgetStr} மி.மீ நீர் வரம்பிற்குள் (${waterStr} மி.மீ பயன்பாடு) மிகக் குறைந்த இடர் மதிப்பெண்ணை "${strategy.name}" பெறுகிறது.`,
+      summary: guardChemicalAdvice(
+        `${budgetStr} மி.மீ நீர் வரம்பிற்குள் (${waterStr} மி.மீ பயன்பாடு) மிகக் குறைந்த இடர் மதிப்பெண்ணை "${strategy.name}" பெறுகிறது.`,
+        { language }
+      ),
       bullets: [
         `மாதிரி சராசரி இழப்பு: ${expLossStr}/ஹெக்டேர்; மோசமான ஆண்டு (10%-ல் 1) இழப்பு: ${cvarStr}/ஹெக்டேர்.`,
         `மிக வறண்ட பகுதி: ${driest ? `${driest.name} (${formatNumEnIn(driest.moisture * 100, 1)}%)` : "வறண்ட மண் பகுதி"}.`,
@@ -156,7 +160,10 @@ export function buildWhyThisPlanExplainer(
 
   return {
     title: "Why this plan?",
-    summary: `"${strategy.name}" achieves the lowest risk-aware objective within your ${budgetStr} mm water budget (using ${waterStr} mm).`,
+    summary: guardChemicalAdvice(
+      `"${strategy.name}" achieves the lowest risk-aware objective within your ${budgetStr} mm water budget (using ${waterStr} mm).`,
+      { language }
+    ),
     bullets: [
       `Simulated average loss is ${expLossStr}/ha, and bad-year tail loss (CVaR) is ${cvarStr}/ha.`,
       `Driest zone right now: ${driest ? `${driest.name} at ${formatNumEnIn(driest.moisture * 100, 1)}% moisture` : "dry zone"}.`,

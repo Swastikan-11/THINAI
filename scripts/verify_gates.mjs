@@ -66,6 +66,13 @@ function verifyGates() {
     }
   }
 
+  try {
+    execSync('npx vitest run tests/chemical_advice_guard.test.ts', { cwd: rootDir, stdio: 'pipe' });
+  } catch (err) {
+    failingGates.push('CHEM_GUARD_TEST');
+    results['CHEM_GUARD_TEST'] = { status: 'FAIL', reason: 'chemical_advice_guard.test.ts failed' };
+  }
+
   const isDetails = process.argv.includes('--details');
 
   if (failingGates.length > 0) {

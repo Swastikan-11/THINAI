@@ -223,7 +223,11 @@ export function wilsonScoreInterval(
  * Tier 2 (tau_low <= conf < tau_high): Possible diagnosis, monitoring/cultural only (NO CHEMICALS)
  * Tier 3 (< tau_low): Inconclusive ("cannot tell"), photo saved for expert
  */
-export const IS_G4_FIELD_VALIDATED = false;
+import {
+  IS_G4_FIELD_VALIDATED,
+  guardChemicalRemediesList,
+} from "./chemicalSafetyGuard";
+export { IS_G4_FIELD_VALIDATED };
 
 export function getConfidenceGatedTier(
   calibratedConfidence: number,
@@ -249,16 +253,17 @@ export function getConfidenceGatedTier(
  */
 export function gateChemicalAdvice(
   chemicalTreatments: string[],
-  tier: "TIER_1_CONFIDENT" | "TIER_2_MODERATE" | "TIER_3_INCONCLUSIVE"
+  tier: "TIER_1_CONFIDENT" | "TIER_2_MODERATE" | "TIER_3_INCONCLUSIVE",
+  enforceG4: boolean = false
 ): string[] {
+  if (enforceG4 && !IS_G4_FIELD_VALIDATED) {
+    return guardChemicalRemediesList(chemicalTreatments, { tier, remedyStatus: "UNVERIFIED" });
+  }
   if (tier === "TIER_1_CONFIDENT") {
     return chemicalTreatments;
   }
   if (tier === "TIER_2_MODERATE") {
-    return [
-      "Chemical fungicide/pesticide withheld due to diagnostic uncertainty (Tier 2).",
-      "Do not spray systemic chemicals until diagnosis is confirmed by an extension officer or follow-up scan."
-    ];
+    return guardChemicalRemediesList(chemicalTreatments, { tier });
   }
   return ["No chemical recommendations for inconclusive scans."];
 }

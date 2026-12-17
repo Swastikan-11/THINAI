@@ -7,6 +7,7 @@
 import { Capacitor } from "@capacitor/core";
 import { db } from "./db";
 import { OptimizeResponse } from "./agriTwinService";
+import { guardChemicalAdvice } from "./chemicalSafetyGuard";
 
 export interface ScheduledIrrigationReminder {
   id: number;
@@ -29,9 +30,10 @@ export async function scheduleIrrigationReminder(params: {
 
   const id = Math.floor((Date.now() % 1_000_000) + 100);
   const title = isTa ? "THINAI பாசன நினைவூட்டல்" : "THINAI Irrigation Reminder";
-  const body = isTa
+  const rawBody = isTa
     ? `நாளை காலை ${Math.round(params.waterMm)} மி.மீ பாசனம் (${params.strategyName}).`
     : `Irrigate tomorrow morning: ${Math.round(params.waterMm)} mm (${params.strategyName}).`;
+  const body = guardChemicalAdvice(rawBody, { language: params.language });
 
   let channel: ScheduledIrrigationReminder["channel"] = "web-offline-schedule";
 

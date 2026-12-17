@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { guardChemicalAdvice } from "../../services/chemicalSafetyGuard";
 import {
   ArrowLeft,
   BookOpen,
@@ -288,7 +289,11 @@ export function PlantixLibraryHub({
               type="button"
               onClick={() => {
                 if (navigator.share) {
-                  navigator.share({ title: cropEntry.name, text: `${cropEntry.name} guide in THINAI` }).catch(() => {});
+                  const shareText = guardChemicalAdvice(`${cropEntry.name} guide in THINAI`, {
+                    language,
+                    remedyStatus: "UNVERIFIED",
+                  });
+                  navigator.share({ title: cropEntry.name, text: shareText }).catch(() => {});
                 }
               }}
               className="min-h-[36px] px-2.5 py-1 rounded-full bg-[#F7FAF5] border border-emerald-900/10 text-gray-700 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
@@ -573,7 +578,12 @@ export function PlantixLibraryHub({
                 <div className="font-bold text-[#1B5E20]">
                   Treatment ({selectedDisease.remedyStatus}):
                 </div>
-                <p className="text-gray-800">{isTa ? selectedDisease.treatmentTa : selectedDisease.treatment}</p>
+                <p className="text-gray-800">
+                  {guardChemicalAdvice(
+                    isTa ? selectedDisease.treatmentTa : selectedDisease.treatment,
+                    { language, remedyStatus: selectedDisease.remedyStatus }
+                  )}
+                </p>
                 {selectedDisease.remedySourceUrl && (
                   <a
                     href={selectedDisease.remedySourceUrl}

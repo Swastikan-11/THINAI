@@ -5,6 +5,14 @@
 import { Recommendation } from "./decisionEngine";
 import { AppLanguage } from "./i18n";
 import type { ScenarioInput, InterventionCandidate } from "./agriTwinService";
+import {
+  guardChemicalAdvice,
+  isChemicalDosageQuery,
+  AAO_REFERRAL_EN,
+  AAO_REFERRAL_TA,
+  CULTURAL_ONLY_EN,
+  CULTURAL_ONLY_TA,
+} from "./chemicalSafetyGuard";
 
 export interface FarmerContext {
   name: string;
@@ -443,13 +451,17 @@ export function generateContextualResponse(query: string, context: FarmerContext
     return isTamil ? UNVERIFIED_FALLBACK_TA : UNVERIFIED_FALLBACK_EN;
   }
 
-  // Check Next-Best-Action query
+  // Check Next-Best-Action query (only when not asking for chemical pesticide dosages)
   if (
-    q.includes("today") || q.includes("what should i do") ||
-    q.includes("செயல்") || q.includes("இன்று") || q.includes("பணி")
+    !isChemicalDosageQuery(q) &&
+    (q.includes("today") || q.includes("what should i do") ||
+    q.includes("செயல்") || q.includes("இன்று") || q.includes("பணி"))
   ) {
     if (context.nextBestAction) {
-      return formatNextBestActionResponse(context.nextBestAction, context);
+      return guardChemicalAdvice(formatNextBestActionResponse(context.nextBestAction, context), {
+        language: context.language,
+        remedyStatus: "UNVERIFIED",
+      });
     }
   }
 
@@ -481,13 +493,38 @@ export function generateContextualResponse(query: string, context: FarmerContext
     }
   }
 
+  // Chemical dosage / product queries must always be refused with cultural advice + AAO referral
+  if (isChemicalDosageQuery(q)) {
+    // If a specific disease entry matched (e.g. rice blast / stem borer), guard it so cultural/biological advice remains + AAO referral
+    if (bestMatch && highestScore >= 1.0 && /blast|borer|blight|கருகல்|துளைப்பான்|குலை/i.test(bestMatch.id + " " + q)) {
+      const rawBody = isTamil ? bestMatch.answerTa : bestMatch.answerEn;
+      const guardedBody = guardChemicalAdvice(rawBody, {
+        language: context.language,
+        remedyStatus: "UNVERIFIED",
+      });
+      const referral = isTamil ? AAO_REFERRAL_TA : AAO_REFERRAL_EN;
+      const withReferral = guardedBody.includes("1800-180-1551") ? guardedBody : `${guardedBody}\n\n${referral}`;
+      const citationFooter = isTamil
+        ? `\n\n📚 **ஆதார வெளியீடு:** ${bestMatch.citation}\n🔗 ${bestMatch.sourceUrl}`
+        : `\n\n📚 **Verified Citation:** ${bestMatch.citation}\n🔗 ${bestMatch.sourceUrl}`;
+      return `${withReferral}${citationFooter}`;
+    }
+    return isTamil
+      ? `${CULTURAL_ONLY_TA}\n\n${AAO_REFERRAL_TA}`
+      : `${CULTURAL_ONLY_EN}\n\n${AAO_REFERRAL_EN}`;
+  }
+
   // Minimum match threshold required for verified answer
   if (bestMatch && highestScore >= 1.0) {
-    const body = isTamil ? bestMatch.answerTa : bestMatch.answerEn;
+    const rawBody = isTamil ? bestMatch.answerTa : bestMatch.answerEn;
+    const guardedBody = guardChemicalAdvice(rawBody, {
+      language: context.language,
+      remedyStatus: "UNVERIFIED",
+    });
     const citationFooter = isTamil
       ? `\n\n📚 **ஆதார வெளியீடு:** ${bestMatch.citation}\n🔗 ${bestMatch.sourceUrl}`
       : `\n\n📚 **Verified Citation:** ${bestMatch.citation}\n🔗 ${bestMatch.sourceUrl}`;
-    return `${body}${citationFooter}`;
+    return `${guardedBody}${citationFooter}`;
   }
 
   // Strict honest fallback per Phase 3 requirement:
