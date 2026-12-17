@@ -1,5 +1,10 @@
-import { describe, it, expect } from "vitest";
-import { buildLocalSeededFarm, localOptimize } from "../src/services/agriTwinService";
+import { describe, it, expect, vi } from "vitest";
+import {
+  buildLocalSeededFarm,
+  localOptimize,
+  agriTwinClient,
+  buildOptimizeRequestPayload,
+} from "../src/services/agriTwinService";
 import { runMonteCarloRisk, createSeededRng } from "../src/services/agriTwinMcEngine";
 import { resolveSelectedStrategy } from "../src/app/components/AgriTwinScreen";
 
@@ -158,5 +163,72 @@ describe("Agri Twin Phase 1 Mathematical & Safety Invariants", () => {
     expect(selected?.expected_loss_inr_ha).toBe(delayRow.expected_loss_inr_ha);
     expect(selected?.cvar_loss_inr_ha).toBe(delayRow.cvar_loss_inr_ha);
     expect(selected?.loss_distribution?.length).toBe(1000);
+  });
+
+  it("Group 4: agriTwinClient runs on-device without calling /api/v1/agri/ network endpoints", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const localFarm = await agriTwinClient.getFarm();
+    expect(localFarm.is_sample_farm).toBe(true);
+    const opt = await agriTwinClient.optimize(localFarm.zones, {
+      horizon_days: 7,
+      water_budget_mm: 60,
+      lambda_cvar: 0.5,
+      mu_water: 15,
+      alpha: 0.9,
+      rainfall_multiplier: 1.0,
+      n_monte_carlo: 1000,
+      seed: 42,
+    });
+    expect(opt.candidates.length).toBeGreaterThanOrEqual(4);
+    const agriCalls = fetchSpy.mock.calls.filter((args) => String(args[0]).includes("/api/v1/agri/"));
+    expect(agriCalls.length).toBe(0);
+    fetchSpy.mockRestore();
+  });
+
+  it("Group 4: buildOptimizeRequestPayload aligns with backend OptimizeRequest schema (n_monte_carlo <= 5000)", () => {
+    const payload = buildOptimizeRequestPayload({
+      horizon_days: 7,
+      water_budget_mm: 60,
+      lambda_cvar: 0.5,
+      mu_water: 15,
+      alpha: 0.9,
+      rainfall_multiplier: 1.0,
+      n_monte_carlo: 1000,
+      seed: 42,
+    });
+    expect(payload.n_monte_carlo).toBe(1000);
+    expect(payload.n_monte_carlo).toBeLessThanOrEqual(5000);
+    expect(payload.seed).toBe(42);
+    expect(payload.horizon_days).toBeGreaterThanOrEqual(1);
+    expect(payload.horizon_days).toBeLessThanOrEqual(21);
+  });
+
+  it("Group 4: different scenario inputs produce different optimization outcomes", () => {
+    const dryOpt = localOptimize(farm.zones, {
+      horizon_days: 7,
+      water_budget_mm: 60,
+      lambda_cvar: 0.5,
+      mu_water: 15,
+      alpha: 0.9,
+      rainfall_multiplier: 0.0,
+      n_monte_carlo: 1000,
+      seed: 42,
+    });
+    const wetOpt = localOptimize(farm.zones, {
+      horizon_days: 7,
+      water_budget_mm: 60,
+      lambda_cvar: 0.5,
+      mu_water: 15,
+      alpha: 0.9,
+      rainfall_multiplier: 1.5,
+      n_monte_carlo: 1000,
+      seed: 42,
+    });
+    expect(dryOpt.best_intervention.expected_loss_inr_ha).not.toBe(
+      wetOpt.best_intervention.expected_loss_inr_ha
+    );
+    expect(dryOpt.best_intervention.cvar_loss_inr_ha).not.toBe(
+      wetOpt.best_intervention.cvar_loss_inr_ha
+    );
   });
 });

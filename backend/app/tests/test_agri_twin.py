@@ -146,3 +146,39 @@ def test_agri_twin_api_endpoints_end_to_end():
     })
     assert r_sens.status_code == 200
     assert r_sens.json()["zone_id"] == "zone-0-0"
+
+
+def test_optimize_contract_1000_mc_matches_ts_client():
+    """Contract test: payload matching agriTwinService.ts (n_monte_carlo=1000, seed=42) must return 200, not 422."""
+    payload = {
+        "horizon_days": 7,
+        "water_budget_mm": 60.0,
+        "lambda_cvar": 0.5,
+        "mu_water": 15.0,
+        "alpha": 0.9,
+        "rainfall_multiplier": 1.0,
+        "n_monte_carlo": 1000,
+        "seed": 42,
+        "baseline_scenario": {
+            "name": "Farmer Current Plan",
+            "horizon_days": 7,
+            "irrigation_delay_days": 0,
+            "irrigation_mm_per_event": 28.0,
+            "irrigation_interval_days": 3,
+            "rainfall_multiplier": 1.0,
+            "fertilizer_n_kg_ha": 0.0,
+        },
+    }
+    r = client.post("/api/v1/agri/optimize", json=payload)
+    assert r.status_code == 200
+    data = r.json()
+    for key in [
+        "farm_id",
+        "best_intervention",
+        "candidates",
+        "ev_only_intervention_name",
+        "water_saved_vs_baseline_mm",
+        "drivers",
+        "explanation",
+    ]:
+        assert key in data

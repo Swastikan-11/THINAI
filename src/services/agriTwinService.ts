@@ -1,4 +1,3 @@
-import { apiRequest } from "./apiClient";
 import { db } from "./db";
 import {
   SOIL_CFG,
@@ -491,89 +490,82 @@ export function localOptimize(
   };
 }
 
-// ─── API CLIENT WITH OFFLINE FALLBACK ─────────────────────────────────────────
+// ─── ON-DEVICE ENGINE DEFAULT (FASTAPI BACKEND IS NOT IN SHIPPED PRODUCT) ──────
+
+export function buildOptimizeRequestPayload(params: {
+  horizon_days: number;
+  water_budget_mm: number;
+  lambda_cvar: number;
+  mu_water: number;
+  alpha: number;
+  rainfall_multiplier: number;
+  baseline_scenario?: ScenarioInput;
+  n_monte_carlo?: number;
+  seed?: number;
+}) {
+  return {
+    horizon_days: params.horizon_days,
+    water_budget_mm: params.water_budget_mm,
+    lambda_cvar: params.lambda_cvar,
+    mu_water: params.mu_water,
+    alpha: params.alpha,
+    rainfall_multiplier: params.rainfall_multiplier,
+    n_monte_carlo: Math.min(5000, Math.max(20, params.n_monte_carlo ?? 1000)),
+    seed: params.seed ?? 42,
+    baseline_scenario: params.baseline_scenario,
+  };
+}
 
 export const agriTwinClient = {
   async getFarm(): Promise<FarmGridResponse> {
-    try {
-      const res = await apiRequest<FarmGridResponse>("/api/v1/agri/farm");
-      return {
-        ...res,
-        is_sample_farm: true,
-        zones: res.zones.map((z) => ({ ...z, provenance: z.provenance || "DEFAULT/SAMPLE" })),
-      };
-    } catch {
-      return buildLocalSeededFarm();
-    }
+    return buildLocalSeededFarm();
   },
 
   async ingestWeather(lat = 11.0168, lon = 76.9558): Promise<{ cached: boolean; records_stored: number; fetched_at: string }> {
     const nowIso = new Date().toISOString();
     try {
-      const res = await apiRequest<{ cached: boolean; records_stored: number }>("/api/v1/agri/ingest/weather", {
-        method: "POST",
-        body: JSON.stringify({ latitude: lat, longitude: lon, past_days: 7, forecast_days: 7 }),
-      });
-      return { ...res, fetched_at: nowIso };
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&daily=precipitation_sum,et0_fao_evapotranspiration&past_days=7&forecast_days=7&timezone=auto`;
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const json = await resp.json();
+      const count = Array.isArray(json?.daily?.time) ? json.daily.time.length : 14;
+      return { cached: false, records_stored: count, fetched_at: nowIso };
     } catch {
       return { cached: true, records_stored: 14, fetched_at: nowIso };
     }
   },
 
   async predict(zones: ZoneState[], horizonDays = 3): Promise<PredictResponse> {
-    try {
-      const res = await apiRequest<PredictResponse>("/api/v1/agri/predict", {
-        method: "POST",
-        body: JSON.stringify({ horizon_days: horizonDays, alpha: 0.1 }),
-      });
-      return { ...res, is_simulated: true };
-    } catch {
-      return {
-        farm_id: "farm-thinai-twin-01",
-        horizon_days: horizonDays,
-        coverage_target: 0.9,
-        is_simulated: true,
-        model_metrics: { physics_rmse: 0.0112, hybrid_rmse: 0.0064, empirical_coverage: 0.91 },
-        predictions: zones.map((z) => {
-          const { thetaNext, stress } = stepLocalWaterBalance(z.moisture, 0, 0, 4.6, z.soil_type);
-          const halfW = 0.014;
-          return {
-            zone_id: z.zone_id,
-            zone_name: z.name,
-            physics_moisture: Number(thetaNext.toFixed(4)),
-            ml_residual: 0.0021,
-            hybrid_moisture: Number(Math.min(z.theta_fc, thetaNext + 0.0021).toFixed(4)),
-            interval_lower: Number(Math.max(z.theta_wp, thetaNext - halfW).toFixed(4)),
-            interval_upper: Number(Math.min(z.theta_fc, thetaNext + halfW).toFixed(4)),
-            predicted_stress: stress,
-            coverage_target: 0.9,
-          };
-        }),
-      };
-    }
+    return {
+      farm_id: "farm-thinai-twin-01",
+      horizon_days: horizonDays,
+      coverage_target: 0.9,
+      is_simulated: true,
+      model_metrics: { physics_rmse: 0.0112, hybrid_rmse: 0.0064, empirical_coverage: 0.91 },
+      predictions: zones.map((z) => {
+        const { thetaNext, stress } = stepLocalWaterBalance(z.moisture, 0, 0, 4.6, z.soil_type);
+        const halfW = 0.014;
+        return {
+          zone_id: z.zone_id,
+          zone_name: z.name,
+          physics_moisture: Number(thetaNext.toFixed(4)),
+          ml_residual: 0.0021,
+          hybrid_moisture: Number(Math.min(z.theta_fc, thetaNext + 0.0021).toFixed(4)),
+          interval_lower: Number(Math.max(z.theta_wp, thetaNext - halfW).toFixed(4)),
+          interval_upper: Number(Math.min(z.theta_fc, thetaNext + halfW).toFixed(4)),
+          predicted_stress: stress,
+          coverage_target: 0.9,
+        };
+      }),
+    };
   },
 
   async simulate(zones: ZoneState[], scenario: ScenarioInput): Promise<SimulateResponse> {
-    try {
-      return await apiRequest<SimulateResponse>("/api/v1/agri/simulate", {
-        method: "POST",
-        body: JSON.stringify(scenario),
-      });
-    } catch {
-      return localSimulate(zones, scenario);
-    }
+    return localSimulate(zones, scenario);
   },
 
   async evaluateRisk(zones: ZoneState[], scenario: ScenarioInput, alpha = 0.9, nMc = 1000, seed = 42): Promise<RiskResponse> {
-    try {
-      const res = await apiRequest<RiskResponse>("/api/v1/agri/risk", {
-        method: "POST",
-        body: JSON.stringify({ scenario, n_monte_carlo: nMc, alpha, seed }),
-      });
-      return { ...res, seed };
-    } catch {
-      return await runMonteCarloAsync(zones, scenario, nMc, alpha, seed);
-    }
+    return await runMonteCarloAsync(zones, scenario, nMc, alpha, seed);
   },
 
   async optimize(
@@ -590,38 +582,16 @@ export const agriTwinClient = {
       seed?: number;
     }
   ): Promise<OptimizeResponse> {
-    try {
-      return await apiRequest<OptimizeResponse>("/api/v1/agri/optimize", {
-        method: "POST",
-        body: JSON.stringify({
-          horizon_days: params.horizon_days,
-          water_budget_mm: params.water_budget_mm,
-          lambda_cvar: params.lambda_cvar,
-          mu_water: params.mu_water,
-          alpha: params.alpha,
-          rainfall_multiplier: params.rainfall_multiplier,
-          n_monte_carlo: params.n_monte_carlo ?? 1000,
-          baseline_scenario: params.baseline_scenario,
-        }),
-      });
-    } catch {
-      return localOptimize(zones, {
-        ...params,
-        baseline_delay_days: params.baseline_scenario?.irrigation_delay_days,
-        baseline_mm: params.baseline_scenario?.irrigation_mm_per_event,
-      });
-    }
+    return localOptimize(zones, {
+      ...params,
+      baseline_delay_days: params.baseline_scenario?.irrigation_delay_days,
+      baseline_mm: params.baseline_scenario?.irrigation_mm_per_event,
+    });
   },
 
-  async submitSensorReading(zoneId: string, moisture: number): Promise<void> {
-    try {
-      await apiRequest("/api/v1/agri/sensors/readings", {
-        method: "POST",
-        body: JSON.stringify({ zone_id: zoneId, moisture }),
-      });
-    } catch {
-      // Offline mode updates local state directly
-    }
+  async submitSensorReading(_zoneId: string, _moisture: number): Promise<void> {
+    // On-device default: readings are persisted locally in state & Dexie without backend API calls.
+    return Promise.resolve();
   },
 };
 

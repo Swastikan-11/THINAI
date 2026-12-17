@@ -153,7 +153,7 @@ class SimulateResponse(BaseModel):
 
 class RiskRequest(BaseModel):
     scenario: ScenarioInput
-    n_monte_carlo: int = Field(default=200, ge=20, le=1000)
+    n_monte_carlo: int = Field(default=1000, ge=20, le=5000)
     alpha: float = Field(default=0.90, ge=0.5, le=0.99)
     seed: int = Field(default=42)
 
@@ -178,7 +178,8 @@ class OptimizeRequest(BaseModel):
     mu_water: float = Field(default=15.0, ge=0.0, le=200.0)
     alpha: float = Field(default=0.90, ge=0.5, le=0.99)
     rainfall_multiplier: float = Field(default=1.0, ge=0.0, le=3.0)
-    n_monte_carlo: int = Field(default=120, ge=20, le=500)
+    n_monte_carlo: int = Field(default=1000, ge=20, le=5000)
+    seed: int = Field(default=42)
     baseline_scenario: Optional[ScenarioInput] = None
 
 

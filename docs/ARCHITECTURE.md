@@ -159,3 +159,8 @@ sequenceDiagram
 - **Component**: `src/app/components/OfficerDashboardScreen.tsx`
 - **Service**: `src/services/officerAuditService.ts`
 - **Features**: Priority review queue with filtering by crop, district, and uncertainty; interactive labeling modal (Confirm, Correct, Unusable, Needs Info); crop coverage status viewer; language safety viewer; and complete audit log exportable to CSV.
+
+### 4.8 Agri Twin Execution Boundary (On-Device Default)
+- **Decision**: The FastAPI backend (`backend/`) is **not** part of the shipped THINAI Android APK or static web bundle. Because no FastAPI server is deployed in production, all Agri Twin water-balance, counterfactual simulation, Monte Carlo CVaR risk, and optimization computations run **on-device by default** via `src/services/agriTwinService.ts` and `src/services/agriTwinMcEngine.ts` (with Web Worker execution in `src/workers/agriTwinMcWorker.ts` and offline persistence in Dexie `agriTwinRuns`).
+- **Network Usage**: The client user path makes **zero** calls to `/api/v1/agri/*`. Weather sync queries the public Open-Meteo API directly and falls back to cached/default weather when offline, displaying explicit provenance labels (`Computed on this phone`, `Sample data`, `DEFAULT/SAMPLE`) in the UI.
+- **Reference Backend**: The `backend/app/api/v1/endpoints/agri.py` and `backend/app/schemas/agri_twin.py` modules remain in the repository strictly as a local research/reference server, with request schemas (`OptimizeRequest.n_monte_carlo` up to `5000`, `seed`) aligned to the TypeScript client via contract tests in `backend/app/tests/test_agri_twin.py`.

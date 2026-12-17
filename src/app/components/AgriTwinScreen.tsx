@@ -448,9 +448,21 @@ export function AgriTwinScreen({
           </button>
         </div>
 
-        {/* Weather Source Pill */}
-        <div className="flex items-center justify-between gap-2 pt-0.5">
-          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-emerald-50 truncate">
+        {/* Provenance & Compute Source Pills */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          <span
+            data-testid="agri-compute-provenance"
+            className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-emerald-50"
+          >
+            {isTa ? "இந்தத் தொலைபேசியில் கணக்கிடப்பட்டது" : "Computed on this phone"}
+          </span>
+          <span
+            data-testid="agri-data-provenance"
+            className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-100"
+          >
+            {isTa ? "மாதிரி தரவு (Sample data)" : "Sample data"}
+          </span>
+          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-emerald-50 truncate">
             {weatherProvenance}
           </span>
         </div>
