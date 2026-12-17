@@ -102,6 +102,8 @@ export function CropDoctorScreen({
   const [savedForExpert, setSavedForExpert] = useState(false);
   const [showPickList, setShowPickList] = useState(false);
   const [selectedActualClass, setSelectedActualClass] = useState("");
+  // ─── Crop Registry & Modular Pack State (Phase 2B) ─────────────────────────
+  const registeredCrops: CropRegistryEntry[] = React.useMemo(() => getAllCrops(), []);
   const resolveInitialCrop = (name?: string) => {
     if (!name) return "Paddy";
     const found = registeredCrops.find(
@@ -120,9 +122,6 @@ export function CropDoctorScreen({
     }
   }, [primaryCrop]);
   const [currentVerdict, setCurrentVerdict] = useState<"YES" | "NO" | "NOT_SURE" | null>(null);
-
-  // ─── Crop Registry & Modular Pack State (Phase 2B) ─────────────────────────
-  const registeredCrops: CropRegistryEntry[] = React.useMemo(() => getAllCrops(), []);
   const [cropStatusFilter, setCropStatusFilter] = useState<"ALL" | "A" | "B" | "C">("ALL");
   const [showDonationModal, setShowDonationModal] = useState<boolean>(false);
   const [installedPackIds, setInstalledPackIds] = useState<string[]>(() => getInstalledCropPackIds());
