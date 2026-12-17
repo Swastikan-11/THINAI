@@ -102,11 +102,25 @@ export function createSpeechRecognizer(
   };
 }
 
-export function speakText(text: string, lang: SpeechLocale = "en-IN"): void {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+export function hasWorkingSpeechVoice(lang: string): boolean {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
+  try {
+    const voices = window.speechSynthesis.getVoices();
+    if (!Array.isArray(voices) || voices.length === 0) return false;
+    const prefix = (lang || "en").toLowerCase().split("-")[0];
+    return voices.some((v) => String(v.lang || "").toLowerCase().startsWith(prefix));
+  } catch {
+    return false;
+  }
+}
 
-  // Clean markdown tags before speaking
-  const clean = text.replace(/[*#_~`]/g, "");
+export function speakText(text: string, lang: SpeechLocale = "en-IN"): boolean {
+  if (!hasWorkingSpeechVoice(lang)) return false;
+  const clean = text
+    .replace(/[*#_`~]/g, "")
+    .replace(/[\u{1F300}-\u{1FAFF}]/gu, "")
+    .trim();
+  if (!clean) return false;
   const utterance = new SpeechSynthesisUtterance(clean);
   utterance.lang = lang;
   utterance.rate = 0.95; // Slightly slower for clarity
@@ -115,6 +129,7 @@ export function speakText(text: string, lang: SpeechLocale = "en-IN"): void {
   // Stop any ongoing speech
   window.speechSynthesis.cancel();
   window.speechSynthesis.speak(utterance);
+  return true;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

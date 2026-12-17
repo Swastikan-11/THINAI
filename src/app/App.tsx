@@ -43,8 +43,19 @@ import {
   createSpeechRecognizer,
   isSpeechRecognitionSupported,
   speakText,
+  hasWorkingSpeechVoice,
   SpeechLocale
 } from "../services/voiceAssistant";
+import {
+  getAreaUnit,
+  setAreaUnit,
+  formatAreaFromAcres,
+  shareFarmerSummary,
+  getSharedProfiles,
+  setActiveSharedProfileId,
+  getActiveSharedProfileId,
+  AreaUnit,
+} from "../services/farmerUXService";
 import {
   fetchFarmWeather,
   getCurrentLocationCoordinates,
@@ -558,7 +569,9 @@ function HomeScreen({
   onUpdateSoilMoisture,
   onSelectCrop,
   showToast,
-  onOpenPendingSync
+  onOpenPendingSync,
+  areaUnit,
+  onUpdateUser
 }: {
   navigate: (s: Screen) => void;
   user: UserState;
@@ -576,10 +589,16 @@ function HomeScreen({
   onSelectCrop?: (crop: string) => void;
   showToast?: (msg: string, type?: ToastType) => void;
   onOpenPendingSync?: () => void;
+  areaUnit?: AreaUnit;
+  onUpdateUser?: (u: UserState) => void;
 }) {
   const primaryRec = decisionResult.primaryRecommendation;
   const lang = user.language;
   const [cropDropdownOpen, setCropDropdownOpen] = useState(false);
+  const [showSharedSwitch, setShowSharedSwitch] = useState(false);
+  const sharedProfiles = getSharedProfiles();
+  const speechLocale: SpeechLocale = lang === "Tamil" ? "ta-IN" : "en-IN";
+  const canReadAloud = hasWorkingSpeechVoice(speechLocale);
 
   const [showARFIDrawer, setShowARFIDrawer] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -780,13 +799,112 @@ function HomeScreen({
           </div>
           <div className="rounded-xl p-2 bg-white/10 backdrop-blur-md">
             <p className="text-sm text-white/70">{t("farmSize", lang)}</p>
-            <p className="font-bold text-sm text-white mt-0.5">{user.farmSize} {t("acres", lang)}</p>
+            <p className="font-bold text-sm text-white mt-0.5">{formatAreaFromAcres(parseFloat(user.farmSize || "2") || 2, areaUnit || "acre", lang === "Tamil")}</p>
           </div>
         </div>
       </div>
 
       {/* Main Dashboard Scrollable Container */}
       <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3.5" style={{ scrollbarWidth: "none" }}>
+        {/* ─── 0. "TODAY" FARMER-FIRST TILE RAIL + SHARED PHONE & SHARE/VOICE ─── */}
+        <section aria-label={lang === "Tamil" ? "இன்று" : "Today"} className="rounded-2xl p-3.5 bg-white border border-emerald-900/10 shadow-xs space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-extrabold text-gray-900">
+              {lang === "Tamil" ? "இன்று செய்ய வேண்டியவை" : "Today"}
+            </h2>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setShowSharedSwitch((v) => !v)}
+                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-sm font-bold border border-emerald-200 cursor-pointer"
+              >
+                {lang === "Tamil" ? `விவசாயி: ${user.name}` : `Farmer: ${user.name}`}
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await shareFarmerSummary({
+                    title: primaryRec.title,
+                    summary: `${primaryRec.action} — ${primaryRec.reason}`,
+                    source: "THINAI (On-Device Advisory)",
+                    date: new Date().toLocaleDateString(),
+                  });
+                  showToast?.(
+                    res === "shared"
+                      ? (lang === "Tamil" ? "பகிரப்பட்டது" : "Summary shared")
+                      : res === "copied"
+                      ? (lang === "Tamil" ? "நகலெடுக்கப்பட்டது" : "Summary copied")
+                      : (lang === "Tamil" ? "பகிர்வு ஆதரிக்கப்படவில்லை" : "Share unavailable on this device"),
+                    res === "unsupported" ? "info" : "success"
+                  );
+                }}
+                aria-label={lang === "Tamil" ? "பகிர்" : "Share summary"}
+                className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-gray-800 text-sm font-bold flex items-center justify-center gap-1 cursor-pointer"
+              >
+                <Share2 size={16} />
+                <span>{lang === "Tamil" ? "பகிர்" : "Share"}</span>
+              </button>
+              {canReadAloud && (
+                <button
+                  type="button"
+                  onClick={() => speakText(`${primaryRec.title}. ${primaryRec.action}. ${primaryRec.reason}`, speechLocale)}
+                  aria-label={t("readAloud", lang)}
+                  className="min-w-[44px] min-h-[44px] px-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <Volume2 size={16} />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {showSharedSwitch && (
+            <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap gap-2">
+              {sharedProfiles.map((prof) => (
+                <button
+                  key={prof.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveSharedProfileId(prof.id);
+                    onUpdateUser?.({ ...user, name: prof.name, primaryCrop: prof.primaryCrop, language: prof.language });
+                    setShowSharedSwitch(false);
+                    showToast?.(`Switched farmer: ${prof.name}`, "success");
+                  }}
+                  className={`min-h-[44px] px-3 py-1.5 rounded-xl text-sm font-bold border cursor-pointer ${
+                    getActiveSharedProfileId() === prof.id || user.name === prof.name
+                      ? "bg-emerald-700 text-white border-emerald-800"
+                      : "bg-white text-emerald-900 border-emerald-300"
+                  }`}
+                >
+                  {prof.name} • {prof.primaryCrop}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="grid grid-cols-3 gap-2">
+            {([
+              { id: "doctor", label: lang === "Tamil" ? "ஸ்கேன்" : "Scan Leaf", icon: Camera, cls: "bg-rose-50 text-rose-800 border-rose-200" },
+              { id: "market", label: lang === "Tamil" ? "சந்தை" : "Market", icon: TrendingUp, cls: "bg-amber-50 text-amber-900 border-amber-200" },
+              { id: "whatif", label: lang === "Tamil" ? "3D பண்ணை" : "Farm Twin", icon: Sliders, cls: "bg-violet-50 text-violet-900 border-violet-200" },
+              { id: "records", label: lang === "Tamil" ? "பதிவுகள்" : "Records", icon: FileSpreadsheet, cls: "bg-emerald-50 text-emerald-900 border-emerald-200" },
+              { id: "ai", label: lang === "Tamil" ? "கேள்வி" : "Ask AI", icon: Bot, cls: "bg-indigo-50 text-indigo-900 border-indigo-200" },
+              { id: "library", label: lang === "Tamil" ? "நூலகம்" : "Library", icon: BookOpen, cls: "bg-lime-50 text-lime-900 border-lime-200" },
+            ] as const).map((tile) => {
+              const IconC = tile.icon;
+              return (
+                <button
+                  key={tile.id}
+                  type="button"
+                  onClick={() => navigate(tile.id)}
+                  className={`min-h-[76px] p-2.5 rounded-2xl border flex flex-col items-center justify-center gap-1.5 font-bold text-sm active:scale-95 transition-all cursor-pointer ${tile.cls}`}
+                >
+                  <IconC size={24} />
+                  <span className="text-center leading-tight">{tile.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
         {/* ─── 1. WEATHER + SPRAY ADVISORY BANNER (PLANTIX + UZHAVAN PATTERN) ─── */}
         <div className="rounded-2xl p-4 bg-white border border-emerald-900/10 text-gray-900 transition-all shadow-xs">
           <div className="flex items-center justify-between mb-2">
@@ -1893,7 +2011,9 @@ function ProfileScreen({
   onDeleteAccount,
   onOpenLangModal,
   onUpdateUser,
-  showToast
+  showToast,
+  areaUnit,
+  onChangeAreaUnit
 }: {
   navigate: (s: Screen) => void;
   user: UserState;
@@ -1902,6 +2022,8 @@ function ProfileScreen({
   onOpenLangModal: () => void;
   onUpdateUser?: (u: UserState) => void;
   showToast?: (m: string, t?: ToastType) => void;
+  areaUnit?: AreaUnit;
+  onChangeAreaUnit?: (u: AreaUnit) => void;
 }) {
   const lang = user.language;
   const [showPasswordSection, setShowPasswordSection] = useState(false);
@@ -2133,7 +2255,26 @@ function ProfileScreen({
             {t("farmParameters", lang)}
           </h4>
           <div className="space-y-2 text-xs">
-            <div className="flex justify-between border-b pb-1.5"><span className="text-gray-500">{t("farmSize", lang)}</span><span className="font-semibold">{user.farmSize} {t("acres", lang)}</span></div>
+            <div className="flex justify-between border-b pb-1.5"><span className="text-gray-500">{t("farmSize", lang)}</span><span className="font-semibold">{formatAreaFromAcres(parseFloat(user.farmSize || "2") || 2, areaUnit || "acre", lang === "Tamil")}</span></div>
+            <div className="flex items-center justify-between border-b pb-1.5 gap-2">
+              <span className="text-gray-500">{lang === "Tamil" ? "நில அளவு அலகு" : "Area Unit"}</span>
+              <div className="flex gap-1">
+                {(["acre", "cent", "hectare"] as const).map((u) => (
+                  <button
+                    key={u}
+                    type="button"
+                    onClick={() => onChangeAreaUnit?.(u)}
+                    className={`min-h-[44px] px-2.5 py-1 rounded-lg text-sm font-bold border cursor-pointer ${
+                      (areaUnit || "acre") === u
+                        ? "bg-emerald-700 text-white border-emerald-800"
+                        : "bg-slate-50 text-gray-700 border-gray-200"
+                    }`}
+                  >
+                    {u}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="flex justify-between border-b pb-1.5"><span className="text-gray-500">{t("primaryCrop", lang)}</span><span className="font-semibold">{user.primaryCrop}</span></div>
             <div className="flex justify-between border-b pb-1.5"><span className="text-gray-500">{t("varietyLabel", lang)}</span><span className="font-semibold">{user.cropVariety}</span></div>
             <div className="flex justify-between border-b pb-1.5"><span className="text-gray-500">{t("cropStage", lang)}</span><span className="font-semibold text-amber-700">{user.cropStage}</span></div>
@@ -2594,6 +2735,11 @@ export default function App() {
     setScreen(next);
   }, [screen]);
   const [activeTwinScenario, setActiveTwinScenario] = useState<Partial<ScenarioInput> | null>(null);
+  const [areaUnit, setAreaUnitState] = useState<AreaUnit>(() => getAreaUnit());
+  const handleChangeAreaUnit = (u: AreaUnit) => {
+    setAreaUnit(u);
+    setAreaUnitState(u);
+  };
   const [user, setUser] = useState<UserState>(() => {
     const persistedLang = getPersistedLanguage();
     try {
@@ -3094,6 +3240,8 @@ export default function App() {
             onSelectField={setSelectedField}
             onDetectGps={detectLiveGpsLocation}
             onUpdateSoilMoisture={handleUpdateSoilMoisture}
+            areaUnit={areaUnit}
+            onUpdateUser={updateUser}
             onSelectCrop={(crop: string) => {
               updateUser({ ...user, primaryCrop: crop });
               if (selectedField) {
@@ -3301,6 +3449,8 @@ export default function App() {
             onOpenLangModal={() => setShowLangModal(true)}
             onUpdateUser={updateUser}
             showToast={showToast}
+            areaUnit={areaUnit}
+            onChangeAreaUnit={handleChangeAreaUnit}
           />
         )}
 

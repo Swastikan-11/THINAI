@@ -35,6 +35,10 @@ import { Camera, CameraResultType, CameraSource, CameraDirection } from "@capaci
 import { DataBadge, DataStatus } from "./DataBadge";
 import { db } from "../../services/db";
 import { syncManager } from "../../services/syncService";
+import {
+  hasSeenGuidedFirstScan,
+  markGuidedFirstScanDone,
+} from "../../services/farmerUXService";
 import { DecisionEngineResult } from "../../services/decisionEngine";
 import { detectCropDisease, DiseaseDetectionResult, getDiseaseScanHistory } from "../../services/diseaseDetectionService";
 import { recordDiagnosisConfirmation } from "../../services/firestoreSync";
@@ -102,6 +106,7 @@ export function CropDoctorScreen({
   const [savedForExpert, setSavedForExpert] = useState(false);
   const [showPickList, setShowPickList] = useState(false);
   const [selectedActualClass, setSelectedActualClass] = useState("");
+  const [showGuidedOverlay, setShowGuidedOverlay] = useState<boolean>(() => !hasSeenGuidedFirstScan());
   // ─── Crop Registry & Modular Pack State (Phase 2B) ─────────────────────────
   const registeredCrops: CropRegistryEntry[] = React.useMemo(() => getAllCrops(), []);
   const resolveInitialCrop = (name?: string) => {
@@ -573,6 +578,41 @@ export function CropDoctorScreen({
 
   return (
     <div className="space-y-4 max-w-4xl mx-auto pb-12">
+      {showGuidedOverlay && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={language === "Tamil" ? "முதல் ஸ்கேன் வழிகாட்டி" : "Guided First Scan"}
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <h2 className="text-lg font-extrabold text-emerald-950">
+              {language === "Tamil" ? "இலையை தெளிவாக படம் பிடிக்க 3 படிகள்" : "How to Scan a Leaf (3 Quick Steps)"}
+            </h2>
+            <ol className="space-y-2.5 text-sm text-gray-800">
+              <li className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 font-semibold">
+                {language === "Tamil" ? "1. ஒரு இலையிலிருந்து 15–20 செ.மீ உயரத்தில் கேமராவை பிடிக்கவும்." : "1. Hold your phone 15–20 cm above 1 affected leaf."}
+              </li>
+              <li className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 font-semibold">
+                {language === "Tamil" ? "2. இயற்கை வெளிச்சத்தில் நிழல் இல்லாமல் படம் எடுக்கவும்." : "2. Use bright natural daylight and avoid your hand shadow."}
+              </li>
+              <li className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 font-semibold">
+                {language === "Tamil" ? "3. கேமரா அல்லது கேலரி பொத்தானை அழுத்தவும்." : "3. Tap Take Photo or Upload Leaf Image below."}
+              </li>
+            </ol>
+            <button
+              type="button"
+              onClick={() => {
+                markGuidedFirstScanDone();
+                setShowGuidedOverlay(false);
+              }}
+              className="w-full min-h-[44px] py-3 px-4 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm cursor-pointer"
+            >
+              {language === "Tamil" ? "புரிந்தது — ஸ்கேன் தொடங்கு" : "Got it — Start Scan"}
+            </button>
+          </div>
+        </div>
+      )}
       {/* Hidden File Inputs for Platform Fallback */}
       <input
         type="file"

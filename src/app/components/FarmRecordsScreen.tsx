@@ -38,6 +38,7 @@ import {
 } from "../../services/farmRecordService";
 import { syncManager } from "../../services/syncService";
 import { AppLanguage } from "../../services/i18n";
+import { formatAreaFromAcres } from "../../services/farmerUXService";
 
 interface FarmRecordsScreenProps {
   userId: string;
@@ -383,7 +384,7 @@ export function FarmRecordsScreen({
                             {plot.currentCrop} {plot.cropVariety ? `(${plot.cropVariety})` : ""}
                           </span>
                           <span className="text-sm text-gray-500">
-                            {plot.areaAcres} {isTa ? "ஏக்கர்" : "Acres"} • {plot.soilType}
+                            {formatAreaFromAcres(plot.areaAcres, undefined, isTa)} • {plot.soilType}
                           </span>
                         </div>
                       </div>
@@ -592,7 +593,7 @@ export function FarmRecordsScreen({
               <div className="p-3 rounded-2xl bg-white border border-gray-200 shadow-2xs">
                 <span className="text-sm text-gray-500 uppercase font-bold block">{isTa ? "மொத்த நிலப்பரப்பு" : "Total Acreage"}</span>
                 <span className="text-lg font-black text-gray-900 mt-1 block">
-                  {summary.totalAreaAcres} <span className="text-xs font-normal text-gray-400">{isTa ? "ஏக்கர்" : "Acres"}</span>
+                  {formatAreaFromAcres(summary.totalAreaAcres, undefined, isTa)}
                 </span>
                 <span className="text-sm text-emerald-700 font-semibold">{summary.activePlotsCount} Active Plots</span>
               </div>

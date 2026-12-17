@@ -4,6 +4,7 @@ import { db, LocalField } from "../../services/db";
 import { apiClient } from "../../services/apiClient";
 import { getCurrentUserId } from "../../services/authService";
 import { AppLanguage, t } from "../../services/i18n";
+import { formatAreaFromAcres } from "../../services/farmerUXService";
 
 interface FieldSelectorProps {
   currentField: LocalField | null;
@@ -154,7 +155,7 @@ export function FieldSelector({
                 {activeField ? activeField.name : "Plot 1 - Main"}
               </span>
               <span className="text-sm px-1.5 py-0.2 bg-emerald-700/70 border border-emerald-400/40 rounded-full font-semibold">
-                {activeField?.areaAcres || farmSize} Ac
+                {formatAreaFromAcres(activeField?.areaAcres || parseFloat(farmSize) || 2, undefined, language === "Tamil")}
               </span>
             </div>
             <p className="text-sm text-white/80 truncate">
