@@ -27,6 +27,8 @@ import {
   ReferenceLine,
 } from "recharts";
 import { AgriTwinFarm2D } from "./AgriTwinFarm2D";
+import { AgriTwinRiskCompareV2 } from "./AgriTwinRiskCompareV2";
+import type { AgriTwinFarmV2 } from "../../services/agriTwinGeometry";
 import { getActiveSharedProfileId } from "../../services/farmerUXService";
 import {
   agriTwinClient,
@@ -109,6 +111,7 @@ export function AgriTwinScreen({
   const isRtl = langOpt.rtl;
 
   const [farm, setFarm] = useState<FarmGridResponse | null>(null);
+  const [farmV2, setFarmV2] = useState<AgriTwinFarmV2 | null>(null);
   const [selectedZoneId, setSelectedZoneId] = useState<string>("zone-0-0");
   const [heatmapMode, setHeatmapMode] = useState<HeatmapMode>("moisture");
   const [whyOpen, setWhyOpen] = useState<boolean>(false);
@@ -479,7 +482,17 @@ export function AgriTwinScreen({
         <AgriTwinFarm2D
           profileId={getActiveSharedProfileId()}
           language={(language || "English") as AppLanguage}
+          onFarmChange={setFarmV2}
         />
+
+        {/* 0.5 PHASE 4: RISK ANALYSIS, 3-SCENARIO COMPARE & FARMER/EXPERT TOGGLE */}
+        {farmV2 && (
+          <AgriTwinRiskCompareV2
+            farm={farmV2}
+            language={(language || "English") as AppLanguage}
+            forecastFetchedAt={weatherProvenance}
+          />
+        )}
         {loading || !farm ? (
           <div className="bg-white rounded-2xl border border-emerald-900/10 p-8 text-center text-sm text-gray-600">
             Initializing farm grid & running {formatNumEnIn(nMonteCarlo, 0)} scenarios...
