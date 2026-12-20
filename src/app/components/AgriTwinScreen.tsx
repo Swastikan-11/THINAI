@@ -26,6 +26,8 @@ import {
   CartesianGrid,
   ReferenceLine,
 } from "recharts";
+import { AgriTwinFarm2D } from "./AgriTwinFarm2D";
+import { getActiveSharedProfileId } from "../../services/farmerUXService";
 import {
   agriTwinClient,
   FarmGridResponse,
@@ -470,6 +472,11 @@ export function AgriTwinScreen({
 
       {/* Main Scrollable Content */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-24" style={{ scrollbarWidth: "none" }}>
+        {/* 0. PHASE 1: DEFAULT 2D FARM EDITOR & ZONE MAP (DEXIE V6) */}
+        <AgriTwinFarm2D
+          profileId={getActiveSharedProfileId()}
+          language={(language || "English") as AppLanguage}
+        />
         {loading || !farm ? (
           <div className="bg-white rounded-2xl border border-emerald-900/10 p-8 text-center text-sm text-gray-600">
             Initializing farm grid & running {formatNumEnIn(nMonteCarlo, 0)} scenarios...

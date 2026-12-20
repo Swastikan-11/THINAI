@@ -1,4 +1,5 @@
 import Dexie, { Table } from "dexie";
+import type { AgriTwinFarmV2 } from "./agriTwinGeometry";
 
 export interface LocalProfile {
   id: string; // e.g. "profile-<userId>"
@@ -266,6 +267,7 @@ export class ThinaiDatabase extends Dexie {
   cachedSchemes!: Table<CachedSchemeRecord, string>;
   syncQueue!: Table<SyncQueueItem, number>;
   agriTwinRuns!: Table<AgriTwinRunRecord, string>;
+  agriTwinFarmsV2!: Table<AgriTwinFarmV2, string>;
 
   constructor() {
     super("thinai_offline_db");
@@ -291,6 +293,9 @@ export class ThinaiDatabase extends Dexie {
     });
     this.version(5).stores({
       agriTwinRuns: "id, schemaVersion, userId, timestamp, synced"
+    });
+    this.version(6).stores({
+      agriTwinFarmsV2: "id, schemaVersion, profileId, userId, isSample, updatedAt, synced"
     });
   }
 }
