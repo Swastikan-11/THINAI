@@ -53,7 +53,10 @@ import {
   shareScenarioWithOfficer,
 } from "../../services/agriTwinReminders";
 import { getLanguageOption, AppLanguage } from "../../services/i18n";
-import { AgriTwin3DCanvas, HeatmapMode } from "./AgriTwin3DCanvas";
+import type { HeatmapMode } from "./AgriTwin3DCanvas";
+const AgriTwin3DCanvas = React.lazy(() =>
+  import("./AgriTwin3DCanvas").then((m) => ({ default: m.AgriTwin3DCanvas }))
+);
 import { CropSelectorDropdown } from "./CropSelectorDropdown";
 
 export interface AgriTwinScreenProps {
@@ -730,20 +733,22 @@ export function AgriTwinScreen({
                 </div>
               </div>
 
-              <AgriTwin3DCanvas
-                zones={farm.zones}
-                selectedZoneId={selectedZoneId}
-                onSelectZone={setSelectedZoneId}
-                heatmapMode={heatmapMode}
-                showSoilCrossSection={true}
-                cropOverride={cropOverride}
-                onChangeCrop={setCropOverride}
-                onRunSimulation={() => runAnalysis(farm.zones)}
-                runningSim={runningSim}
-                simZones={simResult?.zones}
-                horizonDays={horizonDays}
-                rainMult={rainMult}
-              />
+              <React.Suspense fallback={<div className="p-6 text-center text-sm text-gray-600">Loading 3D view...</div>}>
+                <AgriTwin3DCanvas
+                  zones={farm.zones}
+                  selectedZoneId={selectedZoneId}
+                  onSelectZone={setSelectedZoneId}
+                  heatmapMode={heatmapMode}
+                  showSoilCrossSection={true}
+                  cropOverride={cropOverride}
+                  onChangeCrop={setCropOverride}
+                  onRunSimulation={() => runAnalysis(farm.zones)}
+                  runningSim={runningSim}
+                  simZones={simResult?.zones}
+                  horizonDays={horizonDays}
+                  rainMult={rainMult}
+                />
+              </React.Suspense>
 
               {/* Selected Zone Inspector (Farmer vs Expert labels) */}
               {selectedZone && (

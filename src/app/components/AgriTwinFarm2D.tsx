@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { Droplets, Sprout, Layers, MapPin, X, Check, Edit3, Grid } from "lucide-react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
+import { Droplets, Sprout, Layers, MapPin, X, Check, Edit3, Grid, Box } from "lucide-react";
+
+const AgriTwin3DView = lazy(() => import("./AgriTwin3DView"));
 import { db } from "../../services/db";
 import { AppLanguage, t, getLanguageOption } from "../../services/i18n";
 import { formatAreaFromAcres } from "../../services/farmerUXService";
@@ -48,6 +50,7 @@ export function AgriTwinFarm2D({
   const isTa = language === "Tamil";
   const [farm, setFarm] = useState<AgriTwinFarmV2 | null>(null);
   const [mode, setMode] = useState<"map" | "edit">("map");
+  const [show3D, setShow3D] = useState(false);
   const [layer, setLayer] = useState<Farm2DLayer>("water");
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [savedToast, setSavedToast] = useState<string | null>(null);
@@ -308,6 +311,15 @@ export function AgriTwinFarm2D({
             className="min-h-[44px] px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-sm font-bold cursor-pointer"
           >
             {t("twinSampleFarmBtn", language)}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShow3D(true)}
+            data-testid="view-in-3d-btn"
+            className="min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold flex items-center gap-1 cursor-pointer"
+          >
+            <Box size={15} />
+            <span>{isTa ? "3D காட்சி" : "View in 3D"}</span>
           </button>
           <button
             type="button"
@@ -672,6 +684,22 @@ export function AgriTwinFarm2D({
             {t("twinSaveFarmBtn", language)}
           </button>
         </form>
+      )}
+
+      {show3D && (
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-50 bg-slate-950/90 text-white flex items-center justify-center text-sm font-bold">
+              {isTa ? "3D காட்சி ஏற்றப்படுகிறது..." : "Loading optional 3D view..."}
+            </div>
+          }
+        >
+          <AgriTwin3DView
+            farm={farm}
+            language={language}
+            onExit={() => setShow3D(false)}
+          />
+        </Suspense>
       )}
     </section>
   );
