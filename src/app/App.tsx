@@ -3387,15 +3387,34 @@ export default function App() {
         )}
 
         {screen === "officerDashboard" && (
-          <div className="flex flex-col h-full select-none" style={{ background: BG }}>
-            <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: "none" }}>
+          newDesign ? (
+            <ScreenShellV2
+              title={user.language === "Tamil" ? "வேளாண் அலுவலர் பலகை" : "Officer Dashboard"}
+              onBack={() => setScreen("services")}
+              bannerTone="warning"
+              bannerText={
+                user.language === "Tamil"
+                  ? "அலுவலர் மதிப்பாய்வு • சரிபார்க்கப்படாத கள சமர்ப்பிப்புகள்"
+                  : "Officer Review • Unverified field submissions pending agronomy sign-off"
+              }
+            >
               <OfficerDashboardScreen
                 onBack={() => setScreen("services")}
                 language={user.language}
                 showToast={showToast}
               />
+            </ScreenShellV2>
+          ) : (
+            <div className="flex flex-col h-full select-none" style={{ background: BG }}>
+              <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: "none" }}>
+                <OfficerDashboardScreen
+                  onBack={() => setScreen("services")}
+                  language={user.language}
+                  showToast={showToast}
+                />
+              </div>
             </div>
-          </div>
+          )
         )}
 
         {screen === "records" && (
