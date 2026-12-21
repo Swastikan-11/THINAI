@@ -1,0 +1,81 @@
+/* THINAI Phase 2 Design Tokens — Supports Directions A, B, and C
+   Opt-in via [data-design-theme="earth" | "bold" | "notebook"].
+   Existing screens remain unchanged until the newDesign feature flag is enabled. */
+
+:root,
+[data-design-theme="bold"] {
+  --ds-surface: #F1F5F2;
+  --ds-surface-card: #FFFFFF;
+  --ds-ink: #111827;
+  --ds-ink-muted: #374151;
+  --ds-primary: #0F3D24;
+  --ds-primary-ink: #FFFFFF;
+  --ds-accent: #0369A1;
+  --ds-accent-soft: #E0F2FE;
+  --ds-success-bg: #DCFCE7;
+  --ds-success-ink: #14532D;
+  --ds-success-border: #15803D;
+  --ds-warning-bg: #FEF3C7;
+  --ds-warning-ink: #92400E;
+  --ds-warning-border: #D97706;
+  --ds-danger-bg: #FEE2E2;
+  --ds-danger-ink: #991B1B;
+  --ds-danger-border: #DC2626;
+  --ds-info-bg: #E0F2FE;
+  --ds-info-ink: #0C4A6E;
+  --ds-info-border: #0284C7;
+  --ds-disabled-bg: #E5E7EB;
+  --ds-disabled-ink: #4B5563;
+  --ds-border: #CBD5E1;
+  --ds-border-width: 2px;
+  --ds-radius-sm: 10px;
+  --ds-radius-md: 16px;
+  --ds-radius-lg: 20px;
+  --ds-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --ds-motion-fast: 120ms;
+  --ds-motion-base: 180ms;
+}
+
+/* Direction A: Earth & Paddy (Warm & Natural) */
+[data-design-theme="earth"] {
+  --ds-surface: #F6F2E9;
+  --ds-surface-card: #FFFFFF;
+  --ds-ink: #1F241F;
+  --ds-ink-muted: #4A554A;
+  --ds-primary: #1B4332;
+  --ds-primary-ink: #FFFFFF;
+  --ds-accent: #8B4513;
+  --ds-accent-soft: #F3E5D8;
+  --ds-border: #D6CBB8;
+  --ds-border-width: 1px;
+  --ds-radius-sm: 12px;
+  --ds-radius-md: 20px;
+  --ds-radius-lg: 24px;
+  --ds-shadow-card: 0 2px 6px rgba(31, 36, 31, 0.07);
+}
+
+/* Direction C: Calm Field Notebook (Soft & Minimal) */
+[data-design-theme="notebook"] {
+  --ds-surface: #FAF9F5;
+  --ds-surface-card: #FFFFFF;
+  --ds-ink: #263238;
+  --ds-ink-muted: #455A64;
+  --ds-primary: #2D4A3E;
+  --ds-primary-ink: #FFFFFF;
+  --ds-accent: #6D4C41;
+  --ds-accent-soft: #EFEBE9;
+  --ds-border: #DCE2DC;
+  --ds-border-width: 1px;
+  --ds-radius-sm: 8px;
+  --ds-radius-md: 12px;
+  --ds-radius-lg: 16px;
+  --ds-shadow-card: 0 1px 2px rgba(38, 50, 56, 0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-design-theme] {
+    --ds-motion-fast: 0ms;
+    --ds-motion-base: 0ms;
+  }
+}
