@@ -1,13 +1,13 @@
 {
   "gate": "G1",
   "name": "Code Quality & Build",
-  "sha": "0994fba376f34a143495df9c30897cf0c6432612",
-  "sourceHash": "0572f2e1c7f171f1b934908e5d13ca844fd2ab6d80f3a73349ff0da565cd7fda",
+  "sha": "06199f9fa3781cc2d5a1e1d7f0477caf0b334bb7",
+  "sourceHash": "2c07d63eaca7445ecfc941d6e8a76d8528bf555f67472836b0e0e98d51d9a3d4",
   "sourceFileCount": 401,
   "command": "npx tsc --noEmit && npm run build",
-  "timestamp": "2026-12-21T03:52:21.473Z",
+  "timestamp": "2026-12-21T04:01:03.501Z",
   "logFile": "evidence/logs/G1-build.txt",
-  "logSha256": "311da7bdea315def5d428f83a1e4a40d64c29abf2d8606d9fe6bf36adf9aa09b",
+  "logSha256": "b3dedaa83e87690c2cc1a123e075976f48c1719036230f328510bff10dfa50f2",
   "metrics": {
     "tsc_and_build_exit_code": 0
   },

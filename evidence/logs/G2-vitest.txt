@@ -1,34 +1,39 @@
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/cswas/Documents/THINAI[39m
 
- [32m✓[39m tests/agri_twin_v2_rec.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 257[2mms[22m[39m
- [32m✓[39m tests/reconnect_sync.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 120[2mms[22m[39m
- [32m✓[39m tests/farm_records_dexie.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 125[2mms[22m[39m
- [32m✓[39m tests/agri_twin_v2_sim.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 415[2mms[22m[39m
- [32m✓[39m tests/group5_a11y_i18n_plot.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 226[2mms[22m[39m
- [32m✓[39m tests/market_agmarknet.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 69[2mms[22m[39m
- [32m✓[39m tests/weather_retry_and_bundle.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 121[2mms[22m[39m
- [32m✓[39m tests/agri_twin_v2_privacy.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 55[2mms[22m[39m
- [32m✓[39m tests/agri_twin_v2_geometry.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 52[2mms[22m[39m
- [32m✓[39m tests/multilingual_parity.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 191[2mms[22m[39m
- [32m✓[39m tests/diagnosis_history_library.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 47[2mms[22m[39m
- [32m✓[39m tests/crop_coverage_phase2b.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 41[2mms[22m[39m
- [32m✓[39m tests/localisation_low_literacy.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 29[2mms[22m[39m
- [32m✓[39m tests/weather_spray_irrigation.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 54[2mms[22m[39m
- [32m✓[39m tests/calibration_maths.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 16[2mms[22m[39m
- [32m✓[39m tests/gating_engine.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 12[2mms[22m[39m
- [32m✓[39m tests/ai_assistant_retrieval.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 21[2mms[22m[39m
- [32m✓[39m tests/assistant_honesty.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 21[2mms[22m[39m
- [32m✓[39m tests/offline_matrix.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 23[2mms[22m[39m
- [32m✓[39m tests/evidence_tier_engine.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 14[2mms[22m[39m
- [32m✓[39m tests/dead_routes_pruned.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 10[2mms[22m[39m
- [32m✓[39m tests/uncertainty_scoring.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 10[2mms[22m[39m
- [32m✓[39m tests/symptom_questions_weather_rules.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 10[2mms[22m[39m
- [32m✓[39m tests/language_safety_gating.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 10[2mms[22m[39m
- [32m✓[39m tests/chemical_advice_guard.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 19[2mms[22m[39m
- [32m✓[39m tests/group7_farmer_first.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 10[2mms[22m[39m
- [32m✓[39m tests/officer_audit_dashboard.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 9[2mms[22m[39m
- [32m✓[39m tests/officer_queue_feedback.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m tests/agri_twin_v2_privacy.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 75[2mms[22m[39m
+ [32m✓[39m tests/agri_twin_v2_rec.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 299[2mms[22m[39m
+ [32m✓[39m tests/farm_records_dexie.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 139[2mms[22m[39m
+ [32m✓[39m tests/group5_a11y_i18n_plot.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 259[2mms[22m[39m
+ [32m✓[39m tests/agri_twin_v2_sim.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 476[2mms[22m[39m
+ [32m✓[39m tests/agri_twin_v2_geometry.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 68[2mms[22m[39m
+ [32m✓[39m tests/crop_coverage_phase2b.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32m✓[39m tests/weather_retry_and_bundle.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 149[2mms[22m[39m
+ [32m✓[39m tests/multilingual_parity.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 228[2mms[22m[39m
+ [32m✓[39m tests/reconnect_sync.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 100[2mms[22m[39m
+ [32m✓[39m tests/diagnosis_history_library.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 57[2mms[22m[39m
+ [32m✓[39m tests/localisation_low_literacy.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32m✓[39m tests/weather_spray_irrigation.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 77[2mms[22m[39m
+ [32m✓[39m tests/calibration_maths.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m tests/evidence_tier_engine.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/officer_queue_feedback.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m tests/market_agmarknet.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 91[2mms[22m[39m
+ [32m✓[39m tests/symptom_questions_weather_rules.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m tests/photo_consent_privacy.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m tests/offline_matrix.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m tests/dead_routes_pruned.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/uncertainty_scoring.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m tests/assistant_honesty.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m tests/language_safety_gating.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m tests/agri_twin_v2_risk.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 90[2mms[22m[39m
+ [32m✓[39m tests/group7_farmer_first.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m tests/officer_audit_dashboard.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m tests/gating_engine.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m tests/ai_assistant_retrieval.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m tests/modal_a11y_regression.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/main_landmark_regression.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/header_a11y_regression.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/auth_a11y_regression.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
 [90mstdout[2m | tests/ood_safety.test.ts[2m > [22m[2mOut-of-Domain (OOD) Safety & Selective Rejection Suite[2m > [22m[2mEvaluates OOD category fractions reaching Tier 1 and Tier 2
 [22m[39m
 --- OOD SAFETY EVALUATION BENCHMARK RESULTS ---
@@ -42,44 +47,42 @@
 -----------------------------------------------
 
 
- [32m✓[39m tests/ood_safety.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
- [32m✓[39m tests/modal_a11y_regression.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m tests/header_a11y_regression.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m tests/agri_twin_v2_risk.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 71[2mms[22m[39m
- [32m✓[39m tests/auth_a11y_regression.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m tests/photo_consent_privacy.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 13[2mms[22m[39m
- [32m✓[39m tests/bkhdr_market_a11y_regression.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m tests/officer_dashboard.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
- [32m✓[39m tests/main_landmark_regression.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m tests/fertilizer_calculator_regression.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m tests/weather_card_a11y_regression.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m tests/wilson_interval.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
- [32m✓[39m tests/farm_records_validation_regression.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
- [32m✓[39m tests/community_posts_regression.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m tests/i18n_parity.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 7[2mms[22m[39m
- [32m✓[39m tests/agri_twin.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 3003[2mms[22m[39m
+ [32m✓[39m tests/ood_safety.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/wilson_interval.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m tests/fertilizer_calculator_regression.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/chemical_advice_guard.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m tests/i18n_parity.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m tests/agri_twin.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 3525[2mms[22m[39m
    [32m✓[39m Risk-Aware Spatial Digital Twin (Agri Twin) [2m(4)[22m
-     [33m[2m✓[22m[39m simulates delay irrigation 2 days and quantifies CVaR >= Expected Loss[33m 337[2mms[22m[39m
-     [33m[2m✓[22m[39m runs risk-aware optimizer returning ranked plans, 90% interval, CVaR, and water saved[33m 2655[2mms[22m[39m
- [32m✓[39m tests/agri_twin_v2_3d.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m tests/agri_twin_phase4.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 25[2mms[22m[39m
- [32m✓[39m tests/agri_twin_phase3.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 4961[2mms[22m[39m
+     [33m[2m✓[22m[39m simulates delay irrigation 2 days and quantifies CVaR >= Expected Loss[33m 410[2mms[22m[39m
+     [33m[2m✓[22m[39m runs risk-aware optimizer returning ranked plans, 90% interval, CVaR, and water saved[33m 3101[2mms[22m[39m
+ [32m✓[39m tests/bkhdr_market_a11y_regression.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/weather_card_a11y_regression.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/community_posts_regression.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/farm_records_validation_regression.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/agri_twin_phase4.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m tests/officer_dashboard.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/agri_twin_v2_3d.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/agri_twin_phase3.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 5584[2mms[22m[39m
    [32m✓[39m Agri Twin Phase 3: Paddy Ponded Balance, AWD, Kalman & Dexie Cache [2m(6)[22m
-     [33m[2m✓[22m[39m includes AWD (Safe 15 cm Tube) [UNVERIFIED] in localOptimize candidates[33m 2846[2mms[22m[39m
-     [33m[2m✓[22m[39m persists Agri Twin runs to Dexie agriTwinRuns v5 and queues Firestore sync[33m 2104[2mms[22m[39m
- [32m✓[39m tests/agri_twin_invariants.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 15287[2mms[22m[39m
+     [33m[2m✓[22m[39m includes AWD (Safe 15 cm Tube) [UNVERIFIED] in localOptimize candidates[33m 3183[2mms[22m[39m
+     [33m[2m✓[22m[39m persists Agri Twin runs to Dexie agriTwinRuns v5 and queues Firestore sync[33m 2388[2mms[22m[39m
+ [32m✓[39m tests/agri_twin_invariants.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 16468[2mms[22m[39m
    [32m✓[39m Agri Twin Phase 1 Mathematical & Safety Invariants [2m(10)[22m
-     [33m[2m✓[22m[39m recommended plan minimizes the stated objective among FEASIBLE plans[33m 2408[2mms[22m[39m
-     [33m[2m✓[22m[39m keeps infeasible plans in candidates marked over_budget=true instead of silently dropping them[33m 1320[2mms[22m[39m
-     [33m[2m✓[22m[39m satisfies CVaR >= E[L] for every candidate plan across random parameter trials[33m 5069[2mms[22m[39m
-     [33m[2m✓[22m[39m more irrigation water never increases the failure rate, all else equal[33m 879[2mms[22m[39m
-     [33m[2m✓[22m[39m a plan optimized for CVaR (lambda>0, mu=0) is never worse on CVaR than EV-only (lambda=0, mu=0)[33m 1088[2mms[22m[39m
-     [33m[2m✓[22m[39m Monte Carlo chart selection always matches the selected strategy row[33m 1063[2mms[22m[39m
-     [33m[2m✓[22m[39m Group 4: agriTwinClient runs on-device without calling /api/v1/agri/ network endpoints[33m 1017[2mms[22m[39m
-     [33m[2m✓[22m[39m Group 4: different scenario inputs produce different optimization outcomes[33m 2168[2mms[22m[39m
+     [33m[2m✓[22m[39m recommended plan minimizes the stated objective among FEASIBLE plans[33m 2632[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps infeasible plans in candidates marked over_budget=true instead of silently dropping them[33m 1404[2mms[22m[39m
+     [33m[2m✓[22m[39m satisfies CVaR >= E[L] for every candidate plan across random parameter trials[33m 5464[2mms[22m[39m
+     [33m[2m✓[22m[39m more irrigation water never increases the failure rate, all else equal[33m 893[2mms[22m[39m
+     [33m[2m✓[22m[39m a plan optimized for CVaR (lambda>0, mu=0) is never worse on CVaR than EV-only (lambda=0, mu=0)[33m 1084[2mms[22m[39m
+     [33m[2m✓[22m[39m Monte Carlo chart selection always matches the selected strategy row[33m 1151[2mms[22m[39m
+     [33m[2m✓[22m[39m Group 4: agriTwinClient runs on-device without calling /api/v1/agri/ network endpoints[33m 1494[2mms[22m[39m
+     [33m[2m✓[22m[39m Group 4: different scenario inputs produce different optimization outcomes[33m 2079[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m48 passed[39m[22m[90m (48)[39m
 [2m      Tests [22m [1m[32m280 passed[39m[22m[90m (280)[39m
-[2m   Start at [22m 09:22:36
-[2m   Duration [22m 17.80s[2m (tests 58%, import 39%, transform 2%, worker 1%)[22m
+[2m   Start at [22m 09:31:19
+[2m   Duration [22m 19.79s[2m (tests 53%, import 44%, transform 2%, worker 1%)[22m
+
+[2m    Isolate [22m [33m48 workers spawned[39m[2m · ~323ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~1.09s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
 

@@ -1,6 +1,6 @@
 
 Running 1 test using 1 worker
 
-  ok 1 [production-preview] › e2e\production_smoke.spec.ts:21:3 › Production Bundle Route Smoke Check (vite preview) › visits every route without pageerror, console.error, or empty body (17.3s)
+  ok 1 [production-preview] › e2e\production_smoke.spec.ts:21:3 › Production Bundle Route Smoke Check (vite preview) › visits every route without pageerror, console.error, or empty body (14.5s)
 
-  1 passed (21.0s)
+  1 passed (18.6s)

@@ -1,0 +1,55 @@
+i  emulators: Starting emulators: firestore
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator was started in standard edition.
++  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: node scripts/test_firestore_rules.mjs
+=================================================
+🔒 THINAI FIRESTORE SECURITY RULES REAL EMULATOR SUITE
+=================================================
+
+Connecting to Firestore Emulator at 127.0.0.1:8080 with real firestore.rules...
+
+📦 1. Equipment Listings Rules Tests
+  ✅ PASS: Equipment: Unauthenticated read is DENIED
+  ✅ PASS: Equipment: Signed-in farmer read is ALLOWED
+  ✅ PASS: Equipment: Create with matching userId and consent=true is ALLOWED
+  ✅ PASS: Equipment: Create spoofing another user's userId is DENIED
+  ✅ PASS: Equipment: Privacy rule: phone provided with consent=false is DENIED
+  ✅ PASS: Equipment: Owner can delete their own listing
+  ✅ PASS: Equipment: Non-owner cannot delete another farmer's listing
+
+📦 2. Profiles and Feedback Rules Tests
+  ✅ PASS: Profiles: User can only update their own profile
+  ✅ PASS: Feedbacks: Rating must be integer between 1 and 5
+
+📦 3. Farmer Verdicts Rules Tests
+  ✅ PASS: Verdicts: Unauthenticated create is DENIED
+  ✅ PASS: Verdicts: Signed-in user writing own verdict is ALLOWED
+  ✅ PASS: Verdicts: Signed-in user spoofing another farmer's userId is DENIED
+  ✅ PASS: Verdicts: Non-owner cannot delete another user's verdict
+
+📦 4. Officers Collection Rules Tests
+  ✅ PASS: Officers: User can read own officer verification document
+  ✅ PASS: Officers: Normal farmer cannot write or spoof officer doc (Console only)
+
+📦 5. Diagnoses & Compressed Thumbnail Rules Tests
+  ✅ PASS: Diagnoses: Normal farmer can read their own diagnosis
+  ✅ PASS: Diagnoses: Normal farmer CANNOT read another farmer's diagnosis
+  ✅ PASS: Diagnoses: Verified extension officer CAN read farmer's diagnosis for triage
+  ✅ PASS: Diagnoses: Thumbnail with photoConsent=true and size <= 64KB is ALLOWED
+  ✅ PASS: Diagnoses: Thumbnail exceeding 64KB size cap is DENIED
+  ✅ PASS: Diagnoses: Thumbnail uploaded without photoConsent is DENIED
+
+📦 6. Expert Ground Truth Labels Rules Tests
+  ✅ PASS: Expert Labels: Verified officer submitting expert label is ALLOWED
+  ✅ PASS: Expert Labels: Non-officer farmer attempting to create expert label is DENIED
+
+=================================================
+🏁 REAL FIRESTORE EMULATOR TEST RESULTS: 23 PASSED, 0 FAILED
+=================================================
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

@@ -1,16 +1,19 @@
 {
   "gate": "G9",
   "name": "Security, Keystore & Zero Committed Secrets",
-  "sha": "0994fba376f34a143495df9c30897cf0c6432612",
-  "sourceHash": "0572f2e1c7f171f1b934908e5d13ca844fd2ab6d80f3a73349ff0da565cd7fda",
+  "sha": "06199f9fa3781cc2d5a1e1d7f0477caf0b334bb7",
+  "sourceHash": "2c07d63eaca7445ecfc941d6e8a76d8528bf555f67472836b0e0e98d51d9a3d4",
   "sourceFileCount": 401,
-  "command": "node scripts/scan_git_secrets.mjs",
-  "timestamp": "2026-12-21T03:52:21.473Z",
+  "command": "node scripts/scan_git_secrets.mjs && \"C:\\Users\\cswas\\AppData\\Local\\Android\\Sdk\\build-tools\\36.1.0\\apksigner.bat\" verify --print-certs ci-artifacts/release/app-release.apk",
+  "timestamp": "2026-12-21T04:01:03.501Z",
   "logFile": "evidence/logs/G9-secrets-scan.txt",
-  "logSha256": "e45d51d285f08e05984fa06e9fb642f226e09930bcd182d7f0e760ac79d4f206",
+  "logSha256": "818023c4d0c11154ed81826da62db514b8c2a54199fc9d67c7b578213333566f",
   "metrics": {
     "secret_scan_exit_code": 0,
-    "apksigner_fresh_apk": "NOT TESTED (needs fresh CI APK for current sourceHash)"
+    "local_apk_cert_dn": "C=US, O=Android, CN=Android Debug",
+    "local_apk_cert_sha256": "8d59e8c06338371b04b6849905025d79ab0f410e6cffb93f070cc8247f2eb430",
+    "local_apk_is_prod_cert": false,
+    "old_key_notice": "Old committed key and password remain in git history; that key is permanently retired and never signed distributed APKs."
   },
-  "result": "PASS"
+  "result": "NOT TESTED"
 }

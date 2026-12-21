@@ -1,13 +1,13 @@
 {
   "gate": "G5",
   "name": "Selective Gating & Safety Invariants",
-  "sha": "0994fba376f34a143495df9c30897cf0c6432612",
-  "sourceHash": "0572f2e1c7f171f1b934908e5d13ca844fd2ab6d80f3a73349ff0da565cd7fda",
+  "sha": "06199f9fa3781cc2d5a1e1d7f0477caf0b334bb7",
+  "sourceHash": "2c07d63eaca7445ecfc941d6e8a76d8528bf555f67472836b0e0e98d51d9a3d4",
   "sourceFileCount": 401,
   "command": "npx vitest run tests/gating_engine.test.ts tests/ood_safety.test.ts tests/chemical_advice_guard.test.ts tests/assistant_honesty.test.ts",
-  "timestamp": "2026-12-21T03:52:21.473Z",
+  "timestamp": "2026-12-21T04:01:03.501Z",
   "logFile": "evidence/logs/G5-safety-gating.txt",
-  "logSha256": "973c62a5377503674639088b91f1d210feb3501a925e286720ca24adb7dde0f8",
+  "logSha256": "509bd071ea1aa36dcd5118a1b873b06cbb639aef726fda6237d09f1a894b95b9",
   "metrics": {
     "includes_chemical_advice_guard_44_phrasings": true,
     "includes_assistant_honesty_40_questions": true,

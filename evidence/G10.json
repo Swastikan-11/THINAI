@@ -1,13 +1,13 @@
 {
   "gate": "G10",
   "name": "Field Pilot Protocol & Extension Dashboard",
-  "sha": "0994fba376f34a143495df9c30897cf0c6432612",
-  "sourceHash": "0572f2e1c7f171f1b934908e5d13ca844fd2ab6d80f3a73349ff0da565cd7fda",
+  "sha": "06199f9fa3781cc2d5a1e1d7f0477caf0b334bb7",
+  "sourceHash": "2c07d63eaca7445ecfc941d6e8a76d8528bf555f67472836b0e0e98d51d9a3d4",
   "sourceFileCount": 401,
   "command": "npx vitest run tests/officer_dashboard.test.ts",
-  "timestamp": "2026-12-21T03:52:21.473Z",
+  "timestamp": "2026-12-21T04:01:03.501Z",
   "logFile": "evidence/logs/G10-officer-dashboard.txt",
-  "logSha256": "08d9d0fadc9ec76f8d92722fa5dc79c2c0f68461e05d82c5ebf4266ae9e38803",
+  "logSha256": "a31f54768d13f79354802c1aacf46c96d1739b8c90dd3a6e6271773e85da3096",
   "metrics": {
     "officer_dashboard_exit_code": 0,
     "pilot_thresholds_status": "NOT SET BY OWNER (PROPOSED-BY-AGENT ONLY)",

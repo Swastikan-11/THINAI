@@ -1,11 +1,11 @@
 {
   "gate": "G4",
   "name": "Field ML Performance & Calibration",
-  "sha": "0994fba376f34a143495df9c30897cf0c6432612",
-  "sourceHash": "0572f2e1c7f171f1b934908e5d13ca844fd2ab6d80f3a73349ff0da565cd7fda",
+  "sha": "06199f9fa3781cc2d5a1e1d7f0477caf0b334bb7",
+  "sourceHash": "2c07d63eaca7445ecfc941d6e8a76d8528bf555f67472836b0e0e98d51d9a3d4",
   "sourceFileCount": 401,
   "command": "results/real_field_evaluation.json (PlantDoc N=125)",
-  "timestamp": "2026-12-21T03:52:21.473Z",
+  "timestamp": "2026-12-21T04:01:03.501Z",
   "metrics": {
     "dataset": "PlantDoc (Singh et al., ACM CoDS-COMAD 2020) - Indian Agrarian Field Conditions",
     "total_field_samples": 125,

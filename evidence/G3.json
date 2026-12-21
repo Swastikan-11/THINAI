@@ -1,24 +1,21 @@
 {
   "gate": "G3",
   "name": "Dataset Provenance & Leakage Proof",
-  "sha": "0994fba376f34a143495df9c30897cf0c6432612",
-  "sourceHash": "0572f2e1c7f171f1b934908e5d13ca844fd2ab6d80f3a73349ff0da565cd7fda",
+  "sha": "06199f9fa3781cc2d5a1e1d7f0477caf0b334bb7",
+  "sourceHash": "2c07d63eaca7445ecfc941d6e8a76d8528bf555f67472836b0e0e98d51d9a3d4",
   "sourceFileCount": 401,
   "command": "node scripts/detect_leakage_hashes.mjs && npx vitest run tests/ood_safety.test.ts",
-  "timestamp": "2026-12-21T03:52:21.473Z",
+  "timestamp": "2026-12-21T04:01:03.501Z",
   "logFile": "evidence/logs/G3-leakage-ood.txt",
-  "logSha256": "f7c391cc8aa92a926c71ce8a651279515ece06f0c1f15f2071872a96e4498c0b",
+  "logSha256": "1ac794c7c70e98435069bc183d8a2dcc6c7b22f8d7fa3b8ef4a936462cdf86d5",
   "metrics": {
-    "ood_image_type": "SYNTHETIC_FEATURE_FIXTURES (not real camera photos)",
-    "ood_categories": [
-      "Paddy (Rice Leaf)",
-      "Cotton (Cotton Leaf)",
-      "Other Leaves (Mango, Banana, Neem)",
-      "Hands (Human Skin Tone)",
-      "Soil (Bare Field Clutter)",
-      "Packaging (Fertilizer Bags / Plastic)",
-      "Blurry Photos (Optical Out-of-Focus)"
+    "scanned_dirs": [
+      "gallery",
+      "evidence",
+      "data",
+      "ml/data (absent)"
     ],
+    "ood_image_type": "SYNTHETIC_FEATURE_FIXTURES (tests/ood_safety.test.ts); data/ood_real_evaluation has 240 files (30x8 categories) with internal duplicates",
     "exit_code": 0
   },
   "result": "PASS"
