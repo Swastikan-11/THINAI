@@ -3164,14 +3164,13 @@ export default function App() {
     showToast("Feedback saved! Future recommendations updated.", "success");
   };
 
-  const newDesign = isNewDesignEnabled();
   const designTheme = getActiveDesignTheme();
 
   return (
     <div
-      data-design-theme={newDesign ? designTheme : undefined}
-      style={newDesign ? { backgroundColor: "var(--ds-surface)", color: "var(--ds-ink)" } : undefined}
-      className={`w-full h-screen ${screen === "whatif" ? "max-w-none" : "max-w-md"} mx-auto flex flex-col relative overflow-hidden bg-white shadow-2xl font-sans`}
+      data-design-theme={designTheme}
+      style={{ backgroundColor: "var(--ds-surface)", color: "var(--ds-ink)" }}
+      className={`w-full h-screen ${screen === "whatif" ? "max-w-none" : "max-w-md"} mx-auto flex flex-col relative overflow-hidden shadow-2xl font-sans`}
     >
       {/* Toast Notification */}
       <AnimatePresence>
@@ -3237,48 +3236,17 @@ export default function App() {
         )}
 
         {screen === "home" && (
-          newDesign ? (
-            <TodayHomeV2
-              language={user.language}
-              onLanguageChange={handleLanguageChange}
-              primaryCrop={user.primaryCrop}
-              district={user.district}
-              isOffline={isOffline}
-              temperatureC={weather?.temperature}
-              rainChancePct={weather?.rainProbability}
-              forecastText={decisionResult?.primaryRecommendation?.title}
-              navigate={navigateTo}
-            />
-          ) : (
-            <HomeScreen
-              navigate={navigateTo}
-              user={user}
-              weather={weather}
-              decisionResult={decisionResult}
-              onOpenFeedback={setFeedbackTarget}
-              isOffline={isOffline}
-              onOpenPendingSync={() => setShowPendingSyncModal(true)}
-              onOpenLangModal={() => setShowLangModal(true)}
-              onToggleLanguage={() => handleLanguageChange(user.language === "Tamil" ? "English" : "Tamil")}
-              onRefreshWeather={() => loadLiveWeather(user.district)}
-              activeField={selectedField}
-              onSelectField={setSelectedField}
-              onDetectGps={detectLiveGpsLocation}
-              onUpdateSoilMoisture={handleUpdateSoilMoisture}
-              areaUnit={areaUnit}
-              onUpdateUser={updateUser}
-              onSelectCrop={(crop: string) => {
-                updateUser({ ...user, primaryCrop: crop });
-                if (selectedField) {
-                  const updatedField = { ...selectedField, currentCrop: crop };
-                  setSelectedField(updatedField);
-                  db.fields.put(updatedField).catch(() => {});
-                }
-                showToast(user.language === "Tamil" ? `பயிர் மாற்றப்பட்டது: ${crop}` : `Crop switched: ${crop}`, "success");
-              }}
-              showToast={showToast}
-            />
-          )
+          <TodayHomeV2
+            language={user.language}
+            onLanguageChange={handleLanguageChange}
+            primaryCrop={user.primaryCrop}
+            district={user.district}
+            isOffline={isOffline}
+            temperatureC={weather?.temperature}
+            rainChancePct={weather?.rainProbability}
+            forecastText={decisionResult?.primaryRecommendation?.title}
+            navigate={navigateTo}
+          />
         )}
 
         {screen === "whatif" && (
@@ -3293,81 +3261,44 @@ export default function App() {
         )}
 
         {screen === "mycrop" && (
-          newDesign ? (
-            <ScreenShellV2
-              title={t("navCrop", user.language)}
-              onBack={() => setScreen("home")}
-              bannerTone={isOffline ? "offline" : "info"}
-              bannerText={
-                isOffline
-                  ? user.language === "Tamil"
-                    ? "இணையம் இல்லை — சேமித்த வானிலை காட்டப்படுகிறது"
-                    : "Offline — showing cached forecast & crop guide"
-                  : `FORECAST • Open-Meteo • Status: ${weather?.status || "CACHED"}`
-              }
-            >
-              <WeatherAdviceCardV2 weather={weather} language={user.language} />
-              <CropGuideScreen
-                cropName={selectedField?.currentCrop || user.primaryCrop}
-                cropVariety={selectedField?.cropVariety || user.cropVariety}
-                cropStage={selectedField?.cropStage || user.cropStage}
-                engineResult={decisionResult}
-              />
-            </ScreenShellV2>
-          ) : (
-            <div className="flex flex-col h-full select-none" style={{ background: BG }}>
-              <div style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 24px 24px" }}>
-                <SBar light />
-                <BkHdr title={t("navCrop", user.language)} navigate={setScreen} light />
-              </div>
-              <div className="flex-1 overflow-y-auto p-4" style={{ scrollbarWidth: "none" }}>
-                <CropGuideScreen
-                  cropName={selectedField?.currentCrop || user.primaryCrop}
-                  cropVariety={selectedField?.cropVariety || user.cropVariety}
-                  cropStage={selectedField?.cropStage || user.cropStage}
-                  engineResult={decisionResult}
-                />
-              </div>
-            </div>
-          )
+          <ScreenShellV2
+            title={t("navCrop", user.language)}
+            onBack={() => setScreen("home")}
+            bannerTone={isOffline ? "offline" : "info"}
+            bannerText={
+              isOffline
+                ? user.language === "Tamil"
+                  ? "இணையம் இல்லை — சேமித்த வானிலை காட்டப்படுகிறது"
+                  : "Offline — showing cached forecast & crop guide"
+                : `FORECAST • Open-Meteo • Status: ${weather?.status || "CACHED"}`
+            }
+          >
+            <WeatherAdviceCardV2 weather={weather} language={user.language} />
+            <CropGuideScreen
+              cropName={selectedField?.currentCrop || user.primaryCrop}
+              cropVariety={selectedField?.cropVariety || user.cropVariety}
+              cropStage={selectedField?.cropStage || user.cropStage}
+              engineResult={decisionResult}
+            />
+          </ScreenShellV2>
         )}
 
         {(screen === "doctor" || screen === "disease") && (
-          newDesign ? (
-            <ScanShellHeaderV2
-              title={t("navDoctor", user.language)}
+          <ScanShellHeaderV2
+            title={t("navDoctor", user.language)}
+            language={user.language}
+            onBack={() => setScreen("home")}
+          >
+            <CropDoctorScreen
+              primaryCrop={selectedField?.currentCrop || user.primaryCrop}
+              engineResult={decisionResult}
+              onOpenLibrary={() => setScreen("library")}
+              onOpenCalculator={() => setScreen("calculator")}
+              onOpenFieldAccuracy={() => setScreen("fieldAccuracy")}
+              showToast={showToast}
               language={user.language}
-              onBack={() => setScreen("home")}
-            >
-              <CropDoctorScreen
-                primaryCrop={selectedField?.currentCrop || user.primaryCrop}
-                engineResult={decisionResult}
-                onOpenLibrary={() => setScreen("library")}
-                onOpenCalculator={() => setScreen("calculator")}
-                onOpenFieldAccuracy={() => setScreen("fieldAccuracy")}
-                showToast={showToast}
-                language={user.language}
-              />
-            </ScanShellHeaderV2>
-          ) : (
-            <div className="flex flex-col h-full select-none" style={{ background: BG }}>
-              <div style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 24px 24px" }}>
-                <SBar light />
-                <BkHdr title={t("navDoctor", user.language)} navigate={setScreen} light />
-              </div>
-              <div className="flex-1 overflow-y-auto p-4" style={{ scrollbarWidth: "none" }}>
-                <CropDoctorScreen
-                  primaryCrop={selectedField?.currentCrop || user.primaryCrop}
-                  engineResult={decisionResult}
-                  onOpenLibrary={() => setScreen("library")}
-                  onOpenCalculator={() => setScreen("calculator")}
-                  onOpenFieldAccuracy={() => setScreen("fieldAccuracy")}
-                  showToast={showToast}
-                  language={user.language}
-                />
-              </div>
-            </div>
-          )
+            />
+          </ScanShellHeaderV2>
         )}
 
         {screen === "fieldAccuracy" && (
@@ -3387,79 +3318,50 @@ export default function App() {
         )}
 
         {screen === "officerDashboard" && (
-          newDesign ? (
-            <ScreenShellV2
-              title={user.language === "Tamil" ? "வேளாண் அலுவலர் பலகை" : "Officer Dashboard"}
+          <ScreenShellV2
+            title={user.language === "Tamil" ? "வேளாண் அலுவலர் பலகை" : "Officer Dashboard"}
+            onBack={() => setScreen("services")}
+            bannerTone="warning"
+            bannerText={
+              user.language === "Tamil"
+                ? "அலுவலர் மதிப்பாய்வு • சரிபார்க்கப்படாத கள சமர்ப்பிப்புகள்"
+                : "Officer Review • Unverified field submissions pending agronomy sign-off"
+            }
+          >
+            <OfficerDashboardScreen
               onBack={() => setScreen("services")}
-              bannerTone="warning"
-              bannerText={
-                user.language === "Tamil"
-                  ? "அலுவலர் மதிப்பாய்வு • சரிபார்க்கப்படாத கள சமர்ப்பிப்புகள்"
-                  : "Officer Review • Unverified field submissions pending agronomy sign-off"
-              }
-            >
-              <OfficerDashboardScreen
-                onBack={() => setScreen("services")}
-                language={user.language}
-                showToast={showToast}
-              />
-            </ScreenShellV2>
-          ) : (
-            <div className="flex flex-col h-full select-none" style={{ background: BG }}>
-              <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: "none" }}>
-                <OfficerDashboardScreen
-                  onBack={() => setScreen("services")}
-                  language={user.language}
-                  showToast={showToast}
-                />
-              </div>
-            </div>
-          )
+              language={user.language}
+              showToast={showToast}
+            />
+          </ScreenShellV2>
         )}
 
         {screen === "records" && (
-          newDesign ? (
-            <ScreenShellV2
-              title={user.language === "Tamil" ? "பண்ணை பதிவுகள்" : "Farm Records"}
+          <ScreenShellV2
+            title={user.language === "Tamil" ? "பண்ணை பதிவுகள்" : "Farm Records"}
+            onBack={() => setScreen(prevScreen === "services" ? "services" : "home")}
+            bannerTone={isOffline ? "offline" : "success"}
+            bannerText={
+              isOffline
+                ? user.language === "Tamil"
+                  ? "இணையம் இல்லை — பதிவுகள் இந்தத் தொலைபேசியில் சேமிக்கப்படுகின்றன"
+                  : "Offline — records are saved locally on this phone"
+                : user.language === "Tamil"
+                ? "இந்தத் தொலைபேசியில் சேமிக்கப்பட்டது • இணையம் வரும்போது ஒத்திசைக்கப்படும்"
+                : "Offline-first — saved on this phone and queued for sync"
+            }
+          >
+            <FarmRecordsScreen
+              userId={firebaseUser?.uid || "local-user"}
+              farmerName={user.name}
+              language={user.language}
+              primaryCrop={user.primaryCrop}
+              cropVariety={user.cropVariety}
+              farmSize={user.farmSize}
+              soilType={user.soilType}
               onBack={() => setScreen(prevScreen === "services" ? "services" : "home")}
-              bannerTone={isOffline ? "offline" : "success"}
-              bannerText={
-                isOffline
-                  ? user.language === "Tamil"
-                    ? "இணையம் இல்லை — பதிவுகள் இந்தத் தொலைபேசியில் சேமிக்கப்படுகின்றன"
-                    : "Offline — records are saved locally on this phone"
-                  : user.language === "Tamil"
-                  ? "இந்தத் தொலைபேசியில் சேமிக்கப்பட்டது • இணையம் வரும்போது ஒத்திசைக்கப்படும்"
-                  : "Offline-first — saved on this phone and queued for sync"
-              }
-            >
-              <FarmRecordsScreen
-                userId={firebaseUser?.uid || "local-user"}
-                farmerName={user.name}
-                language={user.language}
-                primaryCrop={user.primaryCrop}
-                cropVariety={user.cropVariety}
-                farmSize={user.farmSize}
-                soilType={user.soilType}
-                onBack={() => setScreen(prevScreen === "services" ? "services" : "home")}
-              />
-            </ScreenShellV2>
-          ) : (
-            <div className="flex flex-col h-full select-none" style={{ background: BG }}>
-              <div className="flex-1 overflow-hidden">
-                <FarmRecordsScreen
-                  userId={firebaseUser?.uid || "local-user"}
-                  farmerName={user.name}
-                  language={user.language}
-                  primaryCrop={user.primaryCrop}
-                  cropVariety={user.cropVariety}
-                  farmSize={user.farmSize}
-                  soilType={user.soilType}
-                  onBack={() => setScreen(prevScreen === "services" ? "services" : "home")}
-                />
-              </div>
-            </div>
-          )
+            />
+          </ScreenShellV2>
         )}
 
         {screen === "library" && (
@@ -3534,30 +3436,16 @@ export default function App() {
         )}
 
         {screen === "ai" && (
-          newDesign ? (
-            <ScreenShellV2
-              title={user.language === "Tamil" ? "தினை உதவியாளர்" : "THINAI Assistant"}
-              onBack={() => setScreen("home")}
-              bannerTone="danger"
-              bannerText={
-                user.language === "Tamil"
-                  ? "பாதுகாப்பு கட்டுப்பாடு • மருந்து/அளவு பரிந்துரைகள் நிறுத்தப்பட்டுள்ளன. வேளாண் அலுவலரை அணுகவும்."
-                  : "Safety Guard • Chemical product names & doses are withheld. Ask your extension officer for unverified questions."
-              }
-            >
-              <AIScreen
-                navigate={setScreen}
-                user={user}
-                weather={weather}
-                decisionResult={decisionResult}
-                isOffline={isOffline}
-                onOpenTwinWithScenario={(scen) => {
-                  setActiveTwinScenario(scen);
-                  setScreen("whatif");
-                }}
-              />
-            </ScreenShellV2>
-          ) : (
+          <ScreenShellV2
+            title={user.language === "Tamil" ? "தினை உதவியாளர்" : "THINAI Assistant"}
+            onBack={() => setScreen("home")}
+            bannerTone="danger"
+            bannerText={
+              user.language === "Tamil"
+                ? "பாதுகாப்பு கட்டுப்பாடு • மருந்து/அளவு பரிந்துரைகள் நிறுத்தப்பட்டுள்ளன. வேளாண் அலுவலரை அணுகவும்."
+                : "Safety Guard • Chemical product names & doses are withheld. Ask your extension officer for unverified questions."
+            }
+          >
             <AIScreen
               navigate={setScreen}
               user={user}
@@ -3569,63 +3457,42 @@ export default function App() {
                 setScreen("whatif");
               }}
             />
-          )
+          </ScreenShellV2>
         )}
 
         {screen === "market" && (
-          newDesign ? (
-            <ScreenShellV2
-              title={t("navMarket", user.language)}
-              onBack={() => setScreen(prevScreen === "services" ? "services" : "home")}
-              bannerTone={isOffline ? "offline" : "warning"}
-              bannerText={
-                isOffline
-                  ? user.language === "Tamil"
-                    ? "இணையம் இல்லை — சேமித்த சந்தை விலை (மாதிரி/பழைய தேதி இருக்கலாம்)"
-                    : "Offline — cached TN mandi snapshot (prices change daily)"
-                  : user.language === "Tamil"
-                  ? "ஆதாரம்: Static TN Mandi JSON • விற்கும் முன் உள்ளூர் சந்தையில் சரிபார்க்கவும்"
-                  : "SOURCE: Static TN Mandi JSON • Verify at your local mandi before selling"
-              }
-            >
-              <MarketScreen
-                navigate={(s) => setScreen(s === "home" && prevScreen === "services" ? "services" : s)}
-                user={user}
-              />
-            </ScreenShellV2>
-          ) : (
+          <ScreenShellV2
+            title={t("navMarket", user.language)}
+            onBack={() => setScreen(prevScreen === "services" ? "services" : "home")}
+            bannerTone={isOffline ? "offline" : "warning"}
+            bannerText={
+              isOffline
+                ? user.language === "Tamil"
+                  ? "இணையம் இல்லை — சேமித்த சந்தை விலை (மாதிரி/பழைய தேதி இருக்கலாம்)"
+                  : "Offline — cached TN mandi snapshot (prices change daily)"
+                : user.language === "Tamil"
+                ? "ஆதாரம்: Static TN Mandi JSON • விற்கும் முன் உள்ளூர் சந்தையில் சரிபார்க்கவும்"
+                : "SOURCE: Static TN Mandi JSON • Verify at your local mandi before selling"
+            }
+          >
             <MarketScreen
               navigate={(s) => setScreen(s === "home" && prevScreen === "services" ? "services" : s)}
               user={user}
             />
-          )
+          </ScreenShellV2>
         )}
 
         {screen === "profile" && (
-          newDesign ? (
-            <ScreenShellV2
-              title={user.language === "Tamil" ? "சுயவிவரம் & அமைப்புகள்" : "Profile & Settings"}
-              onBack={() => setScreen("home")}
-              bannerTone="info"
-              bannerText={
-                user.language === "Tamil"
-                  ? "உங்கள் ஒப்புதல் இன்றி பண்ணை இடம் பகிரப்படாது. பகிர்வு தொலைபேசி சுயவிவரங்கள் தனியாக சேமிக்கப்படும்."
-                  : "Privacy • Location is not shared without explicit consent. Shared-phone profiles keep farm data separate."
-              }
-            >
-              <ProfileScreen
-                navigate={setScreen}
-                user={user}
-                onLogout={handleLogout}
-                onDeleteAccount={handleDeleteAccount}
-                onOpenLangModal={() => setShowLangModal(true)}
-                onUpdateUser={updateUser}
-                showToast={showToast}
-                areaUnit={areaUnit}
-                onChangeAreaUnit={handleChangeAreaUnit}
-              />
-            </ScreenShellV2>
-          ) : (
+          <ScreenShellV2
+            title={user.language === "Tamil" ? "சுயவிவரம் & அமைப்புகள்" : "Profile & Settings"}
+            onBack={() => setScreen("home")}
+            bannerTone="info"
+            bannerText={
+              user.language === "Tamil"
+                ? "உங்கள் ஒப்புதல் இன்றி பண்ணை இடம் பகிரப்படாது. பகிர்வு தொலைபேசி சுயவிவரங்கள் தனியாக சேமிக்கப்படும்."
+                : "Privacy • Location is not shared without explicit consent. Shared-phone profiles keep farm data separate."
+            }
+          >
             <ProfileScreen
               navigate={setScreen}
               user={user}
@@ -3637,7 +3504,7 @@ export default function App() {
               areaUnit={areaUnit}
               onChangeAreaUnit={handleChangeAreaUnit}
             />
-          )
+          </ScreenShellV2>
         )}
 
         {screen === "editprofile" && (
