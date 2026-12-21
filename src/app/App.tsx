@@ -3160,7 +3160,7 @@ export default function App() {
   };
 
   return (
-    <div className="w-full h-screen max-w-md mx-auto flex flex-col relative overflow-hidden bg-white shadow-2xl font-sans">
+    <div className={`w-full h-screen ${screen === "whatif" ? "max-w-none" : "max-w-md"} mx-auto flex flex-col relative overflow-hidden bg-white shadow-2xl font-sans`}>
       {/* Toast Notification */}
       <AnimatePresence>
         {toast && (

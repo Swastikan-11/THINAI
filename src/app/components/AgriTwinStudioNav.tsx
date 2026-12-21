@@ -104,10 +104,10 @@ export function AgriTwinStudioNav({
                 onClick={() => handleSelect(item.id)}
                 title={collapsed ? (isTa ? item.labelTa : item.label) : undefined}
                 aria-current={active ? "page" : undefined}
-                className={`w-full min-h-[48px] px-3 rounded-2xl flex items-center gap-3 text-sm font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[48px] px-3 rounded-2xl flex items-center gap-3 text-sm font-bold transition-colors cursor-pointer ${
                   active
                     ? "bg-[#D8F3DC] text-[#14291E] shadow-xs"
-                    : "text-emerald-50/90 hover:bg-white/10"
+                    : "bg-transparent text-emerald-50/90 hover:bg-white/10"
                 } ${collapsed ? "justify-center px-0" : ""}`}
               >
                 <IconC size={19} className="shrink-0" />
