@@ -3583,17 +3583,42 @@ export default function App() {
         )}
 
         {screen === "profile" && (
-          <ProfileScreen
-            navigate={setScreen}
-            user={user}
-            onLogout={handleLogout}
-            onDeleteAccount={handleDeleteAccount}
-            onOpenLangModal={() => setShowLangModal(true)}
-            onUpdateUser={updateUser}
-            showToast={showToast}
-            areaUnit={areaUnit}
-            onChangeAreaUnit={handleChangeAreaUnit}
-          />
+          newDesign ? (
+            <ScreenShellV2
+              title={user.language === "Tamil" ? "சுயவிவரம் & அமைப்புகள்" : "Profile & Settings"}
+              onBack={() => setScreen("home")}
+              bannerTone="info"
+              bannerText={
+                user.language === "Tamil"
+                  ? "உங்கள் ஒப்புதல் இன்றி பண்ணை இடம் பகிரப்படாது. பகிர்வு தொலைபேசி சுயவிவரங்கள் தனியாக சேமிக்கப்படும்."
+                  : "Privacy • Location is not shared without explicit consent. Shared-phone profiles keep farm data separate."
+              }
+            >
+              <ProfileScreen
+                navigate={setScreen}
+                user={user}
+                onLogout={handleLogout}
+                onDeleteAccount={handleDeleteAccount}
+                onOpenLangModal={() => setShowLangModal(true)}
+                onUpdateUser={updateUser}
+                showToast={showToast}
+                areaUnit={areaUnit}
+                onChangeAreaUnit={handleChangeAreaUnit}
+              />
+            </ScreenShellV2>
+          ) : (
+            <ProfileScreen
+              navigate={setScreen}
+              user={user}
+              onLogout={handleLogout}
+              onDeleteAccount={handleDeleteAccount}
+              onOpenLangModal={() => setShowLangModal(true)}
+              onUpdateUser={updateUser}
+              showToast={showToast}
+              areaUnit={areaUnit}
+              onChangeAreaUnit={handleChangeAreaUnit}
+            />
+          )
         )}
 
         {screen === "editprofile" && (
