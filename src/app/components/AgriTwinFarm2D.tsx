@@ -14,6 +14,8 @@ import {
   IrrigationSource,
   SoilTypeV2,
   createSamplePaddyFarmV2,
+  computePolygonAreaSqM,
+  computePolygonBounds,
   deleteFarmDataForProfile,
   fetchOptionalElevationM,
   isPaddyCrop,
@@ -72,6 +74,52 @@ export function AgriTwinFarm2D({
   const [editIrrigMethod, setEditIrrigMethod] = useState<IrrigationMethod>("flood");
   const [editWaterBudget, setEditWaterBudget] = useState("60");
   const [editGpsConsent, setEditGpsConsent] = useState(false);
+  const [drawMode, setDrawMode] = useState<"rect" | "polygon">("rect");
+  const [dragStart, setDragStart] = useState<[number, number] | null>(null);
+  const [rectPreview, setRectPreview] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+  const [polyPoints, setPolyPoints] = useState<Array<[number, number]>>([]);
+
+  const CANVAS_SIZE_M = 200;
+  const toMetres = (e: React.PointerEvent<SVGSVGElement>): [number, number] => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = Math.max(0, Math.min(CANVAS_SIZE_M, Math.round((((e.clientX - r.left) / Math.max(1, r.width)) * CANVAS_SIZE_M) / 5) * 5));
+    const y = Math.max(0, Math.min(CANVAS_SIZE_M, Math.round((((e.clientY - r.top) / Math.max(1, r.height)) * CANVAS_SIZE_M) / 5) * 5));
+    return [x, y];
+  };
+
+  const handleCanvasPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    const [x, y] = toMetres(e);
+    if (drawMode === "rect") {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setDragStart([x, y]);
+      setRectPreview({ x0: x, y0: y, x1: x, y1: y });
+      setPolyPoints([]);
+    } else {
+      const next = [...polyPoints, [x, y] as [number, number]];
+      setPolyPoints(next);
+      setRectPreview(null);
+      if (next.length >= 3) {
+        const b = computePolygonBounds(next);
+        setEditWidth(String(Math.round(b.widthM)));
+        setEditLength(String(Math.round(b.lengthM)));
+      }
+    }
+  };
+
+  const handleCanvasPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (drawMode !== "rect" || !dragStart) return;
+    const [x, y] = toMetres(e);
+    setRectPreview({ x0: dragStart[0], y0: dragStart[1], x1: x, y1: y });
+  };
+
+  const handleCanvasPointerUp = () => {
+    if (drawMode !== "rect" || !dragStart || !rectPreview) return;
+    const w = Math.max(10, Math.abs(rectPreview.x1 - rectPreview.x0));
+    const l = Math.max(10, Math.abs(rectPreview.y1 - rectPreview.y0));
+    setEditWidth(String(Math.round(w)));
+    setEditLength(String(Math.round(l)));
+    setDragStart(null);
+  };
 
   const hydrateEditor = (f: AgriTwinFarmV2) => {
     setEditName(f.name);
@@ -158,11 +206,13 @@ export function AgriTwinFarm2D({
 
   const handleSaveEditor = async (e: React.FormEvent) => {
     e.preventDefault();
-    const w = Math.max(10, Number(editWidth) || 100);
-    const l = Math.max(10, Number(editLength) || 80);
+    const customPoly = drawMode === "polygon" && polyPoints.length >= 3 ? polyPoints : undefined;
+    const polyBounds = customPoly ? computePolygonBounds(customPoly) : null;
+    const w = polyBounds ? Math.max(10, polyBounds.widthM) : Math.max(10, Number(editWidth) || 100);
+    const l = polyBounds ? Math.max(10, polyBounds.lengthM) : Math.max(10, Number(editLength) || 80);
     const r = Math.max(1, Math.min(6, Number(editRows) || 3));
     const c = Math.max(1, Math.min(6, Number(editCols) || 3));
-    const areaSqM = rectAreaSqM(w, l);
+    const areaSqM = customPoly ? computePolygonAreaSqM(customPoly) : rectAreaSqM(w, l);
     const now = new Date().toISOString();
 
     let latitude: number | undefined;
@@ -216,6 +266,7 @@ export function AgriTwinFarm2D({
       areaSqM,
       areaHa: sqMToHa(areaSqM),
       areaAcres: sqMToAcres(areaSqM),
+      customPolygon: customPoly,
       rows: r,
       cols: c,
       slopePct: Math.max(0, Math.min(30, Number(editSlope) || 0)),
@@ -516,6 +567,97 @@ export function AgriTwinFarm2D({
         /* ONE-HANDED 2D FARM EDITOR (NO IMAGE UPLOAD) */
         <form onSubmit={handleSaveEditor} className="space-y-3 text-sm">
           <p className="text-sm text-gray-600">{t("twinNoImageUpload", language)}</p>
+
+          {/* Interactive 2D Draw Canvas (Drag Rectangle or Custom Polygon) */}
+          <div className="rounded-2xl border border-emerald-900/20 bg-slate-50 p-2.5 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => { setDrawMode("rect"); setPolyPoints([]); }}
+                  className={`min-h-[44px] px-3 py-1.5 rounded-xl text-sm font-bold border cursor-pointer ${
+                    drawMode === "rect" ? "bg-emerald-700 text-white border-emerald-800" : "bg-white text-gray-800 border-gray-300"
+                  }`}
+                >
+                  {isTa ? "செவ்வகம் இழுக்கவும்" : "Drag Rectangle"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setDrawMode("polygon"); setRectPreview(null); }}
+                  className={`min-h-[44px] px-3 py-1.5 rounded-xl text-sm font-bold border cursor-pointer ${
+                    drawMode === "polygon" ? "bg-emerald-700 text-white border-emerald-800" : "bg-white text-gray-800 border-gray-300"
+                  }`}
+                >
+                  {isTa ? "பலகோணம் வரை" : "Draw Polygon"}
+                </button>
+              </div>
+              <div className="flex gap-1.5">
+                {drawMode === "polygon" && polyPoints.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setPolyPoints((p) => p.slice(0, -1))}
+                    className="min-h-[44px] px-2.5 py-1 rounded-xl bg-white border border-gray-300 text-sm font-bold text-gray-800 cursor-pointer"
+                  >
+                    Undo
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => { setRectPreview(null); setPolyPoints([]); }}
+                  className="min-h-[44px] px-2.5 py-1 rounded-xl bg-white border border-gray-300 text-sm font-bold text-gray-800 cursor-pointer"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            <svg
+              data-testid="farm-2d-draw-canvas"
+              viewBox={`0 0 ${CANVAS_SIZE_M} ${CANVAS_SIZE_M}`}
+              className="w-full h-48 rounded-xl bg-emerald-50/70 border-2 border-dashed border-emerald-700/40 select-none"
+              style={{ touchAction: "none" }}
+              onPointerDown={handleCanvasPointerDown}
+              onPointerMove={handleCanvasPointerMove}
+              onPointerUp={handleCanvasPointerUp}
+            >
+              {/* Subtle 25m grid lines */}
+              {[25, 50, 75, 100, 125, 150, 175].map((g) => (
+                <g key={g} stroke="#cbd5e1" strokeWidth="0.6">
+                  <line x1={g} y1={0} x2={g} y2={CANVAS_SIZE_M} />
+                  <line x1={0} y1={g} x2={CANVAS_SIZE_M} y2={g} />
+                </g>
+              ))}
+              {rectPreview && (
+                <rect
+                  x={Math.min(rectPreview.x0, rectPreview.x1)}
+                  y={Math.min(rectPreview.y0, rectPreview.y1)}
+                  width={Math.max(4, Math.abs(rectPreview.x1 - rectPreview.x0))}
+                  height={Math.max(4, Math.abs(rectPreview.y1 - rectPreview.y0))}
+                  fill="rgba(21,128,61,0.22)"
+                  stroke="#15803d"
+                  strokeWidth="2"
+                />
+              )}
+              {polyPoints.length >= 2 && (
+                <polygon
+                  points={polyPoints.map(([px, py]) => `${px},${py}`).join(" ")}
+                  fill="rgba(21,128,61,0.22)"
+                  stroke="#15803d"
+                  strokeWidth="2"
+                />
+              )}
+              {polyPoints.map(([px, py], i) => (
+                <circle key={i} cx={px} cy={py} r="4.5" fill="#14532d" stroke="#ffffff" strokeWidth="1.5" />
+              ))}
+            </svg>
+            <p className="text-sm text-gray-700 font-semibold">
+              {drawMode === "polygon"
+                ? polyPoints.length >= 3
+                  ? `Polygon: ${polyPoints.length} corners • ${formatAreaFromAcres(sqMToAcres(computePolygonAreaSqM(polyPoints)), undefined, isTa)}`
+                  : `Tap ${3 - polyPoints.length} more corner(s) on the 200m × 200m grid`
+                : `Size: ${editWidth}m × ${editLength}m • ${formatAreaFromAcres(sqMToAcres(rectAreaSqM(Number(editWidth) || 0, Number(editLength) || 0)), undefined, isTa)}`}
+            </p>
+          </div>
 
           <div>
             <label className="block font-bold text-gray-800 mb-1">{t("twinFarmName", language)}</label>

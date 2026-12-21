@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { X, Compass, Layers, Droplets, Sprout, CloudRain, Mountain } from "lucide-react";
+import { X, Compass, Layers, Droplets, Sprout, CloudRain, Mountain, Sun } from "lucide-react";
 import type { AgriTwinFarmV2, AgriTwinZoneV2, DataProvenanceLabel } from "../../services/agriTwinGeometry";
 import { isPaddyCrop } from "../../services/agriTwinGeometry";
 import type { AppLanguage } from "../../services/i18n";
@@ -196,6 +196,205 @@ interface AgriTwin3DViewProps {
   onExit: () => void;
 }
 
+function AnimatedRain3D({ active, span }: { active: boolean; span: number }) {
+  const groupRef = useRef<any>(null);
+  const drops = useMemo(() => {
+    const arr: Array<[number, number, number]> = [];
+    for (let i = 0; i < 90; i++) {
+      const rx = ((i * 73) % 100) / 100 - 0.5;
+      const rz = ((i * 41) % 100) / 100 - 0.5;
+      const ry = ((i * 29) % 100) / 100;
+      arr.push([rx * span * 1.1, ry * 6 + 0.5, rz * span * 1.1]);
+    }
+    return arr;
+  }, [span]);
+
+  useFrame((_, delta) => {
+    if (!active || !groupRef.current) return;
+    groupRef.current.children.forEach((child: any) => {
+      child.position.y -= delta * 7.5;
+      if (child.position.y < 0.1) child.position.y = 6.5;
+    });
+  });
+
+  if (!active) return null;
+  return (
+    <group ref={groupRef}>
+      {drops.map((pos, idx) => (
+        <mesh key={idx} position={pos}>
+          <boxGeometry args={[0.035, 0.42, 0.035]} />
+          <meshStandardMaterial color="#7dd3fc" transparent opacity={0.65} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function CropModels3D({
+  crop,
+  stage,
+  zw,
+  zl,
+}: {
+  crop: string;
+  stage: string;
+  zw: number;
+  zl: number;
+}) {
+  const lower = crop.toLowerCase();
+  const stageScale =
+    stage === "Nursery / Sowing"
+      ? 0.45
+      : stage === "Transplanting"
+      ? 0.65
+      : stage === "Tillering"
+      ? 0.9
+      : 1.15;
+  const mature = stage === "Flowering" || stage === "Grain Filling" || stage === "Harvest";
+
+  if (lower.includes("paddy") || lower.includes("rice")) {
+    return (
+      <group>
+        {[-0.3, -0.1, 0.1, 0.3].map((f, i) => (
+          <mesh key={i} position={[0, 0.16 + 0.08 * stageScale, f * zl * 0.8]}>
+            <boxGeometry args={[zw * 0.82, 0.18 * stageScale, 0.06]} />
+            <meshStandardMaterial color={stage === "Harvest" ? "#ca8a04" : "#15803d"} />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+  if (lower.includes("tomato")) {
+    return (
+      <group>
+        {[-0.25, 0.25].map((zf, ri) =>
+          [-0.28, 0, 0.28].map((xf, ci) => (
+            <group key={`${ri}-${ci}`} position={[xf * zw * 0.8, 0.12, zf * zl * 0.7]}>
+              <mesh position={[0, 0.22 * stageScale, 0]}>
+                <boxGeometry args={[0.04, 0.44 * stageScale, 0.04]} />
+                <meshStandardMaterial color="#78350f" />
+              </mesh>
+              <mesh position={[0, 0.24 * stageScale, 0]}>
+                <sphereGeometry args={[0.16 * stageScale, 8, 8]} />
+                <meshStandardMaterial color="#166534" />
+              </mesh>
+              {mature && (
+                <mesh position={[0.08, 0.26 * stageScale, 0.1]}>
+                  <sphereGeometry args={[0.055, 6, 6]} />
+                  <meshStandardMaterial color="#dc2626" />
+                </mesh>
+              )}
+            </group>
+          ))
+        )}
+      </group>
+    );
+  }
+  if (lower.includes("maize") || lower.includes("corn")) {
+    return (
+      <group>
+        {[-0.26, 0.26].map((zf, ri) =>
+          [-0.3, 0, 0.3].map((xf, ci) => (
+            <group key={`${ri}-${ci}`} position={[xf * zw * 0.8, 0.12, zf * zl * 0.75]}>
+              <mesh position={[0, 0.32 * stageScale, 0]}>
+                <cylinderGeometry args={[0.035, 0.045, 0.64 * stageScale, 6]} />
+                <meshStandardMaterial color="#16a34a" />
+              </mesh>
+              {mature && (
+                <mesh position={[0.06, 0.36 * stageScale, 0]} rotation={[0, 0, -0.4]}>
+                  <cylinderGeometry args={[0.03, 0.03, 0.18, 6]} />
+                  <meshStandardMaterial color="#facc15" />
+                </mesh>
+              )}
+            </group>
+          ))
+        )}
+      </group>
+    );
+  }
+  if (lower.includes("cotton")) {
+    return (
+      <group>
+        {[-0.25, 0.25].map((zf, ri) =>
+          [-0.26, 0.26].map((xf, ci) => (
+            <group key={`${ri}-${ci}`} position={[xf * zw * 0.75, 0.12, zf * zl * 0.7]}>
+              <mesh position={[0, 0.2 * stageScale, 0]}>
+                <sphereGeometry args={[0.2 * stageScale, 8, 8]} />
+                <meshStandardMaterial color="#14532d" />
+              </mesh>
+              {mature && (
+                <mesh position={[0.08, 0.28 * stageScale, 0.09]}>
+                  <sphereGeometry args={[0.065, 6, 6]} />
+                  <meshStandardMaterial color="#f8fafc" />
+                </mesh>
+              )}
+            </group>
+          ))
+        )}
+      </group>
+    );
+  }
+  if (lower.includes("sugarcane")) {
+    return (
+      <group>
+        {[-0.26, 0, 0.26].map((zf, ri) => (
+          <mesh key={ri} position={[0, 0.38 * stageScale, zf * zl * 0.75]}>
+            <boxGeometry args={[zw * 0.78, 0.68 * stageScale, 0.09]} />
+            <meshStandardMaterial color="#4d7c0f" />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+  // Groundnut / default low bushy crop rows
+  return (
+    <group>
+      {[-0.28, 0, 0.28].map((frac, idx) => (
+        <mesh key={idx} position={[0, 0.18 * stageScale, frac * zl * 0.78]}>
+          <boxGeometry args={[zw * 0.78, 0.2 * stageScale, 0.22]} />
+          <meshStandardMaterial color="#22c55e" />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function SoilCutaway3D({
+  worldW,
+  worldL,
+  waterFrac,
+}: {
+  worldW: number;
+  worldL: number;
+  waterFrac: number;
+}) {
+  const bandH = Math.max(0.08, Math.min(0.42, waterFrac * 0.42));
+  return (
+    <group position={[0, -0.35, 0]}>
+      {/* Topsoil */}
+      <mesh position={[0, -0.1, 0]}>
+        <boxGeometry args={[worldW + 0.8, 0.28, worldL + 0.8]} />
+        <meshStandardMaterial color="#6b4423" />
+      </mesh>
+      {/* Subsurface Water Table Band */}
+      <mesh position={[0, -0.36, 0]}>
+        <boxGeometry args={[worldW + 0.84, bandH, worldL + 0.84]} />
+        <meshStandardMaterial color="#0284c7" transparent opacity={0.62} />
+      </mesh>
+      {/* Subsoil / Clay horizon */}
+      <mesh position={[0, -0.68, 0]}>
+        <boxGeometry args={[worldW + 0.8, 0.42, worldL + 0.8]} />
+        <meshStandardMaterial color="#8b5a2b" />
+      </mesh>
+      {/* Bedrock */}
+      <mesh position={[0, -1.04, 0]}>
+        <boxGeometry args={[worldW + 0.8, 0.3, worldL + 0.8]} />
+        <meshStandardMaterial color="#475569" />
+      </mesh>
+    </group>
+  );
+}
+
 export function AgriTwin3DView({
   farm,
   language,
@@ -206,6 +405,8 @@ export function AgriTwin3DView({
   const isTa = language === "Tamil";
   const [layer, setLayer] = useState<Layer3DId>("soil");
   const [preset, setPreset] = useState<"iso" | "top" | "side">("iso");
+  const [showCutaway, setShowCutaway] = useState(true);
+  const [weatherMode, setWeatherMode] = useState<"normal" | "drought" | "excess_rain">("normal");
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(farm.zones[0]?.zoneId || null);
   const [webglFailed, setWebglFailed] = useState(false);
   const controlsRef = useRef<any>(null);
@@ -215,8 +416,18 @@ export function AgriTwin3DView({
   const worldW = farm.widthM * scale;
   const worldL = farm.lengthM * scale;
   const span = Math.max(worldW, worldL);
-  const meta = getLayerMeta3D(farm, layer, forecastRainMm, forecastTempC);
+  const effectiveRainMm =
+    weatherMode === "drought" ? 0 : weatherMode === "excess_rain" ? 28 : forecastRainMm;
+  const meta = getLayerMeta3D(farm, layer, effectiveRainMm, weatherMode === "drought" ? forecastTempC + 3 : forecastTempC);
   const selectedZone = farm.zones.find((z) => z.zoneId === selectedZoneId) || null;
+  const avgWaterFrac = useMemo(() => {
+    if (!farm.zones.length) return 0.5;
+    const sum = farm.zones.reduce((s, z) => s + (isPaddyCrop(z.crop) ? Math.max(0.1, ((z.waterDepthMm ?? 20) + 150) / 250) : z.moistureFrac / 0.4), 0);
+    return Math.min(1, Math.max(0.1, sum / farm.zones.length));
+  }, [farm.zones]);
+  const skyColor =
+    weatherMode === "drought" ? "#3b2410" : weatherMode === "excess_rain" ? "#0f172a" : "#111827";
+  const rainActive = weatherMode === "excess_rain" || (weatherMode === "normal" && effectiveRainMm >= 2);
 
   if (!support.ok || webglFailed) {
     return (
@@ -277,6 +488,15 @@ export function AgriTwin3DView({
           </button>
           <button
             type="button"
+            onClick={() => setShowCutaway((v) => !v)}
+            className={`min-h-[44px] px-3 py-1.5 rounded-xl text-sm font-bold cursor-pointer ${
+              showCutaway ? "bg-amber-600 text-white" : "bg-white/10 text-white"
+            }`}
+          >
+            {isTa ? "மண் அடுக்கு" : "Cutaway"}
+          </button>
+          <button
+            type="button"
             onClick={onExit}
             aria-label="Exit 3D"
             className="min-h-[44px] px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold flex items-center gap-1 cursor-pointer"
@@ -311,6 +531,30 @@ export function AgriTwin3DView({
             </button>
           );
         })}
+
+        {/* Scenario Weather / Rain Toggle */}
+        <div className="flex items-center gap-1 ml-auto">
+          {([
+            { id: "normal", label: "Normal", icon: CloudRain },
+            { id: "drought", label: "No Rain", icon: Sun },
+            { id: "excess_rain", label: "Heavy Rain", icon: CloudRain },
+          ] as const).map((wm) => {
+            const IconW = wm.icon;
+            return (
+              <button
+                key={wm.id}
+                type="button"
+                onClick={() => setWeatherMode(wm.id)}
+                className={`min-h-[44px] px-2.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1 cursor-pointer ${
+                  weatherMode === wm.id ? "bg-sky-600 text-white" : "bg-white/10 text-slate-200"
+                }`}
+              >
+                <IconW size={14} />
+                <span>{wm.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* 3D Canvas Area — touch-action strictly inside 3D overlay */}
@@ -325,16 +569,27 @@ export function AgriTwin3DView({
               });
             }}
           >
-            <ambientLight intensity={0.75} />
-            <directionalLight position={[12, 18, 10]} intensity={1.0} />
+            <color attach="background" args={[skyColor]} />
+            <ambientLight intensity={weatherMode === "excess_rain" ? 0.55 : 0.8} />
+            <directionalLight
+              position={[12, 18, 10]}
+              intensity={weatherMode === "drought" ? 1.35 : weatherMode === "excess_rain" ? 0.65 : 1.0}
+              color={weatherMode === "drought" ? "#fde68a" : "#ffffff"}
+            />
+            <AnimatedRain3D active={rainActive} span={span} />
             <CameraPresetController preset={preset} controlsRef={controlsRef} span={span} />
             <OrbitControls ref={controlsRef} enableDamping dampingFactor={0.08} maxPolarAngle={Math.PI / 2.05} />
 
             {/* Base Terrain */}
             <mesh position={[0, -0.18, 0]} receiveShadow>
               <boxGeometry args={[worldW + 0.8, 0.3, worldL + 0.8]} />
-              <meshStandardMaterial color="#5c4033" />
+              <meshStandardMaterial color={weatherMode === "drought" ? "#8c6d46" : "#5c4033"} />
             </mesh>
+
+            {/* Soil Cross-Section Cutaway */}
+            {showCutaway && (
+              <SoilCutaway3D worldW={worldW} worldL={worldL} waterFrac={avgWaterFrac} />
+            )}
 
             {/* Canal Channel along North Edge if present */}
             {farm.canal && (
@@ -352,9 +607,9 @@ export function AgriTwin3DView({
               const cx = ((x0 + x1) / 2 - farm.widthM / 2) * scale;
               const cz = ((y0 + y1) / 2 - farm.lengthM / 2) * scale;
               const slopeY = -((z.row / Math.max(1, farm.rows)) * (farm.slopePct * 0.12));
-              const zoneColor = getZone3DColor(z, farm, layer, forecastRainMm);
+              const zoneColor = getZone3DColor(z, farm, layer, effectiveRainMm);
               const paddy = isPaddyCrop(z.crop);
-              const flooded = paddy && (z.waterDepthMm ?? 0) > 0;
+              const flooded = paddy && weatherMode !== "drought" && ((z.waterDepthMm ?? 0) > 0 || weatherMode === "excess_rain");
               const isSelected = selectedZoneId === z.zoneId;
 
               return (
@@ -384,13 +639,8 @@ export function AgriTwin3DView({
                     </mesh>
                   )}
 
-                  {/* Crop Rows (thin strips for paddy, raised rows for dry crops) */}
-                  {[-0.28, 0, 0.28].map((frac, idx) => (
-                    <mesh key={idx} position={[0, paddy ? 0.2 : 0.28, frac * zl * 0.78]}>
-                      <boxGeometry args={[zw * 0.78, paddy ? 0.16 : 0.28, paddy ? 0.08 : 0.2]} />
-                      <meshStandardMaterial color={paddy ? "#15803d" : "#22c55e"} />
-                    </mesh>
-                  ))}
+                  {/* Crop-specific procedural 3D models */}
+                  <CropModels3D crop={z.crop} stage={z.growthStage} zw={zw} zl={zl} />
 
                   {/* Irrigation Inlet Marker */}
                   {z.isInlet && (

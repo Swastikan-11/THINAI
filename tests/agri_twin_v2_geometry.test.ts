@@ -4,6 +4,7 @@ import { db } from "../src/services/db";
 import {
   rectAreaSqM,
   computePolygonAreaSqM,
+  computePolygonBounds,
   sqMToAcres,
   sqMToHa,
   sqMToCents,
@@ -87,5 +88,18 @@ describe("Agri Twin v2 Phase 1: Geometry Service & Dexie v6 Farm Schema", () => 
     expect(aList.length).toBe(1);
     expect(bList.length).toBe(1);
     expect(bList[0].name).toBe("Lakshmi Farm");
+  });
+
+  it("computes bounding box for custom irregular polygons", () => {
+    const poly: Array<[number, number]> = [
+      [10, 20],
+      [110, 20],
+      [130, 100],
+      [20, 100],
+    ];
+    const b = computePolygonBounds(poly);
+    expect(b.widthM).toBe(120);
+    expect(b.lengthM).toBe(80);
+    expect(computePolygonAreaSqM(poly)).toBeGreaterThan(0);
   });
 });

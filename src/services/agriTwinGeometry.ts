@@ -66,6 +66,8 @@ export interface AgriTwinFarmV2 {
   areaSqM: number;
   areaHa: number;
   areaAcres: number;
+  /** Optional custom outer boundary polygon [[x,y], ...] in metres */
+  customPolygon?: Array<[number, number]>;
   rows: number;
   cols: number;
   slopePct: number;
@@ -116,6 +118,34 @@ export function computePolygonAreaSqM(polygon: Array<[number, number]>): number 
     sum += x1 * y2 - x2 * y1;
   }
   return Number((Math.abs(sum) / 2).toFixed(2));
+}
+
+export function computePolygonBounds(polygon: Array<[number, number]>): {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+  widthM: number;
+  lengthM: number;
+} {
+  if (!polygon.length) {
+    return { minX: 0, minY: 0, maxX: 100, maxY: 80, widthM: 100, lengthM: 80 };
+  }
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const [x, y] of polygon) {
+    if (x < minX) minX = x;
+    if (y < minY) minY = y;
+    if (x > maxX) maxX = x;
+    if (y > maxY) maxY = y;
+  }
+  return {
+    minX: Number(minX.toFixed(2)),
+    minY: Number(minY.toFixed(2)),
+    maxX: Number(maxX.toFixed(2)),
+    maxY: Number(maxY.toFixed(2)),
+    widthM: Number(Math.max(10, maxX - minX).toFixed(2)),
+    lengthM: Number(Math.max(10, maxY - minY).toFixed(2)),
+  };
 }
 
 export function isPaddyCrop(cropName: string): boolean {
