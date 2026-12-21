@@ -255,3 +255,24 @@ export function DsEmptyState({
     </DsCard>
   );
 }
+
+/** Reduced-motion-safe skeleton placeholder (Phase 4) */
+export function DsSkeleton({
+  height = 20,
+  className = "",
+}: {
+  height?: number;
+  className?: string;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        height,
+        backgroundColor: "var(--ds-disabled-bg)",
+        borderRadius: "var(--ds-radius-sm)",
+      }}
+      className={`w-full opacity-70 motion-safe:animate-pulse ${className}`}
+    />
+  );
+}
