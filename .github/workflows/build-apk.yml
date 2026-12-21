@@ -32,13 +32,15 @@ jobs:
           sdkmanager "platforms;android-36" || true
 
       - name: Install web dependencies
-        run: npm install --legacy-peer-deps
+        run: npm ci --legacy-peer-deps
 
       - name: Build web app
         run: npm run build
 
-      - name: Copy web assets to Android
-        run: cp -r dist/* android/app/src/main/assets/public/
+      - name: Sync web assets to Android
+        run: |
+          mkdir -p android/app/src/main/assets/public
+          npx cap sync android
 
       - name: Build debug APK
         working-directory: android

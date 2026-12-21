@@ -9,6 +9,7 @@ dist/
 
 # Android build outputs & keystores
 android/app/build/
+android/app/src/main/assets/public/
 android/build/
 android/.gradle/
 android/gradle.properties

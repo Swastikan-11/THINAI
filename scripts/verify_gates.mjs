@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
+import { sourceHash, getDirtyAllowlistFiles } from './lib/sourceHash.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -28,6 +29,8 @@ function getTargetSha() {
 
 function verifyGates() {
   const targetSha = getTargetSha();
+  const current = sourceHash(targetSha || 'HEAD', rootDir);
+  const dirtyFiles = getDirtyAllowlistFiles(rootDir);
   const evidenceDir = path.join(rootDir, 'evidence');
   const failingGates = [];
   const results = {};
@@ -36,33 +39,81 @@ function verifyGates() {
     const filePath = path.join(evidenceDir, `${gate}.json`);
     if (!fs.existsSync(filePath)) {
       failingGates.push(gate);
-      results[gate] = { status: 'FAIL', reason: 'evidence file missing' };
+      results[gate] = { status: 'FAIL', stale: true, recordedResult: 'MISSING', reasons: ['evidence file missing'] };
       continue;
     }
 
     try {
       const raw = fs.readFileSync(filePath, 'utf8');
       const data = JSON.parse(raw);
+      const reasons = [];
+      let stale = false;
 
-      // Verify SHA match
-      const shaMatch = targetSha && (data.sha === targetSha || targetSha.startsWith(data.sha) || data.sha.startsWith(targetSha));
-      if (!shaMatch) {
-        failingGates.push(gate);
-        results[gate] = { status: 'FAIL', reason: `stale SHA (expected ${targetSha?.slice(0, 7)}, got ${data.sha?.slice(0, 7)})` };
-        continue;
+      // Check source tree hash match (preferred) or legacy SHA match
+      if (data.sourceHash) {
+        if (data.sourceHash !== current.hash) {
+          stale = true;
+          reasons.push(`stale sourceHash (expected ${current.hash.slice(0, 12)}, got ${String(data.sourceHash).slice(0, 12)})`);
+        }
+      } else {
+        const shaMatch = targetSha && (data.sha === targetSha || targetSha.startsWith(data.sha) || data.sha.startsWith(targetSha));
+        if (!shaMatch) {
+          stale = true;
+          reasons.push(`stale SHA (expected ${targetSha?.slice(0, 7)}, got ${data.sha?.slice(0, 7)})`);
+        }
       }
 
-      // Verify PASS result
-      if (data.result !== 'PASS') {
-        failingGates.push(gate);
-        results[gate] = { status: 'FAIL', reason: `result is ${data.result}` };
-        continue;
+      // Check dirty allowlisted working tree
+      if (dirtyFiles.length > 0) {
+        stale = true;
+        reasons.push(`dirty allowlist tree (${dirtyFiles.length} file(s))`);
       }
 
-      results[gate] = { status: 'PASS', metrics: data.metrics };
+      // For G7: verify CI APK provenance sourceHash matches current sourceHash
+      if (gate === 'G7') {
+        const apkHeadSha = data.metrics?.ci_workflow_head_sha;
+        let apkSourceHash = data.metrics?.ci_source_hash || null;
+        if (!apkSourceHash && apkHeadSha) {
+          try {
+            apkSourceHash = sourceHash(apkHeadSha, rootDir).hash;
+          } catch {
+            apkSourceHash = null;
+          }
+        }
+        if (!apkSourceHash || apkSourceHash !== current.hash) {
+          stale = true;
+          reasons.push(
+            `APK built at ${apkHeadSha ? apkHeadSha.slice(0, 7) : 'unknown'} (sourceHash ${apkSourceHash ? apkSourceHash.slice(0, 12) : 'unavailable'} != current ${current.hash.slice(0, 12)})`
+          );
+        }
+      }
+
+      // ALWAYS check recorded result (never mask FAIL / NOT TESTED behind stale SHA)
+      const recordedResult = data.result || 'MISSING';
+      if (recordedResult !== 'PASS') {
+        reasons.push(`recorded result is ${recordedResult}`);
+      }
+
+      if (reasons.length > 0) {
+        failingGates.push(gate);
+        results[gate] = {
+          status: 'FAIL',
+          stale,
+          recordedResult,
+          reasons,
+          reason: reasons.join('; '),
+        };
+      } else {
+        results[gate] = {
+          status: 'PASS',
+          stale: false,
+          recordedResult,
+          metrics: data.metrics,
+        };
+      }
     } catch (err) {
       failingGates.push(gate);
-      results[gate] = { status: 'FAIL', reason: `invalid JSON: ${err.message}` };
+      results[gate] = { status: 'FAIL', stale: true, recordedResult: 'INVALID_JSON', reasons: [`invalid JSON: ${err.message}`] };
     }
   }
 
@@ -70,20 +121,33 @@ function verifyGates() {
     execSync('npx vitest run tests/chemical_advice_guard.test.ts', { cwd: rootDir, stdio: 'pipe' });
   } catch (err) {
     failingGates.push('CHEM_GUARD_TEST');
-    results['CHEM_GUARD_TEST'] = { status: 'FAIL', reason: 'chemical_advice_guard.test.ts failed' };
+    results['CHEM_GUARD_TEST'] = { status: 'FAIL', stale: false, recordedResult: 'FAIL', reasons: ['chemical_advice_guard.test.ts failed'] };
   }
 
   const isDetails = process.argv.includes('--details');
 
   if (failingGates.length > 0) {
     if (isDetails) {
-      console.log(JSON.stringify({ targetSha, failingGates, results }, null, 2));
+      console.log(JSON.stringify({
+        targetSha,
+        sourceHash: current.hash,
+        sourceFileCount: current.fileCount,
+        dirtyAllowlistFiles: dirtyFiles,
+        failingGates,
+        results
+      }, null, 2));
     }
     console.log(`THINAI IS NOT READY - failing gates: ${failingGates.join(', ')}.`);
     process.exit(1);
   } else {
     if (isDetails) {
-      console.log(JSON.stringify({ targetSha, results }, null, 2));
+      console.log(JSON.stringify({
+        targetSha,
+        sourceHash: current.hash,
+        sourceFileCount: current.fileCount,
+        dirtyAllowlistFiles: dirtyFiles,
+        results
+      }, null, 2));
     }
     console.log(`THINAI IS READY TO USE - tested at commit ${targetSha.slice(0, 7)}, all gates G1-G10 pass with evidence; known limitations are listed in THINAI_FINAL_REPORT.md.`);
     process.exit(0);
