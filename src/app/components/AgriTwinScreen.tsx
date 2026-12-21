@@ -64,6 +64,7 @@ import {
   shareScenarioWithOfficer,
 } from "../../services/agriTwinReminders";
 import { getLanguageOption, AppLanguage } from "../../services/i18n";
+import { isNewDesignEnabled } from "../../config/designConfig";
 import type { HeatmapMode } from "./AgriTwin3DCanvas";
 const AgriTwin3DCanvas = React.lazy(() =>
   import("./AgriTwin3DCanvas").then((m) => ({ default: m.AgriTwin3DCanvas }))
@@ -124,7 +125,9 @@ export function AgriTwinScreen({
   const [studioTab, setStudioTab] = useState<StudioTabId>("overview");
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
-  const [stageMode, setStageMode] = useState<"3d" | "2d">("3d");
+  const [stageMode, setStageMode] = useState<"3d" | "2d">(() =>
+    isNewDesignEnabled() ? "2d" : "3d"
+  );
   const [selectedZoneId, setSelectedZoneId] = useState<string>("zone-0-0");
   const [heatmapMode, setHeatmapMode] = useState<HeatmapMode>("moisture");
   const [whyOpen, setWhyOpen] = useState<boolean>(false);
