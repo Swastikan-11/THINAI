@@ -28,6 +28,7 @@ import {
 } from "recharts";
 import { AgriTwinFarm2D } from "./AgriTwinFarm2D";
 import { AgriTwinRiskCompareV2 } from "./AgriTwinRiskCompareV2";
+import { AgriTwinRecommendationCardV2 } from "./AgriTwinRecommendationCardV2";
 import type { AgriTwinFarmV2 } from "../../services/agriTwinGeometry";
 import { getActiveSharedProfileId } from "../../services/farmerUXService";
 import {
@@ -487,11 +488,18 @@ export function AgriTwinScreen({
 
         {/* 0.5 PHASE 4: RISK ANALYSIS, 3-SCENARIO COMPARE & FARMER/EXPERT TOGGLE */}
         {farmV2 && (
-          <AgriTwinRiskCompareV2
-            farm={farmV2}
-            language={(language || "English") as AppLanguage}
-            forecastFetchedAt={weatherProvenance}
-          />
+          <>
+            <AgriTwinRiskCompareV2
+              farm={farmV2}
+              language={(language || "English") as AppLanguage}
+              forecastFetchedAt={weatherProvenance}
+            />
+            <AgriTwinRecommendationCardV2
+              farm={farmV2}
+              language={(language || "English") as AppLanguage}
+              forecastSourceLabel={weatherProvenance}
+            />
+          </>
         )}
         {loading || !farm ? (
           <div className="bg-white rounded-2xl border border-emerald-900/10 p-8 text-center text-sm text-gray-600">
