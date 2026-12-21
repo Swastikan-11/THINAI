@@ -3399,8 +3399,21 @@ export default function App() {
         )}
 
         {screen === "records" && (
-          <div className="flex flex-col h-full select-none" style={{ background: BG }}>
-            <div className="flex-1 overflow-hidden">
+          newDesign ? (
+            <ScreenShellV2
+              title={user.language === "Tamil" ? "பண்ணை பதிவுகள்" : "Farm Records"}
+              onBack={() => setScreen(prevScreen === "services" ? "services" : "home")}
+              bannerTone={isOffline ? "offline" : "success"}
+              bannerText={
+                isOffline
+                  ? user.language === "Tamil"
+                    ? "இணையம் இல்லை — பதிவுகள் இந்தத் தொலைபேசியில் சேமிக்கப்படுகின்றன"
+                    : "Offline — records are saved locally on this phone"
+                  : user.language === "Tamil"
+                  ? "இந்தத் தொலைபேசியில் சேமிக்கப்பட்டது • இணையம் வரும்போது ஒத்திசைக்கப்படும்"
+                  : "Offline-first — saved on this phone and queued for sync"
+              }
+            >
               <FarmRecordsScreen
                 userId={firebaseUser?.uid || "local-user"}
                 farmerName={user.name}
@@ -3411,8 +3424,23 @@ export default function App() {
                 soilType={user.soilType}
                 onBack={() => setScreen(prevScreen === "services" ? "services" : "home")}
               />
+            </ScreenShellV2>
+          ) : (
+            <div className="flex flex-col h-full select-none" style={{ background: BG }}>
+              <div className="flex-1 overflow-hidden">
+                <FarmRecordsScreen
+                  userId={firebaseUser?.uid || "local-user"}
+                  farmerName={user.name}
+                  language={user.language}
+                  primaryCrop={user.primaryCrop}
+                  cropVariety={user.cropVariety}
+                  farmSize={user.farmSize}
+                  soilType={user.soilType}
+                  onBack={() => setScreen(prevScreen === "services" ? "services" : "home")}
+                />
+              </div>
             </div>
-          </div>
+          )
         )}
 
         {screen === "library" && (
