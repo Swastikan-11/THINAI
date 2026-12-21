@@ -3501,10 +3501,32 @@ export default function App() {
         )}
 
         {screen === "market" && (
-          <MarketScreen
-            navigate={(s) => setScreen(s === "home" && prevScreen === "services" ? "services" : s)}
-            user={user}
-          />
+          newDesign ? (
+            <ScreenShellV2
+              title={t("navMarket", user.language)}
+              onBack={() => setScreen(prevScreen === "services" ? "services" : "home")}
+              bannerTone={isOffline ? "offline" : "warning"}
+              bannerText={
+                isOffline
+                  ? user.language === "Tamil"
+                    ? "இணையம் இல்லை — சேமித்த சந்தை விலை (மாதிரி/பழைய தேதி இருக்கலாம்)"
+                    : "Offline — cached TN mandi snapshot (prices change daily)"
+                  : user.language === "Tamil"
+                  ? "ஆதாரம்: Static TN Mandi JSON • விற்கும் முன் உள்ளூர் சந்தையில் சரிபார்க்கவும்"
+                  : "SOURCE: Static TN Mandi JSON • Verify at your local mandi before selling"
+              }
+            >
+              <MarketScreen
+                navigate={(s) => setScreen(s === "home" && prevScreen === "services" ? "services" : s)}
+                user={user}
+              />
+            </ScreenShellV2>
+          ) : (
+            <MarketScreen
+              navigate={(s) => setScreen(s === "home" && prevScreen === "services" ? "services" : s)}
+              user={user}
+            />
+          )
         )}
 
         {screen === "profile" && (
