@@ -115,6 +115,7 @@ const FarmRecordsScreen = lazy(() => import("./components/FarmRecordsScreen").th
 import { LanguageDropdown } from "./components/LanguageDropdown";
 import { TranslationErrorReportModal } from "./components/TranslationErrorReportModal";
 import { isNewDesignEnabled, getActiveDesignTheme } from "../config/designConfig";
+const TodayHomeV2 = lazy(() => import("./design-system/TodayHomeV2").then((m) => ({ default: m.TodayHomeV2 })));
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 export type Screen =
@@ -3233,34 +3234,48 @@ export default function App() {
         )}
 
         {screen === "home" && (
-          <HomeScreen
-            navigate={navigateTo}
-            user={user}
-            weather={weather}
-            decisionResult={decisionResult}
-            onOpenFeedback={setFeedbackTarget}
-            isOffline={isOffline}
-            onOpenPendingSync={() => setShowPendingSyncModal(true)}
-            onOpenLangModal={() => setShowLangModal(true)}
-            onToggleLanguage={() => handleLanguageChange(user.language === "Tamil" ? "English" : "Tamil")}
-            onRefreshWeather={() => loadLiveWeather(user.district)}
-            activeField={selectedField}
-            onSelectField={setSelectedField}
-            onDetectGps={detectLiveGpsLocation}
-            onUpdateSoilMoisture={handleUpdateSoilMoisture}
-            areaUnit={areaUnit}
-            onUpdateUser={updateUser}
-            onSelectCrop={(crop: string) => {
-              updateUser({ ...user, primaryCrop: crop });
-              if (selectedField) {
-                const updatedField = { ...selectedField, currentCrop: crop };
-                setSelectedField(updatedField);
-                db.fields.put(updatedField).catch(() => {});
-              }
-              showToast(user.language === "Tamil" ? `பயிர் மாற்றப்பட்டது: ${crop}` : `Crop switched: ${crop}`, "success");
-            }}
-            showToast={showToast}
-          />
+          newDesign ? (
+            <TodayHomeV2
+              language={user.language}
+              onLanguageChange={handleLanguageChange}
+              primaryCrop={user.primaryCrop}
+              district={user.district}
+              isOffline={isOffline}
+              temperatureC={weather?.temperature}
+              rainChancePct={weather?.rainProbability}
+              forecastText={decisionResult?.primaryRecommendation?.title}
+              navigate={navigateTo}
+            />
+          ) : (
+            <HomeScreen
+              navigate={navigateTo}
+              user={user}
+              weather={weather}
+              decisionResult={decisionResult}
+              onOpenFeedback={setFeedbackTarget}
+              isOffline={isOffline}
+              onOpenPendingSync={() => setShowPendingSyncModal(true)}
+              onOpenLangModal={() => setShowLangModal(true)}
+              onToggleLanguage={() => handleLanguageChange(user.language === "Tamil" ? "English" : "Tamil")}
+              onRefreshWeather={() => loadLiveWeather(user.district)}
+              activeField={selectedField}
+              onSelectField={setSelectedField}
+              onDetectGps={detectLiveGpsLocation}
+              onUpdateSoilMoisture={handleUpdateSoilMoisture}
+              areaUnit={areaUnit}
+              onUpdateUser={updateUser}
+              onSelectCrop={(crop: string) => {
+                updateUser({ ...user, primaryCrop: crop });
+                if (selectedField) {
+                  const updatedField = { ...selectedField, currentCrop: crop };
+                  setSelectedField(updatedField);
+                  db.fields.put(updatedField).catch(() => {});
+                }
+                showToast(user.language === "Tamil" ? `பயிர் மாற்றப்பட்டது: ${crop}` : `Crop switched: ${crop}`, "success");
+              }}
+              showToast={showToast}
+            />
+          )
         )}
 
         {screen === "whatif" && (
