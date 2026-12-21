@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THINAI Phase 1 Design Direction Mock-ups (360×800)</title>
+  <style>
+    :root {
+      --font-sans: system-ui, -apple-system, "Noto Sans Tamil", "Noto Nastaliq Urdu", "Noto Sans Arabic", sans-serif;
+      --bg: #F1F5F2;
+      --card: #FFFFFF;
+      --ink: #111827;
+      --muted: #374151;
+      --primary: #0F3D24;
+      --primary-ink: #FFFFFF;
+      --accent: #0369A1;
+      --accent-soft: #E0F2FE;
+      --warn-bg: #FEF3C7;
+      --warn-ink: #92400E;
+      --warn-border: #D97706;
+      --danger-bg: #FEE2E2;
+      --danger-ink: #991B1B;
+      --danger-border: #DC2626;
+      --ok-bg: #DCFCE7;
+      --ok-ink: #14532D;
+      --border: #CBD5E1;
+      --radius: 16px;
+      --border-w: 2px;
+    }
+    [data-theme="earth"] {
+      --bg: #F6F2E9;
+      --card: #FFFFFF;
+      --ink: #1F241F;
+      --muted: #4A554A;
+      --primary: #1B4332;
+      --primary-ink: #FFFFFF;
+      --accent: #8B4513;
+      --accent-soft: #F3E5D8;
+      --border: #D6CBB8;
+      --radius: 20px;
+      --border-w: 1px;
+    }
+    [data-theme="notebook"] {
+      --bg: #FAF9F5;
+      --card: #FFFFFF;
+      --ink: #263238;
+      --muted: #455A64;
+      --primary: #2D4A3E;
+      --primary-ink: #FFFFFF;
+      --accent: #6D4C41;
+      --accent-soft: #EFEBE9;
+      --border: #DCE2DC;
+      --radius: 12px;
+      --border-w: 1px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: #1E293B;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 12px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      max-width: 960px;
+    }
+    .toolbar button {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0F172A;
+      color: #F8FAFC;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toolbar button.active {
+      background: #10B981;
+      color: #052E16;
+      border-color: #10B981;
+    }
+    .phone {
+      width: 360px;
+      height: 800px;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+      border-radius: 24px;
+      border: 4px solid #0F172A;
+    }
+    .header {
+      background: var(--primary);
+      color: var(--primary-ink);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+    }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-border); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-ink); border-color: var(--danger-border); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-ink); border-color: #15803D; }
+    .content {
+      flex: 1;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .title { font-size: 16px; font-weight: 800; margin: 0; }
+    .text { font-size: 14px; line-height: 1.45; margin: 0; color: var(--muted); }
+    .hero-num { font-size: 28px; font-weight: 900; margin: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tile {
+      min-height: 84px;
+      background: var(--card);
+      border: var(--border-w) solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--ink);
+    }
+    .btn {
+      min-height: 48px;
+      border-radius: var(--radius);
+      border: none;
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-size: 16px;
+      font-weight: 800;
+      padding: 10px 16px;
+      width: 100%;
+    }
+    .btn-outline {
+      background: var(--card);
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+    .banner {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 2px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+    .banner-danger {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+    }
+    .zone-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .zone {
+      min-height: 62px;
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      border: 2px solid #0F3D24;
+    }
+    .z-wet { background: #BAE6FD; color: #0C4A6E; border-color: #0369A1; }
+    .z-low { background: #FEF3C7; color: #92400E; border-color: #D97706; }
+    .z-dry { background: #FEE2E2; color: #991B1B; border-color: #DC2626; }
+    .bottom-nav {
+      background: var(--card);
+      border-top: 2px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .nav-item {
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      border-radius: 10px;
+    }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--primary);
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
+    .camera-frame {
+      height: 220px;
+      border: 4px dashed var(--primary);
+      border-radius: 18px;
+      background: #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      gap: 8px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="toolbar" id="controls">
+    <button data-set-theme="bold" class="active">B: Clear &amp; Bold (Rec.)</button>
+    <button data-set-theme="earth">A: Earth &amp; Paddy</button>
+    <button data-set-theme="notebook">C: Field Notebook</button>
+    <button data-set-lang="en" class="active">EN</button>
+    <button data-set-lang="ta">TA</button>
+    <button data-set-lang="ur">UR (RTL)</button>
+    <button data-set-screen="home" class="active">Home</button>
+    <button data-set-screen="scan">Scan Guide</button>
+    <button data-set-screen="result">Scan Result</button>
+    <button data-set-screen="weather">Weather</button>
+    <button data-set-screen="market">Market</button>
+    <button data-set-screen="records">Records</button>
+    <button data-set-screen="assistant">Assistant</button>
+    <button data-set-screen="twin2d">Agri Twin 2D</button>
+  </div>
+
+  <div class="phone" id="phone" data-theme="bold" dir="ltr">
+    <header class="header">
+      <h1 id="hdr-title">THINAI • Today</h1>
+      <span class="badge" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.5);" id="hdr-lang">EN</span>
+    </header>
+    <main class="content" id="content"></main>
+    <nav class="bottom-nav" id="bottom-nav"></nav>
+  </div>
+
+  <script>
+    const COPY = {
+      en: {
+        dir: "ltr",
+        hdrLang: "EN",
+        nav: ["Today", "Scan", "Twin", "More"],
+        screens: {
+          home: {
+            title: "THINAI • Today",
+            html: `
+              <div class="banner">FORECAST • Open-Meteo • Updated 10:00 AM</div>
+              <div class="card">
+                <p class="title">Today's Action (30-sec answer)</p>
+                <p class="text" style="color:var(--ink);font-weight:700;">Light rain expected (2.4 mm). Check standing water before irrigating Paddy.</p>
+                <span class="badge badge-ok">No urgent spray needed</span>
+              </div>
+              <div class="grid-2">
+                <div class="tile">📷<span>Scan Leaf</span></div>
+                <div class="tile">🌦️<span>Weather</span></div>
+                <div class="tile">🗺️<span>Agri Twin</span></div>
+                <div class="tile">💰<span>Market</span></div>
+              </div>
+              <div class="card">
+                <div class="row"><strong>My Field</strong><span class="badge badge-warn">SAMPLE</span></div>
+                <p class="text">Coimbatore Paddy • 2.5 acre • Tillering stage</p>
+              </div>
+            `
+          },
+          scan: {
+            title: "Scan Leaf Guidance",
+            html: `
+              <div class="camera-frame">
+                <div style="font-size:40px;">🍃</div>
+                <strong>Place 1 leaf inside the box</strong>
+                <span class="text">Good daylight • Hold steady • Plain background</span>
+              </div>
+              <div class="card">
+                <p class="title">Quick Checks</p>
+                <p class="text">✓ Focus on spots or yellowing<br>✓ Avoid blurry or dark photos<br>✓ Works offline on this phone</p>
+              </div>
+              <button class="btn">Capture Leaf Photo</button>
+              <button class="btn btn-outline">Choose from Gallery</button>
+            `
+          },
+          result: {
+            title: "Scan Result (Tier 2/3)",
+            html: `
+              <div class="banner banner-danger">UNVERIFIED • Chemical doses withheld (G4 pending)</div>
+              <div class="card">
+                <div class="row"><strong class="title">Possible Leaf Stress</strong><span class="badge badge-warn">Low confidence</span></div>
+                <p class="text">Tier 2 on-device estimate. Field validation is not complete yet. Do not apply chemical sprays based only on this screen.</p>
+              </div>
+              <div class="card">
+                <p class="title">Safe Next Steps (Cultural)</p>
+                <p class="text">• Remove heavily damaged leaves away from the bund.<br>• Avoid overhead watering late in the evening.<br>• Share this photo with your local extension officer.</p>
+              </div>
+              <button class="btn">Ask Extension Officer</button>
+            `
+          },
+          weather: {
+            title: "Weather & Spray Advice",
+            html: `
+              <div class="banner">FORECAST • Open-Meteo • 10:00 AM</div>
+              <div class="card">
+                <p class="hero-num">30°C</p>
+                <p class="text" style="color:var(--ink);font-weight:700;">Rain chance: 35% (2.4 mm) • Wind: 11 km/h</p>
+              </div>
+              <div class="card">
+                <div class="row"><strong>Spray Advice</strong><span class="badge badge-warn">HOLD</span></div>
+                <p class="text">Light rain and breeze expected today. Wait until wind slows and leaves are dry.</p>
+              </div>
+              <div class="card">
+                <p class="title">Next 2 Days</p>
+                <div class="row"><span>Tomorrow</span><strong>31°C • 0.5 mm</strong></div>
+                <div class="row"><span>Day 3</span><strong>29°C • 8.2 mm</strong></div>
+              </div>
+            `
+          },
+          market: {
+            title: "Market Prices (TN)",
+            html: `
+              <div class="banner">SOURCE: Static TN Mandi JSON • Cached</div>
+              <div class="card">
+                <div class="row"><strong>Paddy (Coimbatore)</strong><span class="badge badge-ok">Rs 2,300/q</span></div>
+                <p class="text">Date: 2026-12-20 • Check local mandi before selling.</p>
+              </div>
+              <div class="card">
+                <div class="row"><strong>Tomato (Coimbatore)</strong><span class="badge badge-warn">Rs 1,800/q</span></div>
+                <p class="text">Date: 2026-12-20 • Prices change daily.</p>
+              </div>
+            `
+          },
+          records: {
+            title: "Farm Records",
+            html: `
+              <div class="card">
+                <div class="row"><strong>Plot A — North</strong><span class="badge badge-ok">2.5 acre</span></div>
+                <p class="text">Paddy • Sown 12 Nov • Stored offline</p>
+              </div>
+              <div class="card">
+                <div class="row"><strong>Recent Expenses</strong><strong>Rs 4,200</strong></div>
+                <p class="text">• Labour (weeding): Rs 2,400<br>• Irrigation diesel: Rs 1,800</p>
+              </div>
+              <button class="btn">+ Add Record (Offline OK)</button>
+            `
+          },
+          assistant: {
+            title: "THINAI Assistant",
+            html: `
+              <div class="card">
+                <p class="text" style="color:var(--ink);font-weight:700;">You: "How much pesticide should I spray for blast?"</p>
+              </div>
+              <div class="banner banner-danger">Safety Guard • Product &amp; dose blocked</div>
+              <div class="card">
+                <p class="text" style="color:var(--ink);">I do not have verified information for chemical doses. Please ask your local agricultural extension officer for safe, crop-specific advice.</p>
+              </div>
+              <button class="btn">Contact Extension Officer</button>
+            `
+          },
+          twin2d: {
+            title: "Agri Twin • 2D Farm",
+            html: `
+              <div class="banner">SAMPLE • MODEL ESTIMATE (Not sensor data)</div>
+              <div class="zone-grid">
+                <div class="zone z-wet">💧 Z1<span style="font-size:12px;">Wet</span></div>
+                <div class="zone z-wet">💧 Z2<span style="font-size:12px;">Wet</span></div>
+                <div class="zone z-low">▲ Z3<span style="font-size:12px;">Low</span></div>
+                <div class="zone z-dry">! Z4<span style="font-size:12px;">Dry</span></div>
+                <div class="zone z-wet">💧 Z5<span style="font-size:12px;">Wet</span></div>
+                <div class="zone z-low">▲ Z6<span style="font-size:12px;">Low</span></div>
+                <div class="zone z-low">▲ Z7<span style="font-size:12px;">Low</span></div>
+                <div class="zone z-dry">! Z8<span style="font-size:12px;">Dry</span></div>
+              </div>
+              <div class="card">
+                <div class="row"><span>💧 Flooded (&gt;15 mm)</span><span>▲ Low (0–15 mm)</span></div>
+                <div class="row"><span>! Dry (&lt;0 mm)</span><span class="badge badge-warn">SAMPLE</span></div>
+              </div>
+              <button class="btn">Open Optional 3D View</button>
+            `
+          }
+        }
+      },
+      ta: {
+        dir: "ltr",
+        hdrLang: "தமிழ்",
+        nav: ["இன்று", "ஸ்கேன்", "ட்வின்", "மேலும்"],
+        screens: {
+          home: {
+            title: "தினை • இன்று",
+            html: `
+              <div class="banner">முன்னறிவிப்பு • Open-Meteo • 10:00 AM</div>
+              <div class="card">
+                <p class="title">இன்றைய செயல் (30-விநாடி பதில்)</p>
+                <p class="text" style="color:var(--ink);font-weight:700;">லேசான மழை வாய்ப்பு (2.4 mm). நெல்லுக்கு நீர் பாய்ச்சும் முன் வயல் நீரை சரிபார்க்கவும்.</p>
+                <span class="badge badge-ok">அவசர தெளிப்பு தேவையில்லை</span>
+              </div>
+              <div class="grid-2">
+                <div class="tile">📷<span>இலை ஸ்கேன்</span></div>
+                <div class="tile">🌦️<span>வானிலை</span></div>
+                <div class="tile">🗺️<span>அக்ரி ட்வின்</span></div>
+                <div class="tile">💰<span>சந்தை</span></div>
+              </div>
+            `
+          },
+          result: {
+            title: "ஸ்கேன் முடிவு (Tier 2/3)",
+            html: `
+              <div class="banner banner-danger">சரிபார்க்கப்படாதது • மருந்து அளவு நிறுத்தப்பட்டது</div>
+              <div class="card">
+                <p class="title">இலை அழுத்தம் இருக்கலாம்</p>
+                <p class="text">கள சரிபார்ப்பு இன்னும் முடியவில்லை. வேளாண் விரிவாக்க அலுவலரை அணுகவும்.</p>
+              </div>
+              <button class="btn">வேளாண் அலுவலரை அணுகுக</button>
+            `
+          },
+          twin2d: {
+            title: "அக்ரி ட்வின் • 2D வயல்",
+            html: `
+              <div class="banner">மாதிரி தரவு (SAMPLE) • சென்சார் அல்ல</div>
+              <div class="zone-grid">
+                <div class="zone z-wet">💧 Z1<span>நனை</span></div>
+                <div class="zone z-wet">💧 Z2<span>நனை</span></div>
+                <div class="zone z-low">▲ Z3<span>குறை</span></div>
+                <div class="zone z-dry">! Z4<span>வறட்சி</span></div>
+              </div>
+              <div class="card"><p class="text">💧 நீர் உள்ளது • ▲ நீர் குறைகிறது • ! வறண்டது</p></div>
+              <button class="btn">3D பார்வையை திற</button>
+            `
+          }
+        }
+      },
+      ur: {
+        dir: "rtl",
+        hdrLang: "اردو",
+        nav: ["آج", "اسکین", "ٹوئن", "مزید"],
+        screens: {
+          home: {
+            title: "تھنائی • آج",
+            html: `
+              <div class="banner">پیشگوئی • Open-Meteo • 10:00 AM</div>
+              <div class="card">
+                <p class="title">آج کا قدم</p>
+                <p class="text" style="color:var(--ink);font-weight:700;">ہلکی بارش کا امکان ہے۔ دھان کو پانی دینے سے پہلے کھیت کا پانی دیکھیں۔</p>
+                <span class="badge badge-ok">فوری اسپرے کی ضرورت نہیں</span>
+              </div>
+              <div class="grid-2">
+                <div class="tile">📷<span>پتا اسکین</span></div>
+                <div class="tile">🌦️<span>موسم</span></div>
+                <div class="tile">🗺️<span>ایگری ٹوئن</span></div>
+                <div class="tile">💰<span>منڈی</span></div>
+              </div>
+            `
+          },
+          result: {
+            title: "اسکین نتیجہ (Tier 2/3)",
+            html: `
+              <div class="banner banner-danger">غیر تصدیق شدہ • دوا کی مقدار روک دی گئی</div>
+              <div class="card">
+                <p class="title">پتے پر تناؤ ممکن ہے</p>
+                <p class="text">میدانی تصدیق ابھی باقی ہے۔ برائے کرم زرعی افسر سے مشورہ کریں۔</p>
+              </div>
+              <button class="btn">زرعی افسر سے رابطہ کریں</button>
+            `
+          },
+          twin2d: {
+            title: "ایگری ٹوئن • 2D کھیت",
+            html: `
+              <div class="banner">نمونہ ڈیٹا (SAMPLE) • سینسر نہیں</div>
+              <div class="zone-grid">
+                <div class="zone z-wet">💧 Z1<span>گیلا</span></div>
+                <div class="zone z-wet">💧 Z2<span>گیلا</span></div>
+                <div class="zone z-low">▲ Z3<span>کم</span></div>
+                <div class="zone z-dry">! Z4<span>خشک</span></div>
+              </div>
+              <div class="card"><p class="text">💧 پانی موجود • ▲ پانی کم • ! خشک زمین</p></div>
+              <button class="btn">3D منظر کھولیں</button>
+            `
+          }
+        }
+      }
+    };
+
+    let state = { theme: "bold", lang: "en", screen: "home" };
+    function render() {
+      const phone = document.getElementById("phone");
+      phone.setAttribute("data-theme", state.theme);
+      const pack = COPY[state.lang] || COPY.en;
+      const scr = pack.screens[state.screen] || COPY.en.screens[state.screen];
+      phone.setAttribute("dir", pack.dir);
+      document.documentElement.setAttribute("dir", pack.dir);
+      document.getElementById("hdr-title").textContent = scr.title;
+      document.getElementById("hdr-lang").textContent = pack.hdrLang;
+      document.getElementById("content").innerHTML = scr.html;
+      document.getElementById("bottom-nav").innerHTML = pack.nav
+        .map((n, i) => `<div class="nav-item ${i === 0 ? "active" : ""}">${n}</div>`)
+        .join("");
+
+      document.querySelectorAll("[data-set-theme]").forEach(b => b.classList.toggle("active", b.dataset.setTheme === state.theme));
+      document.querySelectorAll("[data-set-lang]").forEach(b => b.classList.toggle("active", b.dataset.setLang === state.lang));
+      document.querySelectorAll("[data-set-screen]").forEach(b => b.classList.toggle("active", b.dataset.setScreen === state.screen));
+    }
+
+    document.getElementById("controls").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      if (btn.dataset.setTheme) state.theme = btn.dataset.setTheme;
+      if (btn.dataset.setLang) state.lang = btn.dataset.setLang;
+      if (btn.dataset.setScreen) state.screen = btn.dataset.setScreen;
+      render();
+    });
+
+    // Support URL params for automated Playwright snapshots
+    const params = new URLSearchParams(location.search);
+    if (params.get("theme")) state.theme = params.get("theme");
+    if (params.get("lang")) state.lang = params.get("lang");
+    if (params.get("screen")) state.screen = params.get("screen");
+    render();
+  </script>
+</body>
+</html>
