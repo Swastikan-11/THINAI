@@ -15,6 +15,12 @@ import {
   Bell,
   Share2,
   Compass,
+  Menu,
+  Droplets,
+  Sun,
+  CloudRain,
+  Map as MapIcon,
+  Box,
 } from "lucide-react";
 import {
   BarChart,
@@ -29,6 +35,8 @@ import {
 import { AgriTwinFarm2D } from "./AgriTwinFarm2D";
 import { AgriTwinRiskCompareV2 } from "./AgriTwinRiskCompareV2";
 import { AgriTwinRecommendationCardV2 } from "./AgriTwinRecommendationCardV2";
+import { AgriTwinStudioNav, StudioTabId } from "./AgriTwinStudioNav";
+import { AgriTwinHealthGauge } from "./AgriTwinHealthGauge";
 import type { AgriTwinFarmV2 } from "../../services/agriTwinGeometry";
 import { getActiveSharedProfileId } from "../../services/farmerUXService";
 import {
@@ -113,6 +121,10 @@ export function AgriTwinScreen({
 
   const [farm, setFarm] = useState<FarmGridResponse | null>(null);
   const [farmV2, setFarmV2] = useState<AgriTwinFarmV2 | null>(null);
+  const [studioTab, setStudioTab] = useState<StudioTabId>("overview");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
+  const [stageMode, setStageMode] = useState<"3d" | "2d">("3d");
   const [selectedZoneId, setSelectedZoneId] = useState<string>("zone-0-0");
   const [heatmapMode, setHeatmapMode] = useState<HeatmapMode>("moisture");
   const [whyOpen, setWhyOpen] = useState<boolean>(false);
@@ -421,92 +433,388 @@ export function AgriTwinScreen({
     };
   }, [activeDistribution, activeStrategy]);
 
+  const studioMetrics = useMemo(() => {
+    const zones = farm?.zones || [];
+    if (!zones.length) {
+      return { avgMoisturePct: 0, avgStressPct: 0, healthScore: 75 };
+    }
+    const avgM = zones.reduce((s, z) => s + z.moisture, 0) / zones.length;
+    const avgS = zones.reduce((s, z) => s + z.stress_index, 0) / zones.length;
+    const health = Math.max(0, Math.min(100, Math.round((1 - avgS) * 100)));
+    return {
+      avgMoisturePct: Number((avgM * 100).toFixed(1)),
+      avgStressPct: Math.round(avgS * 100),
+      healthScore: health,
+    };
+  }, [farm]);
+
+  const tabTitle =
+    studioTab === "overview"
+      ? isTa ? "பண்ணை டிஜிட்டல் ட்வின்" : "Agri Twin Overview"
+      : studioTab === "editor"
+      ? isTa ? "2D நில வரைபடத் திருத்தி" : "2D Field Editor"
+      : studioTab === "lab"
+      ? isTa ? "ஒத்திகை கூடம்" : "Simulation Lab"
+      : isTa ? "இடர் பகுப்பாய்வு" : "Risk Analysis";
+
   return (
     <div
       dir={isRtl ? "rtl" : "ltr"}
-      className="flex flex-col h-full bg-[#F7FAF5] select-none text-gray-900 text-sm"
+      className="flex h-full bg-[#F3F5F0] text-[#14291E] text-sm overflow-hidden"
     >
-      {/* Unified Header — clean single-row layout without awkward wrapping */}
-      <div className="px-4 py-3.5 bg-gradient-to-br from-[#1B5E20] to-[#2E7D32] text-white rounded-b-3xl shadow-md shrink-0 space-y-2">
-        <div className="flex items-center justify-between gap-2">
+      {/* Collapsible Left Navigation Sidebar + Mobile Drawer + Mobile Bottom Bar */}
+      <AgriTwinStudioNav
+        activeTab={studioTab}
+        onSelectTab={setStudioTab}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
+        mobileOpen={mobileNavOpen}
+        onCloseMobile={() => setMobileNavOpen(false)}
+        onBack={onBack}
+        isTa={isTa}
+        provenanceNote={
+          isTa
+            ? "இந்தத் தொலைபேசியில் கணக்கிடப்பட்டது • மாதிரி தரவு"
+            : "Computed on this phone • Sample data"
+        }
+      />
+
+      {/* Right Main Column */}
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+        {/* Clean Top Precision-Ag Studio Header */}
+        <header className="px-3.5 sm:px-5 py-3 bg-white border-b border-[#1B4332]/12 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open navigation menu"
+              className="lg:hidden min-w-[44px] min-h-[44px] rounded-xl bg-[#F3F5F0] hover:bg-[#E8F0E5] text-[#1B4332] flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <Menu size={20} />
+            </button>
+            <button
+              type="button"
               onClick={onBack}
               aria-label="Back"
-              className="min-w-[44px] min-h-[44px] rounded-full bg-white/15 hover:bg-white/25 active:scale-90 flex items-center justify-center transition-all cursor-pointer shrink-0"
+              className="hidden sm:flex lg:hidden min-w-[44px] min-h-[44px] rounded-xl bg-[#F3F5F0] hover:bg-[#E8F0E5] text-[#1B4332] items-center justify-center shrink-0 cursor-pointer"
             >
               <ArrowLeft size={20} />
             </button>
             <div className="min-w-0">
-              <h1 className="font-bold text-base sm:text-lg tracking-tight leading-snug truncate">
-                {isTa ? "அக்ரி டிஜிட்டல் ட்வின்" : "Agri Twin Farm"}
+              <h1 className="font-extrabold text-base sm:text-lg text-[#14291E] tracking-tight leading-snug truncate">
+                {tabTitle}
               </h1>
-              <p className="text-xs text-emerald-100/90 leading-snug">
-                {farm ? `${farm.farm_name} • Sample farm (not your field)` : "Loading farm..."}
-              </p>
+              <div className="flex flex-wrap items-center gap-1.5 text-sm text-[#4A6355]">
+                <span className="truncate">
+                  {farm ? `${farm.farm_name}` : "Loading farm..."}
+                </span>
+                <span
+                  data-testid="agri-compute-provenance"
+                  className="text-sm font-semibold px-2 py-0.5 rounded-full bg-[#E8F0E5] text-[#1B4332]"
+                >
+                  {isTa ? "சாதனக் கணக்கீடு" : "On-device"}
+                </span>
+                <span
+                  data-testid="agri-data-provenance"
+                  className="text-sm font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900"
+                >
+                  {isTa ? "மாதிரி தரவு" : "Sample data"}
+                </span>
+              </div>
             </div>
           </div>
 
-          <button
-            onClick={handleIngestWeather}
-            className="min-h-[44px] px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 whitespace-nowrap"
-            title="Sync Open-Meteo Weather"
-          >
-            <RefreshCw size={14} className={runningSim ? "animate-spin" : ""} />
-            <span>Open-Meteo</span>
-          </button>
-        </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Interactive 2D / 3D Switcher Pill */}
+            <div className="inline-flex bg-[#F3F5F0] p-1 rounded-2xl border border-[#1B4332]/12">
+              <button
+                type="button"
+                onClick={() => {
+                  setStageMode("2d");
+                  setStudioTab("overview");
+                }}
+                className={`min-h-[40px] px-3 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  stageMode === "2d" && studioTab === "overview"
+                    ? "bg-[#1B4332] text-white shadow-xs"
+                    : "text-[#4A6355] hover:text-[#1B4332]"
+                }`}
+              >
+                <MapIcon size={15} />
+                <span>2D</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setStageMode("3d");
+                  setStudioTab("overview");
+                }}
+                className={`min-h-[40px] px-3 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  stageMode === "3d" && studioTab === "overview"
+                    ? "bg-[#1B4332] text-white shadow-xs"
+                    : "text-[#4A6355] hover:text-[#1B4332]"
+                }`}
+              >
+                <Box size={15} />
+                <span>3D</span>
+              </button>
+            </div>
 
-        {/* Provenance & Compute Source Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-          <span
-            data-testid="agri-compute-provenance"
-            className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-emerald-50"
-          >
-            {isTa ? "இந்தத் தொலைபேசியில் கணக்கிடப்பட்டது" : "Computed on this phone"}
-          </span>
-          <span
-            data-testid="agri-data-provenance"
-            className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-100"
-          >
-            {isTa ? "மாதிரி தரவு (Sample data)" : "Sample data"}
-          </span>
-          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-emerald-50 truncate">
-            {weatherProvenance}
-          </span>
-        </div>
-      </div>
-
-      {/* Main Scrollable Content */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-24" style={{ scrollbarWidth: "none" }}>
-        {/* 0. PHASE 1: DEFAULT 2D FARM EDITOR & ZONE MAP (DEXIE V6) */}
-        <AgriTwinFarm2D
-          profileId={getActiveSharedProfileId()}
-          language={(language || "English") as AppLanguage}
-          onFarmChange={setFarmV2}
-        />
-
-        {/* 0.5 PHASE 4: RISK ANALYSIS, 3-SCENARIO COMPARE & FARMER/EXPERT TOGGLE */}
-        {farmV2 && (
-          <>
-            <AgriTwinRiskCompareV2
-              farm={farmV2}
-              language={(language || "English") as AppLanguage}
-              forecastFetchedAt={weatherProvenance}
-            />
-            <AgriTwinRecommendationCardV2
-              farm={farmV2}
-              language={(language || "English") as AppLanguage}
-              forecastSourceLabel={weatherProvenance}
-            />
-          </>
-        )}
-        {loading || !farm ? (
-          <div className="bg-white rounded-2xl border border-emerald-900/10 p-8 text-center text-sm text-gray-600">
-            Initializing farm grid & running {formatNumEnIn(nMonteCarlo, 0)} scenarios...
+            <button
+              type="button"
+              onClick={handleIngestWeather}
+              className="min-h-[44px] px-3.5 rounded-2xl bg-[#E8F0E5] hover:bg-[#D8F3DC] text-[#1B4332] text-sm font-bold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+              title="Sync Open-Meteo Weather"
+            >
+              <RefreshCw size={15} className={runningSim ? "animate-spin" : ""} />
+              <span className="hidden sm:inline">Open-Meteo</span>
+            </button>
           </div>
-        ) : (
-          <>
+        </header>
+
+        {/* Scrollable Workspace Content */}
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 pb-28 lg:pb-8 space-y-4">
+          {/* ─── TAB 1: TWIN OVERVIEW (CENTRAL 3D/2D + COMPACT RIGHT ANALYTICS RAIL) ─── */}
+          {studioTab === "overview" && (
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+              {/* Central 3D / 2D Stage */}
+              <div className="xl:col-span-8 space-y-3 min-w-0">
+                <div className="bg-white rounded-3xl border border-[#1B4332]/12 p-3 sm:p-4 shadow-xs space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-9 h-9 rounded-2xl bg-[#E8F0E5] flex items-center justify-center text-[#1B4332] shrink-0">
+                        <Layers size={18} />
+                      </div>
+                      <div className="min-w-0">
+                        <h2 className="text-base font-extrabold text-[#14291E] truncate">
+                          {stageMode === "3d"
+                            ? isTa ? "3D பண்ணை டிஜிட்டல் ட்வின்" : "3D Spatial Farm Twin"
+                            : isTa ? "2D நில வரைபடம்" : "2D Field Zone Map"}
+                        </h2>
+                        <p className="text-sm text-[#4A6355] truncate">{weatherProvenance}</p>
+                      </div>
+                    </div>
+
+                    {stageMode === "3d" && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {(["moisture", "stress", "nitrogen"] as HeatmapMode[]).map((m) => (
+                          <button
+                            key={m}
+                            type="button"
+                            onClick={() => setHeatmapMode(m)}
+                            className={`min-h-[44px] px-3 rounded-xl text-sm font-bold capitalize transition-colors cursor-pointer ${
+                              heatmapMode === m
+                                ? "bg-[#1B4332] text-white"
+                                : "bg-[#F3F5F0] text-[#4A6355] hover:bg-[#E8F0E5]"
+                            }`}
+                          >
+                            {m}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {stageMode === "3d" ? (
+                    farm ? (
+                      <React.Suspense
+                        fallback={
+                          <div className="p-10 text-center text-sm text-[#4A6355] bg-[#F3F5F0] rounded-2xl">
+                            Loading 3D Digital Twin...
+                          </div>
+                        }
+                      >
+                        <AgriTwin3DCanvas
+                          zones={farm.zones}
+                          selectedZoneId={selectedZoneId}
+                          onSelectZone={setSelectedZoneId}
+                          heatmapMode={heatmapMode}
+                          showSoilCrossSection={true}
+                          cropOverride={cropOverride}
+                          onChangeCrop={setCropOverride}
+                          onRunSimulation={() => runAnalysis(farm.zones)}
+                          runningSim={runningSim}
+                          simZones={simResult?.zones}
+                          horizonDays={horizonDays}
+                          rainMult={rainMult}
+                        />
+                      </React.Suspense>
+                    ) : (
+                      <div className="p-10 text-center text-sm text-[#4A6355] bg-[#F3F5F0] rounded-2xl">
+                        Initializing farm grid & running {formatNumEnIn(nMonteCarlo, 0)} scenarios...
+                      </div>
+                    )
+                  ) : (
+                    <AgriTwinFarm2D
+                      profileId={getActiveSharedProfileId()}
+                      language={(language || "English") as AppLanguage}
+                      onFarmChange={setFarmV2}
+                    />
+                  )}
+
+                  {/* Quick Weather Scenario Strip right below the 3D/2D canvas */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {SCENARIO_PRESETS.slice(0, 4).map((p) => {
+                      const active = activePresetId === p.id;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => handleApplyPreset(p)}
+                          className={`min-h-[44px] px-3.5 rounded-2xl text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                            active
+                              ? "bg-[#2D6A4F] text-white shadow-xs"
+                              : "bg-[#F3F5F0] text-[#1B4332] hover:bg-[#E8F0E5]"
+                          }`}
+                        >
+                          {p.id === "no-rain" ? (
+                            <Sun size={15} />
+                          ) : p.id === "heavy-rain" ? (
+                            <CloudRain size={15} />
+                          ) : (
+                            <Droplets size={15} />
+                          )}
+                          <span>{isTa ? p.labelTa : p.label}</span>
+                        </button>
+                      );
+                    })}
+                    <button
+                      type="button"
+                      onClick={() => setStudioTab("lab")}
+                      className="min-h-[44px] px-3.5 rounded-2xl text-sm font-bold bg-white border border-[#1B4332]/20 text-[#1B4332] hover:bg-[#F3F5F0] ml-auto cursor-pointer"
+                    >
+                      {isTa ? "அனைத்து ஒத்திகைகள் →" : "Open Simulation Lab →"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Compact Right-Side Contextual Analytics Panel */}
+              <div className="xl:col-span-4 space-y-3 min-w-0">
+                <AgriTwinHealthGauge
+                  score={studioMetrics.healthScore}
+                  label={isTa ? "பயிர் நலன் (மாதிரி)" : "Field Health Index"}
+                  subtitle={isTa ? "மதிப்பீடு" : "Estimated"}
+                  provenance="MODEL ESTIMATE"
+                />
+
+                {/* 2x2 Environmental Metrics */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="bg-white rounded-2xl border border-[#1B4332]/12 p-3 shadow-xs">
+                    <div className="text-sm text-[#4A6355] font-medium">
+                      {isTa ? "சராசரி ஈரம்" : "Avg Moisture"}
+                    </div>
+                    <div className="text-xl font-extrabold text-[#1B4332] mt-0.5">
+                      {studioMetrics.avgMoisturePct}%
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-2xl border border-[#1B4332]/12 p-3 shadow-xs">
+                    <div className="text-sm text-[#4A6355] font-medium">
+                      {isTa ? "பயிர் அழுத்தம்" : "Crop Stress"}
+                    </div>
+                    <div className="text-xl font-extrabold text-[#B45309] mt-0.5">
+                      {studioMetrics.avgStressPct}%
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-2xl border border-[#1B4332]/12 p-3 shadow-xs">
+                    <div className="text-sm text-[#4A6355] font-medium">
+                      {isTa ? "நீர் வரம்பு" : "Water Budget"}
+                    </div>
+                    <div className="text-xl font-extrabold text-[#14291E] mt-0.5">
+                      {waterBudget} mm
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-2xl border border-[#1B4332]/12 p-3 shadow-xs">
+                    <div className="text-sm text-[#4A6355] font-medium">
+                      {isTa ? "திட்ட காலம்" : "Horizon"}
+                    </div>
+                    <div className="text-xl font-extrabold text-[#14291E] mt-0.5">
+                      {horizonDays} d
+                    </div>
+                  </div>
+                </div>
+
+                {/* Selected Zone Compact Card */}
+                {selectedZone && (
+                  <div className="bg-white rounded-3xl border border-[#1B4332]/12 p-4 shadow-xs space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-extrabold text-[#14291E] truncate">
+                        {selectedZone.name} • {selectedZone.soil_type}
+                      </span>
+                      <span className="text-sm font-semibold px-2 py-0.5 rounded-full bg-[#E8F0E5] text-[#1B4332] shrink-0">
+                        {cropOverride}
+                      </span>
+                    </div>
+                    <div className="text-sm text-[#4A6355]">
+                      N {formatNumEnIn(selectedZone.nitrogen, 0)} • P {formatNumEnIn(selectedZone.phosphorus, 0)} • K{" "}
+                      {formatNumEnIn(selectedZone.potassium, 0)} kg/ha{" "}
+                      <span className="text-sm font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">
+                        SAMPLE
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {/* Compact Next Best Action Card */}
+                {answerCard && (
+                  <div className="bg-[#1B4332] text-white rounded-3xl p-4 shadow-sm space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold text-[#D8F3DC]">
+                        {isTa ? "அடுத்த நடவடிக்கை" : "Next Best Action"}
+                      </span>
+                      <span className="text-sm font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-white">
+                        {answerCard.confidenceLabel}
+                      </span>
+                    </div>
+                    <p className="text-sm font-bold leading-snug">{answerCard.actionText}</p>
+                    <p className="text-sm text-emerald-100/90 leading-snug">{answerCard.reasonText}</p>
+                    <button
+                      type="button"
+                      onClick={() => setStudioTab("risk")}
+                      className="w-full min-h-[44px] rounded-2xl bg-[#D8F3DC] hover:bg-white text-[#14291E] text-sm font-extrabold cursor-pointer transition-colors"
+                    >
+                      {isTa ? "இடர் பகுப்பாய்வு காண்க" : "View Risk & Recommendation"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* ─── TAB 2: DEDICATED 2D FIELD EDITOR ─── */}
+          {studioTab === "editor" && (
+            <div className="space-y-4">
+              <AgriTwinFarm2D
+                profileId={getActiveSharedProfileId()}
+                language={(language || "English") as AppLanguage}
+                onFarmChange={setFarmV2}
+              />
+            </div>
+          )}
+
+          {/* ─── TAB 3 & 4: SIMULATION LAB & RISK ANALYSIS ─── */}
+          {studioTab === "risk" && farmV2 && (
+            <div className="space-y-4">
+              <AgriTwinRiskCompareV2
+                farm={farmV2}
+                language={(language || "English") as AppLanguage}
+                forecastFetchedAt={weatherProvenance}
+              />
+              <AgriTwinRecommendationCardV2
+                farm={farmV2}
+                language={(language || "English") as AppLanguage}
+                forecastSourceLabel={weatherProvenance}
+              />
+            </div>
+          )}
+
+          {(studioTab === "lab" || studioTab === "risk") && (loading || !farm) && (
+            <div className="bg-white rounded-3xl border border-[#1B4332]/12 p-8 text-center text-sm text-[#4A6355]">
+              Initializing farm grid & running {formatNumEnIn(nMonteCarlo, 0)} scenarios...
+            </div>
+          )}
+
+          {(studioTab === "lab" || studioTab === "risk") && !loading && farm && (
+            <div className="space-y-4">
             {/* 1. PLAIN-LANGUAGE ANSWER CARD AT THE TOP */}
             {answerCard && (
               <section
@@ -1094,24 +1402,25 @@ export function AgriTwinScreen({
                 )}
               </section>
             )}
-          </>
+            </div>
+          )}
+        </div>
+
+        {/* Sticky Bottom Run Button (shown in Simulation Lab / Overview on desktop) */}
+        {farm && studioTab === "lab" && (
+          <div className="sticky bottom-16 lg:bottom-0 left-0 right-0 p-3 bg-white/95 backdrop-blur-sm border-t border-[#1B4332]/12 shrink-0">
+            <button
+              type="button"
+              disabled={runningSim}
+              onClick={() => runAnalysis(farm.zones)}
+              className="w-full min-h-[48px] rounded-2xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-base font-bold flex items-center justify-center gap-2 shadow-xs active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
+            >
+              <Play size={18} />
+              <span>{runningSim ? "Running..." : isTa ? "இயக்கு (Run)" : "Run Simulation"}</span>
+            </button>
+          </div>
         )}
       </div>
-
-      {/* Sticky Bottom Run Button (>= 44px touch target) */}
-      {farm && (
-        <div className="sticky bottom-0 left-0 right-0 p-3 bg-white/95 backdrop-blur-sm border-t border-emerald-900/10 shrink-0">
-          <button
-            type="button"
-            disabled={runningSim}
-            onClick={() => runAnalysis(farm.zones)}
-            className="w-full min-h-[48px] rounded-xl bg-[#1B5E20] hover:bg-[#144718] text-white text-base font-bold flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60"
-          >
-            <Play size={18} />
-            <span>{runningSim ? "Running..." : isTa ? "இயக்கு (Run)" : "Run Simulation"}</span>
-          </button>
-        </div>
-      )}
     </div>
   );
 }
