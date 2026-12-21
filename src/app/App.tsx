@@ -3515,17 +3515,42 @@ export default function App() {
         )}
 
         {screen === "ai" && (
-          <AIScreen
-            navigate={setScreen}
-            user={user}
-            weather={weather}
-            decisionResult={decisionResult}
-            isOffline={isOffline}
-            onOpenTwinWithScenario={(scen) => {
-              setActiveTwinScenario(scen);
-              setScreen("whatif");
-            }}
-          />
+          newDesign ? (
+            <ScreenShellV2
+              title={user.language === "Tamil" ? "தினை உதவியாளர்" : "THINAI Assistant"}
+              onBack={() => setScreen("home")}
+              bannerTone="danger"
+              bannerText={
+                user.language === "Tamil"
+                  ? "பாதுகாப்பு கட்டுப்பாடு • மருந்து/அளவு பரிந்துரைகள் நிறுத்தப்பட்டுள்ளன. வேளாண் அலுவலரை அணுகவும்."
+                  : "Safety Guard • Chemical product names & doses are withheld. Ask your extension officer for unverified questions."
+              }
+            >
+              <AIScreen
+                navigate={setScreen}
+                user={user}
+                weather={weather}
+                decisionResult={decisionResult}
+                isOffline={isOffline}
+                onOpenTwinWithScenario={(scen) => {
+                  setActiveTwinScenario(scen);
+                  setScreen("whatif");
+                }}
+              />
+            </ScreenShellV2>
+          ) : (
+            <AIScreen
+              navigate={setScreen}
+              user={user}
+              weather={weather}
+              decisionResult={decisionResult}
+              isOffline={isOffline}
+              onOpenTwinWithScenario={(scen) => {
+                setActiveTwinScenario(scen);
+                setScreen("whatif");
+              }}
+            />
+          )
         )}
 
         {screen === "market" && (
