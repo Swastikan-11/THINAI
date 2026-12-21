@@ -1,7 +1,19 @@
 import React, { useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { X, Compass, Layers, Droplets, Sprout, CloudRain, Mountain, Sun } from "lucide-react";
+import {
+  X,
+  Compass,
+  Layers,
+  Droplets,
+  Sprout,
+  CloudRain,
+  Mountain,
+  Sun,
+  SlidersHorizontal,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import type { AgriTwinFarmV2, AgriTwinZoneV2, DataProvenanceLabel } from "../../services/agriTwinGeometry";
 import { isPaddyCrop } from "../../services/agriTwinGeometry";
 import type { AppLanguage } from "../../services/i18n";
@@ -406,6 +418,7 @@ export function AgriTwin3DView({
   const [layer, setLayer] = useState<Layer3DId>("soil");
   const [preset, setPreset] = useState<"iso" | "top" | "side">("iso");
   const [showCutaway, setShowCutaway] = useState(true);
+  const [showOptions, setShowOptions] = useState(false);
   const [weatherMode, setWeatherMode] = useState<"normal" | "drought" | "excess_rain">("normal");
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(farm.zones[0]?.zoneId || null);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -418,16 +431,82 @@ export function AgriTwin3DView({
   const span = Math.max(worldW, worldL);
   const effectiveRainMm =
     weatherMode === "drought" ? 0 : weatherMode === "excess_rain" ? 28 : forecastRainMm;
-  const meta = getLayerMeta3D(farm, layer, effectiveRainMm, weatherMode === "drought" ? forecastTempC + 3 : forecastTempC);
-  const selectedZone = farm.zones.find((z) => z.zoneId === selectedZoneId) || null;
+  const meta = getLayerMeta3D(
+    farm,
+    layer,
+    effectiveRainMm,
+    weatherMode === "drought" ? forecastTempC + 3 : forecastTempC
+  );
+  const selectedIndex = Math.max(0, farm.zones.findIndex((z) => z.zoneId === selectedZoneId));
+  const selectedZone = farm.zones[selectedIndex] || null;
   const avgWaterFrac = useMemo(() => {
     if (!farm.zones.length) return 0.5;
-    const sum = farm.zones.reduce((s, z) => s + (isPaddyCrop(z.crop) ? Math.max(0.1, ((z.waterDepthMm ?? 20) + 150) / 250) : z.moistureFrac / 0.4), 0);
+    const sum = farm.zones.reduce(
+      (s, z) =>
+        s +
+        (isPaddyCrop(z.crop)
+          ? Math.max(0.1, ((z.waterDepthMm ?? 20) + 150) / 250)
+          : z.moistureFrac / 0.4),
+      0
+    );
     return Math.min(1, Math.max(0.1, sum / farm.zones.length));
   }, [farm.zones]);
   const skyColor =
     weatherMode === "drought" ? "#3b2410" : weatherMode === "excess_rain" ? "#0f172a" : "#111827";
   const rainActive = weatherMode === "excess_rain" || (weatherMode === "normal" && effectiveRainMm >= 2);
+
+  const getPlainZoneStatus = (z: AgriTwinZoneV2): { text: string; tone: string } => {
+    if (weatherMode === "drought") {
+      return {
+        text: isTa ? "மழை இல்லை — நீர் பாய்ச்ச வேண்டும்" : "No rain — check if watering is needed",
+        tone: "text-amber-300",
+      };
+    }
+    if (weatherMode === "excess_rain") {
+      return {
+        text: isTa ? "கனமழை — வடிகால் சரிபார்க்கவும்" : "Heavy rain — check drainage",
+        tone: "text-sky-300",
+      };
+    }
+    if (isPaddyCrop(z.crop) && z.waterDepthMm !== null) {
+      if (z.waterDepthMm >= 15) {
+        return {
+          text: isTa ? "நீர் போதுமானதாக உள்ளது" : "Enough standing water",
+          tone: "text-sky-300",
+        };
+      }
+      if (z.waterDepthMm >= 0) {
+        return {
+          text: isTa ? "நீர் குறைகிறது — கண்காணிக்கவும்" : "Low water — watch closely",
+          tone: "text-cyan-200",
+        };
+      }
+      return {
+        text: isTa ? "வறண்டு உள்ளது — நீர் தேவை" : "Dry — consider watering",
+        tone: "text-amber-300",
+      };
+    }
+    if (z.moistureFrac < 0.22) {
+      return {
+        text: isTa ? "மண் வறண்டு உள்ளது — நீர் தேவை" : "Dry soil — consider watering",
+        tone: "text-amber-300",
+      };
+    }
+    return {
+      text: isTa ? "ஈரப்பதம் நன்றாக உள்ளது" : "Soil moisture looks good",
+      tone: "text-emerald-300",
+    };
+  };
+
+  const stepZone = (delta: number) => {
+    if (!farm.zones.length) return;
+    const nextIdx = (selectedIndex + delta + farm.zones.length) % farm.zones.length;
+    setSelectedZoneId(farm.zones[nextIdx].zoneId);
+  };
+
+  const toggleWeather = (mode: "drought" | "excess_rain") => {
+    setWeatherMode((prev) => (prev === mode ? "normal" : mode));
+  };
 
   if (!support.ok || webglFailed) {
     return (
@@ -459,103 +538,163 @@ export function AgriTwin3DView({
       data-testid="agri-twin-3d-view"
       className="fixed inset-0 z-50 bg-slate-950 text-white flex flex-col"
     >
-      {/* Top Bar */}
-      <div className="p-3 bg-slate-900/95 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      {/* Simple Top Bar: Farm Name + Options + Exit */}
+      <div className="px-3 py-2.5 bg-slate-900/95 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
         <div className="min-w-0">
-          <h2 className="text-base font-extrabold truncate">{farm.name} (3D)</h2>
-          <span className="text-sm text-amber-300 font-semibold">
-            {meta.label} • {meta.provenance}
+          <h2 className="text-base font-extrabold truncate">{farm.name}</h2>
+          <span className="text-sm text-emerald-300 font-medium truncate block">
+            {isTa ? "விரல் மூலம் திருப்பி பார்க்கவும்" : "Drag to look around • Tap a plot"}
           </span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
-            onClick={() => setPreset("top")}
-            className={`min-h-[44px] px-3 py-1.5 rounded-xl text-sm font-bold cursor-pointer ${
-              preset === "top" ? "bg-emerald-600 text-white" : "bg-white/10 text-white"
+            onClick={() => setShowOptions((v) => !v)}
+            aria-expanded={showOptions}
+            className={`min-h-[44px] px-3 rounded-xl text-sm font-bold flex items-center gap-1.5 cursor-pointer ${
+              showOptions ? "bg-emerald-600 text-white" : "bg-white/10 text-white"
             }`}
           >
-            {isTa ? "மேல்" : "Top"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setPreset("side")}
-            className={`min-h-[44px] px-3 py-1.5 rounded-xl text-sm font-bold cursor-pointer ${
-              preset === "side" ? "bg-emerald-600 text-white" : "bg-white/10 text-white"
-            }`}
-          >
-            {isTa ? "பக்கம்" : "Side"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowCutaway((v) => !v)}
-            className={`min-h-[44px] px-3 py-1.5 rounded-xl text-sm font-bold cursor-pointer ${
-              showCutaway ? "bg-amber-600 text-white" : "bg-white/10 text-white"
-            }`}
-          >
-            {isTa ? "மண் அடுக்கு" : "Cutaway"}
+            <SlidersHorizontal size={16} />
+            <span>{isTa ? "மேலும்" : "More"}</span>
           </button>
           <button
             type="button"
             onClick={onExit}
             aria-label="Exit 3D"
-            className="min-h-[44px] px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold flex items-center gap-1 cursor-pointer"
+            className="min-h-[44px] px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold flex items-center gap-1 cursor-pointer"
           >
             <X size={16} />
-            <span>{isTa ? "வெளியேறு" : "Exit 3D"}</span>
+            <span>{isTa ? "திரும்பு" : "Back"}</span>
           </button>
         </div>
       </div>
 
-      {/* Layer Toggles */}
-      <div className="px-3 py-2 bg-slate-900/85 border-b border-white/10 flex flex-wrap gap-1.5 shrink-0">
-        {([
-          { id: "terrain", label: isTa ? "நிலம்" : "Terrain", icon: Mountain },
-          { id: "soil", label: isTa ? "மண்" : "Soil", icon: Layers },
-          { id: "crop", label: isTa ? "பயிர்" : "Crop", icon: Sprout },
-          { id: "irrigation", label: isTa ? "பாசனம்" : "Irrigation", icon: Droplets },
-          { id: "weather", label: isTa ? "வானிலை" : "Weather", icon: CloudRain },
-        ] as const).map((item) => {
-          const IconC = item.icon;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setLayer(item.id)}
-              className={`min-h-[44px] px-3 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1 cursor-pointer ${
-                layer === item.id ? "bg-emerald-600 text-white" : "bg-white/10 text-slate-200"
-              }`}
-            >
-              <IconC size={15} />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
+      {/* Farmer Quick Bar: 4 Big Simple Buttons */}
+      <div className="px-3 py-2 bg-slate-900/85 border-b border-white/10 grid grid-cols-4 gap-1.5 shrink-0">
+        <button
+          type="button"
+          onClick={() => setLayer("soil")}
+          className={`min-h-[44px] px-2 rounded-xl text-sm font-bold flex items-center justify-center gap-1 cursor-pointer ${
+            layer === "soil" ? "bg-emerald-600 text-white" : "bg-white/10 text-slate-100"
+          }`}
+        >
+          <Droplets size={15} />
+          <span>{isTa ? "நீர்" : "Water"}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setLayer("crop")}
+          className={`min-h-[44px] px-2 rounded-xl text-sm font-bold flex items-center justify-center gap-1 cursor-pointer ${
+            layer === "crop" ? "bg-emerald-600 text-white" : "bg-white/10 text-slate-100"
+          }`}
+        >
+          <Sprout size={15} />
+          <span>{isTa ? "பயிர்" : "Crop"}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => toggleWeather("drought")}
+          className={`min-h-[44px] px-2 rounded-xl text-sm font-bold flex items-center justify-center gap-1 cursor-pointer ${
+            weatherMode === "drought" ? "bg-amber-600 text-white" : "bg-white/10 text-slate-100"
+          }`}
+        >
+          <Sun size={15} />
+          <span>{isTa ? "வெயில்" : "No Rain"}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => toggleWeather("excess_rain")}
+          className={`min-h-[44px] px-2 rounded-xl text-sm font-bold flex items-center justify-center gap-1 cursor-pointer ${
+            weatherMode === "excess_rain" ? "bg-sky-600 text-white" : "bg-white/10 text-slate-100"
+          }`}
+        >
+          <CloudRain size={15} />
+          <span>{isTa ? "மழை" : "Rain"}</span>
+        </button>
+      </div>
 
-        {/* Scenario Weather / Rain Toggle */}
-        <div className="flex items-center gap-1 ml-auto">
-          {([
-            { id: "normal", label: "Normal", icon: CloudRain },
-            { id: "drought", label: "No Rain", icon: Sun },
-            { id: "excess_rain", label: "Heavy Rain", icon: CloudRain },
-          ] as const).map((wm) => {
-            const IconW = wm.icon;
-            return (
+      {/* Collapsible Advanced Options Drawer (keeps default screen simple) */}
+      {showOptions && (
+        <div className="px-3 py-3 bg-slate-900/95 border-b border-white/15 space-y-3 shrink-0">
+          <div className="space-y-1.5">
+            <span className="text-sm font-bold text-slate-300 block">
+              {isTa ? "வரைபட வகை" : "Map Layers"}
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {([
+                { id: "soil", label: isTa ? "மண் & நீர்" : "Soil & Water", icon: Layers },
+                { id: "crop", label: isTa ? "பயிர் நிலை" : "Crop Stage", icon: Sprout },
+                { id: "terrain", label: isTa ? "நிலச் சரிவு" : "Terrain", icon: Mountain },
+                { id: "irrigation", label: isTa ? "பாசனம்" : "Irrigation", icon: Droplets },
+                { id: "weather", label: isTa ? "வானிலை" : "Weather", icon: CloudRain },
+              ] as const).map((item) => {
+                const IconC = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setLayer(item.id)}
+                    className={`min-h-[44px] px-3 rounded-xl text-sm font-bold flex items-center gap-1.5 cursor-pointer ${
+                      layer === item.id ? "bg-emerald-600 text-white" : "bg-white/10 text-slate-200"
+                    }`}
+                  >
+                    <IconC size={15} />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <span className="text-sm font-bold text-slate-300 block">
+              {isTa ? "பார்வை" : "Camera & Soil Layers"}
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {([
+                { id: "iso", label: isTa ? "3D பார்வை" : "3D View" },
+                { id: "top", label: isTa ? "மேல்" : "Top View" },
+                { id: "side", label: isTa ? "பக்கம்" : "Side View" },
+              ] as const).map((cam) => (
+                <button
+                  key={cam.id}
+                  type="button"
+                  onClick={() => setPreset(cam.id)}
+                  className={`min-h-[44px] px-3 rounded-xl text-sm font-bold cursor-pointer ${
+                    preset === cam.id ? "bg-emerald-600 text-white" : "bg-white/10 text-slate-200"
+                  }`}
+                >
+                  {cam.label}
+                </button>
+              ))}
               <button
-                key={wm.id}
                 type="button"
-                onClick={() => setWeatherMode(wm.id)}
-                className={`min-h-[44px] px-2.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1 cursor-pointer ${
-                  weatherMode === wm.id ? "bg-sky-600 text-white" : "bg-white/10 text-slate-200"
+                onClick={() => setShowCutaway((v) => !v)}
+                className={`min-h-[44px] px-3 rounded-xl text-sm font-bold cursor-pointer ${
+                  showCutaway ? "bg-amber-600 text-white" : "bg-white/10 text-slate-200"
                 }`}
               >
-                <IconW size={14} />
-                <span>{wm.label}</span>
+                {showCutaway
+                  ? isTa ? "மண் அடுக்கு: ஆம்" : "Soil Cross-Section: On"
+                  : isTa ? "மண் அடுக்கு: இல்லை" : "Soil Cross-Section: Off"}
               </button>
-            );
-          })}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-x-3 gap-y-1.5 pt-1 border-t border-white/10">
+            {meta.legend.map((item) => (
+              <span key={item.label} className="inline-flex items-center gap-1.5 text-sm text-slate-100">
+                <span
+                  className="w-3.5 h-3.5 rounded-sm border border-white/30 shrink-0"
+                  style={{ backgroundColor: item.color }}
+                />
+                <span>{item.label}</span>
+              </span>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* 3D Canvas Area — touch-action strictly inside 3D overlay */}
       <div className="flex-1 relative min-h-0" style={{ touchAction: "none" }}>
@@ -655,24 +794,47 @@ export function AgriTwin3DView({
           </Canvas>
         </SceneErrorBoundary>
 
-        {/* Matching Colour Legend */}
-        <div className="absolute bottom-3 left-3 right-3 bg-slate-900/90 border border-white/15 rounded-2xl p-3 space-y-2 pointer-events-auto">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span className="font-bold flex items-center gap-1.5">
-              <Compass size={15} className="text-emerald-400" />
-              {selectedZone
-                ? `${selectedZone.label} • ${selectedZone.crop} • ${selectedZone.soilType} (${selectedZone.provenance})`
-                : `${meta.label} (${meta.provenance})`}
-            </span>
-            <span className="text-sm text-amber-300 font-semibold">{meta.provenance}</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {meta.legend.map((item) => (
-              <span key={item.label} className="inline-flex items-center gap-1.5 text-sm text-slate-100">
-                <span className="w-3.5 h-3.5 rounded-sm border border-white/30 shrink-0" style={{ backgroundColor: item.color }} />
-                <span>{item.label}</span>
-              </span>
-            ))}
+        {/* Simple Farmer Zone Card (with Prev/Next buttons for easy touch browsing) */}
+        <div className="absolute bottom-3 left-3 right-3 bg-slate-900/92 border border-white/15 rounded-2xl p-3 pointer-events-auto">
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => stepZone(-1)}
+              aria-label={isTa ? "முந்தைய பகுதி" : "Previous plot"}
+              className="min-h-[44px] min-w-[44px] rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <ChevronLeft size={20} />
+            </button>
+            <div className="min-w-0 flex-1 text-center">
+              {selectedZone ? (
+                <>
+                  <div className="text-base font-extrabold truncate">
+                    {selectedZone.label} • {selectedZone.crop}
+                  </div>
+                  <div className={`text-sm font-bold ${getPlainZoneStatus(selectedZone).tone}`}>
+                    {getPlainZoneStatus(selectedZone).text}
+                  </div>
+                  <div className="text-sm text-slate-300 mt-0.5 flex items-center justify-center gap-1.5 flex-wrap">
+                    <span>{selectedZone.growthStage}</span>
+                    <span>•</span>
+                    <span className="text-amber-300 font-semibold">{selectedZone.provenance}</span>
+                  </div>
+                </>
+              ) : (
+                <div className="text-sm font-bold flex items-center justify-center gap-1.5">
+                  <Compass size={15} className="text-emerald-400" />
+                  <span>{`${meta.label} (${meta.provenance})`}</span>
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => stepZone(1)}
+              aria-label={isTa ? "அடுத்த பகுதி" : "Next plot"}
+              className="min-h-[44px] min-w-[44px] rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <ChevronRight size={20} />
+            </button>
           </div>
         </div>
       </div>
