@@ -116,6 +116,7 @@ import { LanguageDropdown } from "./components/LanguageDropdown";
 import { TranslationErrorReportModal } from "./components/TranslationErrorReportModal";
 import { isNewDesignEnabled, getActiveDesignTheme } from "../config/designConfig";
 const TodayHomeV2 = lazy(() => import("./design-system/TodayHomeV2").then((m) => ({ default: m.TodayHomeV2 })));
+const ScanShellHeaderV2 = lazy(() => import("./design-system/ScanGuidanceV2").then((m) => ({ default: m.ScanShellHeaderV2 })));
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 export type Screen =
@@ -3307,12 +3308,12 @@ export default function App() {
         )}
 
         {(screen === "doctor" || screen === "disease") && (
-          <div className="flex flex-col h-full select-none" style={{ background: BG }}>
-            <div style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 24px 24px" }}>
-              <SBar light />
-              <BkHdr title={t("navDoctor", user.language)} navigate={setScreen} light />
-            </div>
-            <div className="flex-1 overflow-y-auto p-4" style={{ scrollbarWidth: "none" }}>
+          newDesign ? (
+            <ScanShellHeaderV2
+              title={t("navDoctor", user.language)}
+              language={user.language}
+              onBack={() => setScreen("home")}
+            >
               <CropDoctorScreen
                 primaryCrop={selectedField?.currentCrop || user.primaryCrop}
                 engineResult={decisionResult}
@@ -3322,8 +3323,26 @@ export default function App() {
                 showToast={showToast}
                 language={user.language}
               />
+            </ScanShellHeaderV2>
+          ) : (
+            <div className="flex flex-col h-full select-none" style={{ background: BG }}>
+              <div style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 24px 24px" }}>
+                <SBar light />
+                <BkHdr title={t("navDoctor", user.language)} navigate={setScreen} light />
+              </div>
+              <div className="flex-1 overflow-y-auto p-4" style={{ scrollbarWidth: "none" }}>
+                <CropDoctorScreen
+                  primaryCrop={selectedField?.currentCrop || user.primaryCrop}
+                  engineResult={decisionResult}
+                  onOpenLibrary={() => setScreen("library")}
+                  onOpenCalculator={() => setScreen("calculator")}
+                  onOpenFieldAccuracy={() => setScreen("fieldAccuracy")}
+                  showToast={showToast}
+                  language={user.language}
+                />
+              </div>
             </div>
-          </div>
+          )
         )}
 
         {screen === "fieldAccuracy" && (
