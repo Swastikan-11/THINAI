@@ -114,6 +114,7 @@ const OfficerDashboardScreen = lazy(() => import("./components/OfficerDashboardS
 const FarmRecordsScreen = lazy(() => import("./components/FarmRecordsScreen").then((m) => ({ default: m.FarmRecordsScreen })));
 import { LanguageDropdown } from "./components/LanguageDropdown";
 import { TranslationErrorReportModal } from "./components/TranslationErrorReportModal";
+import { isNewDesignEnabled, getActiveDesignTheme } from "../config/designConfig";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 export type Screen =
@@ -3159,8 +3160,15 @@ export default function App() {
     showToast("Feedback saved! Future recommendations updated.", "success");
   };
 
+  const newDesign = isNewDesignEnabled();
+  const designTheme = getActiveDesignTheme();
+
   return (
-    <div className={`w-full h-screen ${screen === "whatif" ? "max-w-none" : "max-w-md"} mx-auto flex flex-col relative overflow-hidden bg-white shadow-2xl font-sans`}>
+    <div
+      data-design-theme={newDesign ? designTheme : undefined}
+      style={newDesign ? { backgroundColor: "var(--ds-surface)", color: "var(--ds-ink)" } : undefined}
+      className={`w-full h-screen ${screen === "whatif" ? "max-w-none" : "max-w-md"} mx-auto flex flex-col relative overflow-hidden bg-white shadow-2xl font-sans`}
+    >
       {/* Toast Notification */}
       <AnimatePresence>
         {toast && (

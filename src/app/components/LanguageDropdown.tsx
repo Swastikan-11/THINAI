@@ -138,9 +138,9 @@ export function LanguageDropdown({
         aria-expanded={isOpen}
         aria-controls="language-dropdown-listbox"
         aria-label="Select Application Language"
-        className={`flex items-center gap-1.5 transition-all outline-none focus:ring-2 focus:ring-emerald-500 rounded-full ${
+        className={`min-h-[44px] flex items-center gap-1.5 transition-colors outline-none focus:ring-2 focus:ring-emerald-500 rounded-full ${
           variant === "header"
-            ? "bg-white/20 hover:bg-white/30 text-white border border-white/30 px-3 py-1.5 text-xs font-bold shadow-xs"
+            ? "bg-white/20 hover:bg-white/30 text-white border border-white/30 px-3 py-1.5 text-sm font-bold shadow-xs"
             : variant === "settings"
             ? "w-full justify-between bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 px-3.5 py-2.5 rounded-xl text-sm font-semibold shadow-xs"
             : "w-full justify-between bg-emerald-50 hover:bg-emerald-100 text-emerald-950 border border-emerald-300 px-4 py-3 rounded-2xl text-base font-bold shadow-sm"
