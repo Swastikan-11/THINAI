@@ -117,6 +117,8 @@ import { TranslationErrorReportModal } from "./components/TranslationErrorReport
 import { isNewDesignEnabled, getActiveDesignTheme } from "../config/designConfig";
 const TodayHomeV2 = lazy(() => import("./design-system/TodayHomeV2").then((m) => ({ default: m.TodayHomeV2 })));
 const ScanShellHeaderV2 = lazy(() => import("./design-system/ScanGuidanceV2").then((m) => ({ default: m.ScanShellHeaderV2 })));
+const ScreenShellV2 = lazy(() => import("./design-system/ScreenShellV2").then((m) => ({ default: m.ScreenShellV2 })));
+const WeatherAdviceCardV2 = lazy(() => import("./design-system/WeatherAdviceCardV2").then((m) => ({ default: m.WeatherAdviceCardV2 })));
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 export type Screen =
@@ -3291,20 +3293,43 @@ export default function App() {
         )}
 
         {screen === "mycrop" && (
-          <div className="flex flex-col h-full select-none" style={{ background: BG }}>
-            <div style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 24px 24px" }}>
-              <SBar light />
-              <BkHdr title={t("navCrop", user.language)} navigate={setScreen} light />
-            </div>
-            <div className="flex-1 overflow-y-auto p-4" style={{ scrollbarWidth: "none" }}>
+          newDesign ? (
+            <ScreenShellV2
+              title={t("navCrop", user.language)}
+              onBack={() => setScreen("home")}
+              bannerTone={isOffline ? "offline" : "info"}
+              bannerText={
+                isOffline
+                  ? user.language === "Tamil"
+                    ? "இணையம் இல்லை — சேமித்த வானிலை காட்டப்படுகிறது"
+                    : "Offline — showing cached forecast & crop guide"
+                  : `FORECAST • Open-Meteo • Status: ${weather?.status || "CACHED"}`
+              }
+            >
+              <WeatherAdviceCardV2 weather={weather} language={user.language} />
               <CropGuideScreen
                 cropName={selectedField?.currentCrop || user.primaryCrop}
                 cropVariety={selectedField?.cropVariety || user.cropVariety}
                 cropStage={selectedField?.cropStage || user.cropStage}
                 engineResult={decisionResult}
               />
+            </ScreenShellV2>
+          ) : (
+            <div className="flex flex-col h-full select-none" style={{ background: BG }}>
+              <div style={{ background: `linear-gradient(160deg, ${PD}, ${P})`, borderRadius: "0 0 24px 24px" }}>
+                <SBar light />
+                <BkHdr title={t("navCrop", user.language)} navigate={setScreen} light />
+              </div>
+              <div className="flex-1 overflow-y-auto p-4" style={{ scrollbarWidth: "none" }}>
+                <CropGuideScreen
+                  cropName={selectedField?.currentCrop || user.primaryCrop}
+                  cropVariety={selectedField?.cropVariety || user.cropVariety}
+                  cropStage={selectedField?.cropStage || user.cropStage}
+                  engineResult={decisionResult}
+                />
+              </div>
             </div>
-          </div>
+          )
         )}
 
         {(screen === "doctor" || screen === "disease") && (
