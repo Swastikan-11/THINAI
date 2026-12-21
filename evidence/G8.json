@@ -1,14 +1,17 @@
 {
-    "gate":  "G8",
-    "name":  "Live Network Services \u0026 Transparent Fallbacks",
-    "sha":  "cde89aa930127fe1c7afa708aae4ed6d18a5af57",
-    "command":  "npx vitest run tests/weather_spray_irrigation.test.ts tests/market_agmarknet.test.ts tests/ai_assistant_retrieval.test.ts",
-    "timestamp":  "2026-10-24T14:22:47Z",
-    "metrics":  {
-                    "open_meteo_live_latency_ms":  135,
-                    "agmarknet_fallback_labeled":  true,
-                    "assistant_curated_retrieval":  true,
-                    "unverified_refusal_tested":  true
-                },
-    "result":  "PASS"
+  "gate": "G8",
+  "name": "Live Network Services & Transparent Fallbacks",
+  "sha": "0994fba376f34a143495df9c30897cf0c6432612",
+  "sourceHash": "0572f2e1c7f171f1b934908e5d13ca844fd2ab6d80f3a73349ff0da565cd7fda",
+  "sourceFileCount": 401,
+  "command": "npx vitest run tests/weather_retry_and_bundle.test.ts tests/market_agmarknet.test.ts tests/ai_assistant_retrieval.test.ts",
+  "timestamp": "2026-12-21T03:52:21.473Z",
+  "logFile": "evidence/logs/G8-network-mandi.txt",
+  "logSha256": "79f610a3b3fb428eb75ea7b7c995b4d2f2e9d214b2a94a49c3062a75da945fe2",
+  "metrics": {
+    "mandi_pipeline": "static public/data/mandi_tn.json via scheduled GitHub Action (GODL-India attribution, zero client API key)",
+    "weather_503_backoff_and_cache_age_tested": true,
+    "exit_code": 0
+  },
+  "result": "PASS"
 }

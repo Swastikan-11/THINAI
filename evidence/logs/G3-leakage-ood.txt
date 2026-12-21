@@ -1,0 +1,77 @@
+=================================================
+🔍 THINAI PERCEPTUAL HASH & LEAKAGE DETECTOR
+=================================================
+Directory not present on disk: C:\Users\cswas\Documents\THINAI\ml\data (Skipping)
+Indexed 379 image files across directories.
+
+Near-Duplicate Audit Result:
+- Scanned Images: 379
+- Leakage / Duplicate Pairs Found: 42
+⚠️ WARNING: Near-duplicate pairs detected across splits:
+  * Dist 0: C:\Users\cswas\Documents\THINAI\gallery\test_inputs\1_healthy_tomato.jpg <-> C:\Users\cswas\Documents\THINAI\data\held_out_field_test\Tomato___healthy\1684.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\gallery\test_inputs\2_diseased_tomato.jpg <-> C:\Users\cswas\Documents\THINAI\data\held_out_field_test\Tomato___Late_blight\110822-206-Tomato-blight.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\gallery\test_inputs\3_unsupported_crop_paddy.jpg <-> C:\Users\cswas\Documents\THINAI\data\held_out_field_test\Corn___Northern_Leaf_Blight\02c.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\gallery\test_inputs\4_non_leaf.jpg <-> C:\Users\cswas\Documents\THINAI\data\held_out_field_test\Tomato___healthy\2013-08-20-06.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\gallery\test_inputs\5_blurry_leaf.jpg <-> C:\Users\cswas\Documents\THINAI\data\held_out_field_test\Tomato___Late_blight\18c.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\held_out_field_test\Corn___Cercospora_leaf_spot Gray_leaf_spot\show_picture.asp_id=aaaaaaaaaaogcqq&w2=420&h2=378&clip=center,420,378&meta=0.jpg <-> C:\Users\cswas\Documents\THINAI\data\held_out_field_test\Pepper,_bell___healthy\IMG_1629.JPG_1507122477.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\held_out_field_test\Corn___Cercospora_leaf_spot Gray_leaf_spot\show_picture.asp_id=aaaaaaaaaaogcqq&w2=420&h2=378&clip=center,420,378&meta=0.jpg <-> C:\Users\cswas\Documents\THINAI\data\held_out_field_test\Potato___Late_blight\1421_0.jpeg_itok=FMtmgePj.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\held_out_field_test\Pepper,_bell___healthy\IMG_1629.JPG_1507122477.jpg <-> C:\Users\cswas\Documents\THINAI\data\held_out_field_test\Potato___Late_blight\1421_0.jpeg_itok=FMtmgePj.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_01.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_21.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_02.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_23.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_03.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_22.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_04.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_24.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_05.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_26.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_06.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_25.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_07.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_27.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_08.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_28.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_09.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_29.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_11.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\banana\banana_30.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_01.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_12.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_02.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_13.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_03.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_14.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_04.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_15.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_05.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_16.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_06.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_17.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_07.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_26.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_08.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_27.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_09.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_28.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_10.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\paddy\paddy_29.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_01.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_15.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_02.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_16.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_03.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_17.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_04.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_18.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_05.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_19.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_06.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_20.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_07.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_21.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_08.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_22.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_09.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_23.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_10.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_24.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_11.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_25.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_12.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_26.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_13.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_27.jpg
+  * Dist 0: C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_14.jpg <-> C:\Users\cswas\Documents\THINAI\data\ood_real_evaluation\sugarcane\sugarcane_28.jpg
+=================================================
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/cswas/Documents/THINAI[39m
+
+[90mstdout[2m | tests/ood_safety.test.ts[2m > [22m[2mOut-of-Domain (OOD) Safety & Selective Rejection Suite[2m > [22m[2mEvaluates OOD category fractions reaching Tier 1 and Tier 2
+[22m[39m
+--- OOD SAFETY EVALUATION BENCHMARK RESULTS ---
+- Paddy (Rice Leaf)                          | Tier 1: 0.0% | Tier 2: 0.0% | Tier 3 (Rejected): 100.0%
+- Cotton (Cotton Leaf)                       | Tier 1: 0.0% | Tier 2: 0.0% | Tier 3 (Rejected): 100.0%
+- Other Leaves (Mango, Banana, Neem)         | Tier 1: 0.0% | Tier 2: 0.0% | Tier 3 (Rejected): 100.0%
+- Hands (Human Skin Tone)                    | Tier 1: 0.0% | Tier 2: 0.0% | Tier 3 (Rejected): 100.0%
+- Soil (Bare Field Clutter)                  | Tier 1: 0.0% | Tier 2: 0.0% | Tier 3 (Rejected): 100.0%
+- Packaging (Fertilizer Bags / Plastic)      | Tier 1: 0.0% | Tier 2: 0.0% | Tier 3 (Rejected): 100.0%
+- Blurry Photos (Optical Out-of-Focus)       | Tier 1: 0.0% | Tier 2: 0.0% | Tier 3 (Rejected): 100.0%
+-----------------------------------------------
+
+
+ [32m✓[39m tests/ood_safety.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 09:23:19
+[2m   Duration [22m 203ms[2m (transform 49%, import 36%, worker 7%, tests 7%, environment 1%)[22m
+

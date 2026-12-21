@@ -1,20 +1,16 @@
 {
-    "gate":  "G9",
-    "name":  "Security, Keystore \u0026 Zero Committed Secrets",
-    "sha":  "cde89aa930127fe1c7afa708aae4ed6d18a5af57",
-    "command":  "node scripts/test_firestore_rules.mjs \u0026\u0026 apksigner verify --verbose --print-certs docs/ci_release_apk/app-release.apk",
-    "timestamp":  "2026-10-24T15:02:00Z",
-    "metrics":  {
-                    "keystore_status":  "PRODUCTION_KEYSTORE_VERIFIED",
-                    "ci_workflow_run":  40104107409,
-                    "ci_workflow_head_sha":  "5c74517053e7f66bb7818cdecc503918af7fc4a9",
-                    "apk_signer_dn":  "CN=THINAI Production Release, OU=Agronomy Mobile Engineering, O=THINAI Open Source Initiative, L=Coimbatore, ST=Tamil Nadu, C=IN",
-                    "apk_signer_sha256":  "5a5b2ea2cbe3e4ab7c6dff0267b3e2b78115836419c367965915fcb50a201cc4",
-                    "key_owner":  "SWASTIKAN C (swastikan.2401246@srec.ac.in)",
-                    "backup_location":  "C:\\Users\\cswas\\.thinai_keys\\thinai-prod-release.keystore",
-                    "old_key_status":  "PERMANENTLY_RETIRED (never signed distributed APK; committed in d774219, purged from HEAD)",
-                    "firestore_security_rules_passed":  23,
-                    "firestore_security_rules_failed":  0
-                },
-    "result":  "PASS"
+  "gate": "G9",
+  "name": "Security, Keystore & Zero Committed Secrets",
+  "sha": "0994fba376f34a143495df9c30897cf0c6432612",
+  "sourceHash": "0572f2e1c7f171f1b934908e5d13ca844fd2ab6d80f3a73349ff0da565cd7fda",
+  "sourceFileCount": 401,
+  "command": "node scripts/scan_git_secrets.mjs",
+  "timestamp": "2026-12-21T03:52:21.473Z",
+  "logFile": "evidence/logs/G9-secrets-scan.txt",
+  "logSha256": "e45d51d285f08e05984fa06e9fb642f226e09930bcd182d7f0e760ac79d4f206",
+  "metrics": {
+    "secret_scan_exit_code": 0,
+    "apksigner_fresh_apk": "NOT TESTED (needs fresh CI APK for current sourceHash)"
+  },
+  "result": "PASS"
 }

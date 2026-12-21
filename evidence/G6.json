@@ -1,15 +1,15 @@
 {
-    "gate":  "G6",
-    "name":  "Offline Capability \u0026 Sync",
-    "sha":  "cde89aa930127fe1c7afa708aae4ed6d18a5af57",
-    "command":  "npx vitest run tests/reconnect_sync.test.ts tests/offline_matrix.test.ts",
-    "timestamp":  "2026-10-24T14:17:51Z",
-    "metrics":  {
-                    "offline_matrix_tests_passed":  12,
-                    "reconnect_sync_tests_passed":  7,
-                    "fifo_order_verified":  true,
-                    "lww_conflict_resolution":  true,
-                    "emergency_cache_eviction":  true
-                },
-    "result":  "PASS"
+  "gate": "G6",
+  "name": "Offline Capability & Sync",
+  "sha": "0994fba376f34a143495df9c30897cf0c6432612",
+  "sourceHash": "0572f2e1c7f171f1b934908e5d13ca844fd2ab6d80f3a73349ff0da565cd7fda",
+  "sourceFileCount": 401,
+  "command": "npx vitest run tests/reconnect_sync.test.ts tests/offline_matrix.test.ts",
+  "timestamp": "2026-12-21T03:52:21.473Z",
+  "logFile": "evidence/logs/G6-offline-sync.txt",
+  "logSha256": "6ee3d5761ad95ce0dea879c8b7a40a63f0e4fa7c68af0368087797e1cbeb5a24",
+  "metrics": {
+    "exit_code": 0
+  },
+  "result": "PASS"
 }

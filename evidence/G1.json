@@ -1,15 +1,15 @@
 {
-    "gate":  "G1",
-    "name":  "Code Quality \u0026 Build",
-    "sha":  "cde89aa930127fe1c7afa708aae4ed6d18a5af57",
-    "command":  "npx tsc --noEmit \u0026\u0026 npm run build",
-    "timestamp":  "2026-10-24T14:15:56Z",
-    "metrics":  {
-                    "tsc_exit_code":  0,
-                    "tsc_errors":  0,
-                    "build_duration_seconds":  4.79,
-                    "bundle_size_kb":  2162.62,
-                    "gzip_size_kb":  553.42
-                },
-    "result":  "PASS"
+  "gate": "G1",
+  "name": "Code Quality & Build",
+  "sha": "0994fba376f34a143495df9c30897cf0c6432612",
+  "sourceHash": "0572f2e1c7f171f1b934908e5d13ca844fd2ab6d80f3a73349ff0da565cd7fda",
+  "sourceFileCount": 401,
+  "command": "npx tsc --noEmit && npm run build",
+  "timestamp": "2026-12-21T03:52:21.473Z",
+  "logFile": "evidence/logs/G1-build.txt",
+  "logSha256": "311da7bdea315def5d428f83a1e4a40d64c29abf2d8606d9fe6bf36adf9aa09b",
+  "metrics": {
+    "tsc_and_build_exit_code": 0
+  },
+  "result": "PASS"
 }
