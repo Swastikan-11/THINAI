@@ -299,12 +299,12 @@ export function AgriTwinRiskCompareV2({
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={bins} margin={{ top: 10, right: 12, left: 4, bottom: 20 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="label" tick={{ fontSize: 12 }} interval={0} angle={-15} textAnchor="end" />
-              <YAxis tick={{ fontSize: 12 }} width={36} />
+              <XAxis dataKey="label" tick={{ fontSize: 14 }} interval={0} angle={-15} textAnchor="end" />
+              <YAxis tick={{ fontSize: 14 }} width={40} />
               <Tooltip />
               <Bar dataKey="count" fill="#15803d" radius={[6, 6, 0, 0]} />
-              <ReferenceLine x={bins[Math.floor(bins.length / 2)]?.label} stroke="#0f172a" strokeDasharray="4 4" label={{ value: "Median", position: "top", fontSize: 11 }} />
-              <ReferenceLine x={bins[bins.length - 1]?.label} stroke="#b91c1c" strokeDasharray="4 4" label={{ value: "1-in-10", position: "top", fontSize: 11 }} />
+              <ReferenceLine x={bins[Math.floor(bins.length / 2)]?.label} stroke="#0f172a" strokeDasharray="4 4" label={{ value: "Median", position: "top", fontSize: 14 }} />
+              <ReferenceLine x={bins[bins.length - 1]?.label} stroke="#b91c1c" strokeDasharray="4 4" label={{ value: "1-in-10", position: "top", fontSize: 14 }} />
             </BarChart>
           </ResponsiveContainer>
         </div>

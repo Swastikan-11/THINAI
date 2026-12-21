@@ -288,3 +288,33 @@ export async function fetchOptionalElevationM(lat: number, lon: number): Promise
     return null;
   }
 }
+
+export async function deleteFarmDataForProfile(
+  profileId: string,
+  database: {
+    agriTwinFarmsV2: { where: (idx: string) => { equals: (v: string) => { delete: () => Promise<any>; toArray: () => Promise<Array<{ id: string }>> } } };
+    agriTwinRuns: { where: (idx: string) => { equals: (v: string) => { delete: () => Promise<any> } } };
+    syncQueue: { where: (idx: string) => { equals: (v: string) => { delete: () => Promise<any> } } };
+  }
+): Promise<{ farmsDeleted: number; runsDeleted: number; remindersDeleted: number }> {
+  const existingFarms = await database.agriTwinFarmsV2.where("profileId").equals(profileId).toArray();
+  const farmIds = new Set(existingFarms.map((f) => f.id));
+  const farmsDeleted = Number(await database.agriTwinFarmsV2.where("profileId").equals(profileId).delete()) || 0;
+  const runsDeleted = Number(await database.agriTwinRuns.where("userId").equals(profileId).delete()) || 0;
+  await database.syncQueue.where("userId").equals(profileId).delete();
+
+  let remindersDeleted = 0;
+  try {
+    const raw = localStorage.getItem("thinai_twin_reminders_v2");
+    if (raw) {
+      const list = JSON.parse(raw);
+      if (Array.isArray(list)) {
+        const kept = list.filter((r: any) => !farmIds.has(r.farmId));
+        remindersDeleted = list.length - kept.length;
+        localStorage.setItem("thinai_twin_reminders_v2", JSON.stringify(kept));
+      }
+    }
+  } catch {}
+
+  return { farmsDeleted, runsDeleted, remindersDeleted };
+}

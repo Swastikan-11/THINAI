@@ -83,36 +83,36 @@ export function AgriTwinRecommendationCardV2({ farm, language, forecastSourceLab
         </span>
       </div>
 
-      <dl className="space-y-2 text-sm text-gray-800">
+      <div className="space-y-2 text-sm text-gray-800">
         <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-          <dt className="font-extrabold text-emerald-950">WHAT</dt>
-          <dd className="mt-0.5">{rec.what}</dd>
+          <div className="font-extrabold text-emerald-950">WHAT</div>
+          <div className="mt-0.5">{rec.what}</div>
         </div>
         <div className="p-2.5 rounded-xl bg-slate-50 border border-gray-200">
-          <dt className="font-extrabold text-gray-900">WHY</dt>
-          <dd className="mt-0.5">{rec.why}</dd>
+          <div className="font-extrabold text-gray-900">WHY</div>
+          <div className="mt-0.5">{rec.why}</div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div className="p-2.5 rounded-xl bg-slate-50 border border-gray-200">
-            <dt className="font-extrabold text-gray-900">WHEN</dt>
-            <dd className="mt-0.5">{rec.when}</dd>
+            <div className="font-extrabold text-gray-900">WHEN</div>
+            <div className="mt-0.5">{rec.when}</div>
           </div>
           <div className="p-2.5 rounded-xl bg-slate-50 border border-gray-200">
-            <dt className="font-extrabold text-gray-900">CONFIDENCE</dt>
-            <dd className="mt-0.5">
+            <div className="font-extrabold text-gray-900">CONFIDENCE</div>
+            <div className="mt-0.5">
               <strong>{rec.confidence}</strong> — {rec.confidenceReason}
-            </dd>
+            </div>
           </div>
         </div>
         <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
-          <dt className="font-extrabold text-rose-950">RISK IF NOT DONE</dt>
-          <dd className="mt-0.5">{rec.riskIfNotDone}</dd>
+          <div className="font-extrabold text-rose-950">RISK IF NOT DONE</div>
+          <div className="mt-0.5">{rec.riskIfNotDone}</div>
         </div>
         <div className="p-2.5 rounded-xl bg-sky-50 border border-sky-200">
-          <dt className="font-extrabold text-sky-950">EXPECTED BENEFIT</dt>
-          <dd className="mt-0.5">{rec.expectedBenefit}</dd>
+          <div className="font-extrabold text-sky-950">EXPECTED BENEFIT</div>
+          <div className="mt-0.5">{rec.expectedBenefit}</div>
         </div>
-      </dl>
+      </div>
 
       {rec.officerReferralNote && (
         <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-sm flex items-start gap-2">

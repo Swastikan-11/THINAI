@@ -14,6 +14,7 @@ import {
   IrrigationSource,
   SoilTypeV2,
   createSamplePaddyFarmV2,
+  deleteFarmDataForProfile,
   fetchOptionalElevationM,
   isPaddyCrop,
   rectAreaSqM,
@@ -126,6 +127,24 @@ export function AgriTwinFarm2D({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profileId]);
+
+  const handleDeleteFarmData = async () => {
+    const confirmed =
+      typeof window === "undefined" ||
+      window.confirm(
+        isTa
+          ? "இந்த விவசாயியின் அனைத்து பண்ணை தரவுகளையும் நீக்கவா?"
+          : "Delete all farm data, runs, and offline reminders for this profile?"
+      );
+    if (!confirmed) return;
+    await deleteFarmDataForProfile(profileId, db);
+    const sample = createSamplePaddyFarmV2(profileId, userId);
+    await persistFarm(sample);
+    hydrateEditor(sample);
+    setSelectedZoneId(null);
+    setSavedToast(isTa ? "பண்ணை தரவு நீக்கப்பட்டது" : "Farm data deleted for this profile.");
+    setTimeout(() => setSavedToast(null), 3000);
+  };
 
   const handleLoadSampleFarm = async () => {
     const sample = createSamplePaddyFarmV2(profileId, userId);
@@ -682,6 +701,15 @@ export function AgriTwinFarm2D({
             className="w-full min-h-[44px] py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-base cursor-pointer"
           >
             {t("twinSaveFarmBtn", language)}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDeleteFarmData}
+            data-testid="delete-farm-data-btn"
+            className="w-full min-h-[44px] py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-900 font-bold text-sm cursor-pointer"
+          >
+            {isTa ? "எனது பண்ணை தரவை நீக்கு" : "Delete my farm data"}
           </button>
         </form>
       )}
