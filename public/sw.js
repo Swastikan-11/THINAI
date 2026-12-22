@@ -2,16 +2,12 @@
 // Precaches application shell, TFLite vision models, and WebAssembly LiteRT binaries.
 // Enables seamless offline cold-start and safe version invalidation.
 
-const CACHE_NAME = "thinai-shell-v2";
+const CACHE_NAME = "thinai-shell-v1";
 const OFFLINE_URL = "/index.html";
 
 const PRECACHE_ASSETS = [
   "/",
   "/index.html",
-  "/manifest.webmanifest",
-  "/icon.svg",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
   "/models/labels.json",
   "/models/thresholds.json",
   "/models/thinai_disease_model.tflite",
